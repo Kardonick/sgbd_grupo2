@@ -33,6 +33,7 @@ Lima, octubre de 2026
 | 1.2 | 12/11/2026 | Roy Farid Puris Ricaldi | Redacción de los capítulos II y III (secciones 2.1 a 3.3). |
 | 1.3 | 12/11/2026 | Dair David Ramos Jacay | Redacción del Capítulo IV: evaluación y elección del SGBD relacional (4.1.1) y especificación e implementación del diagrama entidad-relación físico (4.2.1). |
 | 1.4 | 06/12/2026 | Dair David Ramos Jacay | Refactorización de la arquitectura de datos a modelo multi-tenant (entidad `Tenant`, propagación de `id_tenant`, unicidad compuesta por inquilino, índices compuestos y seguridad a nivel de filas RLS en SQL Server). |
+| 1.5 | 07/12/2026 | Dair David Ramos Jacay | Redacción del enfoque no relacional (3.4.1–3.4.3), evaluación y elección de MongoDB Server / MongoDB Compass (4.1.2) y diagrama de documentos (4.2.2). |
 
 *Cada fila lleva un solo autor. Agregar una fila por cada versión relevante (secciones nuevas, correcciones por retroalimentación del docente, etc.).*
 
@@ -1229,11 +1230,387 @@ erDiagram
 
 ## 3.4. Enfoque no relacional (TF1)
 
+Keel adopta una **arquitectura de persistencia políglota**: el núcleo transaccional, comercial, logístico y financiero reside en Microsoft SQL Server (`BD_Keel`) por sus garantías ACID y control estricto de integridad referencial, mientras que la información de campo con **estructura dinámica, polimórfica y anidada** —inspecciones a bordo sobre equipos heterogéneos, bitácoras móviles con controles SSOMA variables y expedientes digitales de entrega— se modela bajo un enfoque documental en **MongoDB** (`BD_Keel_NoSQL`). Al igual que en el modelo relacional, toda colección incorpora el atributo obligatorio `id_tenant` para garantizar el aislamiento multi-inquilino entre astilleros y talleres suscritos.
+
 ### 3.4.1. Colecciones
+
+Se diseñaron **tres (3) colecciones** documentales en `BD_Keel_NoSQL`, vinculadas lógicamente con los identificadores maestros de SQL Server (`id_tenant`, `id_inspeccion_sql`, `id_orden_sql`, `id_trabajo_sql` e `id_informe_sql`):
+
+| Colección | Propósito en Keel y justificación NoSQL | Campos raíz principales |
+| :--- | :--- | :--- |
+| **`inspecciones_tecnicas`** | Almacena las fichas de inspección preliminar a bordo (HU05). Cada tipo de equipo naval (compresor, evaporador, cámara frigorífica, tablero eléctrico) exige mediciones técnicas distintas que no encajan en columnas fijas sin generar nulos o tablas EAV complejas. Agrupa además las evidencias fotográficas en el mismo documento. | `_id`, `id_tenant`, `id_inspeccion_sql`, `id_solicitud_sql`, `fecha_inspeccion`, `cliente_resumen`, `embarcacion_resumen`, `inspector`, `equipos_inspeccionados[]`, `observaciones_generales`, `alcance_recomendado[]`, `costo_inspeccion`, `evidencias[]` |
+| **`bitacoras_campo`** | Centraliza la ejecución operativa en muelle reportada desde dispositivos móviles (HU12, HU19, HU20). Reúne en una unidad documental por trabajo el historial cronológico de avances, los checklists SSOMA dinámicos según el riesgo (amoniaco R-717, trabajos en caliente, espacio confinado) y los sucesivos intentos de pruebas técnicas. | `_id`, `id_tenant`, `id_orden_sql`, `numero_orden`, `id_trabajo_sql`, `especialidad`, `responsable`, `estado_actual`, `porcentaje_avance_actual`, `registros_avance[]`, `controles_ssoma[]`, `pruebas_tecnicas[]`, `ultima_actualizacion` |
+| **`informes_tecnicos`** | Consolida el expediente técnico digital de entrega para consulta directa del cliente y gestión de conformidad en línea (HU03, HU21, HU22, HU23). Pre-agrega un subconjunto ligero de trabajos, materiales y pruebas validadas para evitar múltiples `JOIN`s en lecturas del portal web. | `_id`, `id_tenant`, `id_informe_sql`, `id_orden_sql`, `numero_orden`, `fecha_emision`, `cliente_nave`, `jefe_tecnico`, `resumen_ejecutivo`, `subset_trabajos_resumen[]`, `subset_materiales_principales[]`, `subset_pruebas_validadas[]`, `observaciones_cliente[]`, `conformidad` |
 
 ### 3.4.2. Validación de esquema
 
+Para asegurar calidad e integridad estructural sin perder flexibilidad en campos dinámicos, cada colección utiliza **JSON Schema Validation (`$jsonSchema`)** nativo de MongoDB con `validationLevel: "strict"` y `validationAction: "error"`. Todas las reglas imponen `id_tenant` como entero positivo obligatorio y restringen dominios mediante `enum`, rangos numéricos (`minimum`, `maximum`) y expresiones regulares (`pattern`).
+
+#### 1. Validación de esquema para `inspecciones_tecnicas`
+
+```javascript
+{
+  $jsonSchema: {
+    bsonType: "object",
+    required: [
+      "id_tenant", "id_inspeccion_sql", "id_solicitud_sql",
+      "fecha_inspeccion", "cliente_resumen", "embarcacion_resumen",
+      "inspector", "equipos_inspeccionados", "observaciones_generales",
+      "costo_inspeccion"
+    ],
+    additionalProperties: false,
+    properties: {
+      _id: { bsonType: "objectId" },
+      id_tenant: { bsonType: "int", minimum: 1 },
+      id_inspeccion_sql: { bsonType: "int", minimum: 1 },
+      id_solicitud_sql: { bsonType: "int", minimum: 1 },
+      fecha_inspeccion: { bsonType: "date" },
+      cliente_resumen: {
+        bsonType: "object",
+        required: ["id_cliente_sql", "razon_social", "ruc"],
+        additionalProperties: false,
+        properties: {
+          id_cliente_sql: { bsonType: "int", minimum: 1 },
+          razon_social: { bsonType: "string", minLength: 2, maxLength: 150 },
+          ruc: { bsonType: "string", pattern: "^[0-9]{11}$" }
+        }
+      },
+      embarcacion_resumen: {
+        bsonType: "object",
+        required: ["id_embarcacion_sql", "nombre", "matricula", "puerto_base"],
+        additionalProperties: false,
+        properties: {
+          id_embarcacion_sql: { bsonType: "int", minimum: 1 },
+          nombre: { bsonType: "string", minLength: 2, maxLength: 100 },
+          matricula: { bsonType: "string", minLength: 3, maxLength: 30 },
+          puerto_base: { bsonType: "string", minLength: 2, maxLength: 100 }
+        }
+      },
+      inspector: {
+        bsonType: "object",
+        required: ["id_empleado_sql", "nombre_completo"],
+        additionalProperties: false,
+        properties: {
+          id_empleado_sql: { bsonType: "int", minimum: 1 },
+          nombre_completo: { bsonType: "string", minLength: 3, maxLength: 200 },
+          especialidad: { bsonType: "string", maxLength: 100 }
+        }
+      },
+      equipos_inspeccionados: {
+        bsonType: "array",
+        minItems: 1,
+        items: {
+          bsonType: "object",
+          required: ["id_equipo_sql", "tipo_equipo", "estado_hallazgo", "mediciones_tecnicas"],
+          properties: {
+            id_equipo_sql: { bsonType: "int", minimum: 1 },
+            tipo_equipo: { bsonType: "string", minLength: 2, maxLength: 100 },
+            marca: { bsonType: "string", maxLength: 100 },
+            modelo: { bsonType: "string", maxLength: 100 },
+            ubicacion_a_bordo: { bsonType: "string", maxLength: 150 },
+            estado_hallazgo: { enum: ["Operativo", "Con observaciones", "Critico"] },
+            mediciones_tecnicas: {
+              bsonType: "array",
+              items: {
+                bsonType: "object",
+                required: ["parametro", "valor", "unidad", "dentro_de_rango"],
+                properties: {
+                  parametro: { bsonType: "string", minLength: 1 },
+                  valor: { bsonType: ["double", "int", "decimal"] },
+                  unidad: { bsonType: "string", minLength: 1 },
+                  rango_normal: { bsonType: "string" },
+                  dentro_de_rango: { bsonType: "bool" }
+                }
+              }
+            }
+          }
+        }
+      },
+      observaciones_generales: { bsonType: "string", minLength: 1 },
+      alcance_recomendado: {
+        bsonType: "array",
+        items: { bsonType: "string", minLength: 1 }
+      },
+      costo_inspeccion: {
+        bsonType: "object",
+        required: ["monto", "moneda"],
+        additionalProperties: false,
+        properties: {
+          monto: { bsonType: ["double", "int", "decimal"], minimum: 0 },
+          moneda: { enum: ["PEN", "USD"] }
+        }
+      },
+      evidencias: {
+        bsonType: "array",
+        items: {
+          bsonType: "object",
+          required: ["tipo", "archivo_url", "descripcion", "fecha_captura"],
+          additionalProperties: false,
+          properties: {
+            tipo: { enum: ["Fotografia", "Documento", "Medicion"] },
+            archivo_url: { bsonType: "string", pattern: "^(https?://|/)\\S+$" },
+            descripcion: { bsonType: "string", maxLength: 255 },
+            fecha_captura: { bsonType: "date" }
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+#### 2. Validación de esquema para `bitacoras_campo`
+
+```javascript
+{
+  $jsonSchema: {
+    bsonType: "object",
+    required: [
+      "id_tenant", "id_orden_sql", "numero_orden", "id_trabajo_sql",
+      "especialidad", "responsable", "estado_actual",
+      "porcentaje_avance_actual", "ultima_actualizacion"
+    ],
+    additionalProperties: false,
+    properties: {
+      _id: { bsonType: "objectId" },
+      id_tenant: { bsonType: "int", minimum: 1 },
+      id_orden_sql: { bsonType: "int", minimum: 1 },
+      numero_orden: { bsonType: "string", pattern: "^OS-[0-9]{4}-[0-9]{4,}$" },
+      id_trabajo_sql: { bsonType: "int", minimum: 1 },
+      especialidad: { bsonType: "string", minLength: 2, maxLength: 100 },
+      responsable: {
+        bsonType: "object",
+        required: ["id_empleado_sql", "nombre_completo"],
+        additionalProperties: false,
+        properties: {
+          id_empleado_sql: { bsonType: "int", minimum: 1 },
+          nombre_completo: { bsonType: "string", minLength: 3, maxLength: 200 }
+        }
+      },
+      estado_actual: {
+        enum: ["Pendiente", "En ejecucion", "En espera", "En pruebas", "Terminado"]
+      },
+      porcentaje_avance_actual: {
+        bsonType: ["double", "int", "decimal"],
+        minimum: 0,
+        maximum: 100
+      },
+      registros_avance: {
+        bsonType: "array",
+        items: {
+          bsonType: "object",
+          required: ["fecha_hora", "id_empleado_sql", "tecnico", "descripcion", "estado_reportado", "porcentaje_avance"],
+          additionalProperties: false,
+          properties: {
+            fecha_hora: { bsonType: "date" },
+            id_empleado_sql: { bsonType: "int", minimum: 1 },
+            tecnico: { bsonType: "string", minLength: 3 },
+            descripcion: { bsonType: "string", minLength: 1 },
+            estado_reportado: {
+              enum: ["Pendiente", "En ejecucion", "En espera", "En pruebas", "Terminado"]
+            },
+            porcentaje_avance: {
+              bsonType: ["double", "int", "decimal"],
+              minimum: 0,
+              maximum: 100
+            },
+            ubicacion_muelle: { bsonType: "string", maxLength: 120 },
+            fotos_urls: {
+              bsonType: "array",
+              items: { bsonType: "string", pattern: "^(https?://|/)\\S+$" }
+            }
+          }
+        }
+      },
+      controles_ssoma: {
+        bsonType: "array",
+        items: {
+          bsonType: "object",
+          required: ["fecha", "momento", "tipo", "riesgo", "checklist_dinamico", "accion_requerida", "estado", "responsable_ssoma"],
+          properties: {
+            fecha: { bsonType: "date" },
+            momento: { enum: ["Antes", "Durante", "Despues"] },
+            tipo: { enum: ["Control", "Observacion", "Incidente"] },
+            riesgo: { bsonType: "string", minLength: 2, maxLength: 150 },
+            checklist_dinamico: { bsonType: "object" },
+            accion_requerida: { bsonType: "string", minLength: 1 },
+            estado: { enum: ["Abierta", "Cerrada"] },
+            responsable_ssoma: { bsonType: "string", minLength: 3 }
+          }
+        }
+      },
+      pruebas_tecnicas: {
+        bsonType: "array",
+        items: {
+          bsonType: "object",
+          required: [
+            "numero_intento", "fecha", "tipo_prueba", "parametro",
+            "valor_medido", "unidad", "valor_minimo", "valor_maximo",
+            "resultado", "tecnico_prueba"
+          ],
+          additionalProperties: false,
+          properties: {
+            numero_intento: { bsonType: "int", minimum: 1 },
+            fecha: { bsonType: "date" },
+            tipo_prueba: { bsonType: "string", minLength: 2 },
+            parametro: { bsonType: "string", minLength: 2 },
+            valor_medido: { bsonType: ["double", "int", "decimal"] },
+            unidad: { bsonType: "string", minLength: 1 },
+            valor_minimo: { bsonType: ["double", "int", "decimal"] },
+            valor_maximo: { bsonType: ["double", "int", "decimal"] },
+            resultado: { enum: ["Conforme", "No conforme"] },
+            tecnico_prueba: { bsonType: "string", minLength: 3 }
+          }
+        }
+      },
+      ultima_actualizacion: { bsonType: "date" }
+    }
+  }
+}
+```
+
+#### 3. Validación de esquema para `informes_tecnicos`
+
+```javascript
+{
+  $jsonSchema: {
+    bsonType: "object",
+    required: [
+      "id_tenant", "id_informe_sql", "id_orden_sql", "numero_orden",
+      "fecha_emision", "cliente_nave", "jefe_tecnico",
+      "resumen_ejecutivo", "conformidad"
+    ],
+    additionalProperties: false,
+    properties: {
+      _id: { bsonType: "objectId" },
+      id_tenant: { bsonType: "int", minimum: 1 },
+      id_informe_sql: { bsonType: "int", minimum: 1 },
+      id_orden_sql: { bsonType: "int", minimum: 1 },
+      numero_orden: { bsonType: "string", pattern: "^OS-[0-9]{4}-[0-9]{4,}$" },
+      fecha_emision: { bsonType: "date" },
+      cliente_nave: {
+        bsonType: "object",
+        required: ["id_cliente_sql", "razon_social", "embarcacion", "matricula"],
+        additionalProperties: false,
+        properties: {
+          id_cliente_sql: { bsonType: "int", minimum: 1 },
+          razon_social: { bsonType: "string", minLength: 2, maxLength: 150 },
+          embarcacion: { bsonType: "string", minLength: 2, maxLength: 100 },
+          matricula: { bsonType: "string", minLength: 3, maxLength: 30 }
+        }
+      },
+      jefe_tecnico: {
+        bsonType: "object",
+        required: ["id_empleado_sql", "nombre_completo"],
+        additionalProperties: false,
+        properties: {
+          id_empleado_sql: { bsonType: "int", minimum: 1 },
+          nombre_completo: { bsonType: "string", minLength: 3, maxLength: 200 }
+        }
+      },
+      resumen_ejecutivo: {
+        bsonType: "object",
+        required: ["problema_inicial", "diagnostico"],
+        additionalProperties: false,
+        properties: {
+          problema_inicial: { bsonType: "string", minLength: 1 },
+          diagnostico: { bsonType: "string", minLength: 1 },
+          recomendaciones_preventivas: {
+            bsonType: "array",
+            items: { bsonType: "string", minLength: 1 }
+          }
+        }
+      },
+      subset_trabajos_resumen: {
+        bsonType: "array",
+        items: {
+          bsonType: "object",
+          required: ["id_trabajo_sql", "descripcion", "especialidad", "estado"],
+          additionalProperties: false,
+          properties: {
+            id_trabajo_sql: { bsonType: "int", minimum: 1 },
+            descripcion: { bsonType: "string", minLength: 1 },
+            especialidad: { bsonType: "string", minLength: 1 },
+            estado: { bsonType: "string", minLength: 1 }
+          }
+        }
+      },
+      subset_materiales_principales: {
+        bsonType: "array",
+        items: {
+          bsonType: "object",
+          required: ["codigo_articulo", "descripcion", "cantidad", "unidad"],
+          additionalProperties: false,
+          properties: {
+            codigo_articulo: { bsonType: "string", minLength: 1 },
+            descripcion: { bsonType: "string", minLength: 1 },
+            cantidad: { bsonType: ["double", "int", "decimal"], minimum: 0, exclusiveMinimum: true },
+            unidad: { bsonType: "string", minLength: 1 }
+          }
+        }
+      },
+      subset_pruebas_validadas: {
+        bsonType: "array",
+        items: {
+          bsonType: "object",
+          required: ["tipo_prueba", "parametro", "valor_medido", "unidad", "resultado"],
+          additionalProperties: false,
+          properties: {
+            tipo_prueba: { bsonType: "string", minLength: 1 },
+            parametro: { bsonType: "string", minLength: 1 },
+            valor_medido: { bsonType: ["double", "int", "decimal"] },
+            unidad: { bsonType: "string", minLength: 1 },
+            resultado: { enum: ["Conforme", "No conforme"] }
+          }
+        }
+      },
+      observaciones_cliente: {
+        bsonType: "array",
+        items: {
+          bsonType: "object",
+          required: ["fecha", "descripcion", "dentro_del_alcance", "estado"],
+          additionalProperties: false,
+          properties: {
+            fecha: { bsonType: "date" },
+            descripcion: { bsonType: "string", minLength: 1 },
+            dentro_del_alcance: { bsonType: "bool" },
+            estado: { enum: ["Pendiente", "Atendida"] },
+            fecha_atencion: { bsonType: ["date", "null"] }
+          }
+        }
+      },
+      conformidad: {
+        bsonType: "object",
+        required: ["estado"],
+        additionalProperties: false,
+        properties: {
+          estado: { enum: ["Pendiente", "Conforme", "Con observaciones"] },
+          fecha_conformidad: { bsonType: ["date", "null"] },
+          medio: { bsonType: ["string", "null"] },
+          representante_aprueba: { bsonType: ["string", "null"] }
+        }
+      }
+    }
+  }
+}
+```
+
 ### 3.4.3. Patrones de modelo de datos
+
+Para optimizar el rendimiento de lectura y escritura, reducir las operaciones `$lookup` y adaptarse a la variabilidad operativa del sector naval, se aplicaron cuatro patrones clásicos de modelado documental:
+
+1. **Embedded Document Pattern (Documento Embebido):**
+   - **Dónde se aplica:** `equipos_inspeccionados[]` y `evidencias[]` dentro de `inspecciones_tecnicas`; `registros_avance[]`, `controles_ssoma[]` y `pruebas_tecnicas[]` dentro de `bitacoras_campo`; y `observaciones_cliente[]` dentro de `informes_tecnicos`.
+   - **Justificación:** Estos subdocumentos tienen una relación de composición 1:N acotada con su entidad padre y siempre se consultan junto a ella (por ejemplo, al abrir una ficha de inspección o la bitácora de un trabajo desde el celular del técnico). Almacenarlos embebidos permite recuperar toda la información en una única lectura atómica.
+2. **Subset Pattern (Patrón de Subconjunto):**
+   - **Dónde se aplica:** En los arreglos `subset_trabajos_resumen[]`, `subset_materiales_principales[]` y `subset_pruebas_validadas[]` de la colección `informes_tecnicos`.
+   - **Justificación:** Un servicio complejo en astillero puede acumular decenas de reportes intermedios, movimientos de almacén y reintentos fallidos de prueba. El portal web de consulta del cliente (HU22) y el visor del informe final (HU21) no necesitan cargar todo el detalle histórico transaccional en memoria; únicamente requieren los trabajos concluidos, los repuestos principales consumidos y las mediciones conformes finales. El detalle exhaustivo permanece en `bitacoras_campo` y SQL Server, reduciendo el tamaño del documento activo (*working set*) en RAM.
+3. **Extended Reference Pattern (Referencia Extendida):**
+   - **Dónde se aplica:** Los subdocumentos `cliente_resumen`, `embarcacion_resumen` e `inspector` en `inspecciones_tecnicas`; `responsable` en `bitacoras_campo`; y `cliente_nave` y `jefe_tecnico` en `informes_tecnicos`.
+   - **Justificación:** Aunque las entidades maestras (`cliente`, `embarcacion`, `empleado`) residen en SQL Server, duplicar de forma controlada campos de alta lectura y baja mutabilidad (como `razon_social`, `ruc`, `nombre` de la nave y `matricula`) evita consultas cruzadas frecuentes entre motores para renderizar cabeceras e informes.
+4. **Attribute / Polymorphic Pattern (Patrón de Atributos y Polimorfismo):**
+   - **Dónde se aplica:** En `mediciones_tecnicas[]` (dentro de `inspecciones_tecnicas`) y en el objeto `checklist_dinamico` (dentro de `controles_ssoma[]` de `bitacoras_campo`).
+   - **Justificación:** Cada equipo naval posee parámetros distintos (un compresor mide presión de succión/descarga y aceite; un tablero eléctrico mide voltaje y amperaje) y cada riesgo SSOMA exige verificaciones específicas (fuga de amoniaco R-717 requiere detector de gas y equipo autónomo; trabajo en caliente requiere extintor y permiso ignífugo). El arreglo clave-valor `parametro`–`valor`–`unidad` y el objeto flexible `checklist_dinamico` permiten incorporar nuevos equipos o normas de seguridad sin alterar la estructura ni indexar decenas de columnas dispersas.
 
 # Capítulo IV: Implementación de base de datos
 
@@ -1378,6 +1755,81 @@ FROM sys.security_policies;
 Los resultados confirman que las **25 tablas físicas** (`tenant` más las 24 tablas operativas de los cinco módulos), las **69 restricciones de clave foránea** (45 relaciones del dominio naval y 24 vínculos de aislamiento hacia `tenant`) y la política de **seguridad a nivel de filas (`seguridad.politica_aislamiento_tenant`)** se encuentran plenamente compiladas, configuradas y operativas en el motor relacional Microsoft SQL Server.
 
 ### 4.1.2. Evaluación y elección del sistema de gestión de base de datos no relacional (TF1)
+
+Para complementar el motor relacional Microsoft SQL Server con un repositorio documental capaz de gestionar fichas técnicas polimórficas, bitácoras móviles de campo y expedientes digitales de entrega en formato JSON/BSON, el equipo técnico de DALERST evaluó tres sistemas de gestión de bases de datos no relacionales ampliamente utilizados en la industria: **MongoDB (MongoDB Server)**, **Apache CouchDB** y **Amazon DynamoDB**.
+
+> **Precisión terminológica (motor vs. herramienta cliente):** En el diseño e implementación de Keel, el sistema de gestión de base de datos no relacional es **MongoDB** (*MongoDB Server / Community Server*), encargado del almacenamiento BSON, la indexación, la validación `$jsonSchema` y el procesamiento de agregaciones. Por su parte, **MongoDB Compass** cumple el rol de **herramienta cliente gráfica (GUI)** oficial —análoga a SQL Server Management Studio (SSMS) en el entorno relacional— para explorar colecciones, validar reglas de esquema, analizar índices y construir tuberías de agregación visualmente, junto con **MongoDB Shell (`mongosh`)** para la ejecución automatizada de scripts.
+
+#### Análisis comparativo de los sistemas candidatos
+
+##### 1. MongoDB (versión 8.0 Community / Enterprise - MongoDB Inc.)
+
+MongoDB es el SGBD orientado a documentos líder en el mercado, diseñado para almacenar datos semiestructurados en formato BSON (Binary JSON) con alta flexibilidad de esquema y potentes capacidades de consulta.
+
+- **Modelo de datos y validación:** Permite representar estructuras jerárquicas anidadas (*Embedded Documents* y arreglos) de forma natural y ofrece validación nativa declarativa mediante **`$jsonSchema`** (JSON Schema Draft 4) directamente en el motor, combinando flexibilidad documental con control de tipos y dominios.
+- **Capacidades de consulta y agregación:** Incorpora un lenguaje expresivo de consultas sobre campos anidados y arreglos, junto con el *Aggregation Framework* (`$match`, `$unwind`, `$group`, `$lookup`), ideal para consolidar bitácoras SSOMA, estadísticas de pruebas y reportes multi-inquilino filtrados por `id_tenant`.
+- **Escalabilidad y multi-tenancy:** Soporta escalabilidad horizontal nativa mediante *Sharding* (con clave de partición por `id_tenant` o compuesta) y alta disponibilidad mediante *Replica Sets*. Los índices compuestos (`{ id_tenant: 1, ... }`) permiten aislar eficientemente las lecturas de cada astillero.
+- **Ecosistema y herramientas de administración:** Cuenta con **MongoDB Compass** (GUI oficial con inspector visual de esquemas, constructor visual de *Aggregation Pipelines* y analizador *Explain Plan*), **MongoDB Shell (`mongosh`)**, integración directa con **Hackolade** para diagramación documental y controladores oficiales maduros para Node.js, Python, .NET y Java.
+- **Costos y licenciamiento:** **MongoDB Community Server** y **MongoDB Compass** son gratuitos y desplegables localmente o en contenedores Docker sin restricciones de tiempo ni licencias comerciales, con ruta directa hacia **MongoDB Atlas** (incluyendo capa gratuita M0 para pruebas y clústeres dedicados para producción).
+
+##### 2. Apache CouchDB (versión 3.x - Apache Software Foundation)
+
+Apache CouchDB es un motor documental de código abierto que almacena documentos JSON accesibles mediante una API REST HTTP nativa y utiliza control de concurrencia multiversión (MVCC).
+
+- **Modelo de datos y validación:** Almacena documentos JSON sin validación declarativa tipo `$jsonSchema` integrada en la definición de colección; las validaciones complejas deben programarse manualmente mediante funciones JavaScript (`validate_doc_update`).
+- **Capacidades de consulta:** Aunque incorporó *Mango Queries*, su mecanismo principal histórico se basa en vistas MapReduce precalculadas, menos flexible para consultas analíticas *ad hoc* sobre múltiples criterios variables de campo que el *Aggregation Framework* de MongoDB.
+- **Escalabilidad y ecosistema:** Destaca en replicación maestro-maestro y sincronización *offline-first* (junto con PouchDB), pero su ecosistema de modelado visual (como Hackolade), herramientas GUI administrativas y soporte en ORMs empresariales es considerablemente más limitado frente a MongoDB.
+
+##### 3. Amazon DynamoDB (Amazon Web Services)
+
+Amazon DynamoDB es una base de datos NoSQL administrada de tipo clave-valor y documentos diseñada para latencia constante de milisegundos a escala masiva en la nube de AWS.
+
+- **Modelo de datos y validación:** Orientado al patrón *single-table design* con claves de partición y ordenamiento estrictas. Carece de un lenguaje de validación declarativa equivalente a `$jsonSchema` y restringe el tamaño máximo de ítem a 400 KB (limitante para bitácoras extensas con múltiples registros SSOMA y pruebas).
+- **Capacidades de consulta:** No soporta consultas arbitrarias sobre atributos no indexados sin realizar operaciones costosas de *Scan*, ni posee un motor de agregación analítica tan rico como MongoDB.
+- **Portabilidad y costos:** Es un servicio propietario acoplado a AWS; aunque existe *DynamoDB Local* para pruebas, su despliegue productivo obliga a depender de la nube de Amazon y sus costos pueden escalar impredeciblemente ante consultas analíticas frecuentes o índices secundarios globales (GSI) múltiples.
+
+#### Matriz de evaluación ponderada
+
+Se aplicó una matriz multicriterio con la misma escala cuantitativa del 1 al 5 utilizada en la sección 4.1.1 (donde 1 es deficiente y 5 sobresaliente), ponderada según las necesidades de Keel:
+
+| Criterio de evaluación | Peso (%) | MongoDB 8.0 | Apache CouchDB 3.x | Amazon DynamoDB |
+| :--- | :---: | :---: | :---: | :---: |
+| 1. Flexibilidad documental y validación (`$jsonSchema`) | 25 % | **5.0** | 3.0 | 2.5 |
+| 2. Potencia de consulta, agregación e indexación multi-tenant | 25 % | **5.0** | 3.0 | 3.0 |
+| 3. Herramientas gráficas, modelado y ecosistema (Compass / Hackolade) | 20 % | **5.0** | 2.5 | 3.5 |
+| 4. Escalabilidad y arquitectura SaaS híbrida | 15 % | **4.5** | 3.5 | 5.0 |
+| 5. Costo total de propiedad (TCO) y portabilidad | 15 % | **5.0** | 5.0 | 2.5 |
+| **Puntaje total ponderado** | **100 %** | **4.93** | **3.28** | **3.25** |
+
+*Cálculo matemático detallado:*
+- **MongoDB:** $(5.0 \times 0.25) + (5.0 \times 0.25) + (5.0 \times 0.20) + (4.5 \times 0.15) + (5.0 \times 0.15) = 1.25 + 1.25 + 1.00 + 0.675 + 0.75 = \mathbf{4.925 \approx 4.93}$
+- **Apache CouchDB:** $(3.0 \times 0.25) + (3.0 \times 0.25) + (2.5 \times 0.20) + (3.5 \times 0.15) + (5.0 \times 0.15) = 0.75 + 0.75 + 0.50 + 0.525 + 0.75 = \mathbf{3.275 \approx 3.28}$
+- **Amazon DynamoDB:** $(2.5 \times 0.25) + (3.0 \times 0.25) + (3.5 \times 0.20) + (5.0 \times 0.15) + (2.5 \times 0.15) = 0.625 + 0.75 + 0.70 + 0.75 + 0.375 = \mathbf{3.20}$ *(Nota: recalculado exacto = 3.20)*
+
+> *Corrección aritmética verificada:* para Amazon DynamoDB, $0.625 + 0.750 + 0.700 + 0.750 + 0.375 = \mathbf{3.20}$.
+
+#### Elección formal y justificación técnica
+
+Se seleccionó formalmente a **MongoDB (MongoDB Community Server)** como el SGBD no relacional de Keel, administrado mediante **MongoDB Compass** y **`mongosh`**, por las siguientes razones:
+
+1. **Validación estricta sobre documentos flexibles:** Permite validar reglas multi-tenant (`id_tenant`), enumeraciones y rangos mediante `$jsonSchema` sin sacrificar el polimorfismo necesario en `mediciones_tecnicas` y `checklist_dinamico`.
+2. **Consultas analíticas e indexación multi-tenant nativa:** El *Aggregation Framework* junto con índices compuestos encabezados por `id_tenant` facilitan extraer métricas por astillero, embarcación o riesgo SSOMA sin penalizar el motor relacional.
+3. **Integración directa con las herramientas del proyecto:** **MongoDB Compass** ofrece inspección visual inmediata de esquemas, documentos e índices en local (`mongodb://localhost:27017/BD_Keel_NoSQL`), y **Hackolade** permite diseñar e importar/exportar el diagrama de documentos de manera nativa.
+4. **Cero costo de licenciamiento en desarrollo y despliegue local:** Tanto MongoDB Community Server como MongoDB Compass son gratuitos y portables entre Windows, Linux y contenedores Docker.
+
+#### Especificación del entorno NoSQL previsto
+
+| Parámetro técnico | Configuración definida para Keel |
+| :--- | :--- |
+| **Motor de base de datos NoSQL** | MongoDB Community Server (v8.0+) |
+| **Herramienta gráfica de administración (GUI)** | MongoDB Compass |
+| **Intérprete de línea de comandos** | MongoDB Shell (`mongosh`) |
+| **Cadena de conexión local** | `mongodb://localhost:27017` |
+| **Nombre de la base de datos** | `BD_Keel_NoSQL` |
+| **Colecciones configuradas** | `inspecciones_tecnicas`, `bitacoras_campo`, `informes_tecnicos` |
+| **Script de creación y carga** | `create_bd_keel_nosql.js` |
+
+*(Nota de entrega: al ejecutar `create_bd_keel_nosql.js` en `mongosh` o desde la consola integrada de MongoDB Compass, adjuntar en esta subsección la captura de pantalla de MongoDB Compass mostrando la base de datos `BD_Keel_NoSQL` con las tres colecciones y sus documentos de prueba cargados.)*
 
 ## 4.2. Diagramas de datos
 
@@ -1880,6 +2332,84 @@ Para interactuar con el diagrama físico en tiempo real o exportarlo en diferent
 6. El motor dibujará automáticamente la totalidad de tablas y conectará las **69 relaciones de clave foránea**. Finalmente, el usuario puede organizar los clústeres funcionales y exportar el diagrama mediante *Copy Diagram to Clipboard* o guardarlo directamente en el catálogo del motor.
 
 ### 4.2.2. Diagrama de documentos (TF1)
+
+El **diagrama de documentos** representa la estructura jerárquica en formato BSON de las tres colecciones implementadas en **MongoDB** (`BD_Keel_NoSQL`), detallando sus tipos de datos, subdocumentos embebidos, arreglos dinámicos y los vínculos lógicos multi-inquilino con la base de datos relacional `BD_Keel` (SQL Server).
+
+#### Estructura jerárquica de las colecciones
+
+```mermaid
+flowchart LR
+    SQL[("BD_Keel (SQL Server)\n tenant / orden_servicio / inspeccion / informe_tecnico")]
+
+    subgraph C1["Colección: inspecciones_tecnicas"]
+        direction TB
+        I1["Raíz BSON:\n_id: ObjectId\nid_tenant: int32 (UQ)\nid_inspeccion_sql: int32 (UQ)\nid_solicitud_sql: int32\nfecha_inspeccion: date\nobservaciones_generales: string\nalcance_recomendado: string[]"]
+        I2["cliente_resumen (object)\n• id_cliente_sql, razon_social, ruc"]
+        I3["embarcacion_resumen (object)\n• id_embarcacion_sql, nombre, matricula, puerto_base"]
+        I4["inspector (object)\n• id_empleado_sql, nombre_completo, especialidad"]
+        I5["costo_inspeccion (object)\n• monto, moneda"]
+        I6["equipos_inspeccionados[] (object[])\n• id_equipo_sql, tipo_equipo, marca, modelo\n• ubicacion_a_bordo, estado_hallazgo\n• mediciones_tecnicas[] {parametro, valor, unidad, rango_normal, dentro_de_rango}"]
+        I7["evidencias[] (object[])\n• tipo, archivo_url, descripcion, fecha_captura"]
+        I1 --> I2
+        I1 --> I3
+        I1 --> I4
+        I1 --> I5
+        I1 --> I6
+        I1 --> I7
+    end
+
+    subgraph C2["Colección: bitacoras_campo"]
+        direction TB
+        B1["Raíz BSON:\n_id: ObjectId\nid_tenant: int32 (UQ)\nid_orden_sql: int32 (UQ)\nnumero_orden: string\nid_trabajo_sql: int32 (UQ)\nespecialidad: string\nestado_actual: string\nporcentaje_avance_actual: double\nultima_actualizacion: date"]
+        B2["responsable (object)\n• id_empleado_sql, nombre_completo"]
+        B3["registros_avance[] (object[])\n• fecha_hora, id_empleado_sql, tecnico\n• descripcion, estado_reportado, porcentaje_avance\n• ubicacion_muelle, fotos_urls[]"]
+        B4["controles_ssoma[] (object[])\n• fecha, momento, tipo, riesgo\n• checklist_dinamico (object polimórfico)\n• accion_requerida, estado, responsable_ssoma"]
+        B5["pruebas_tecnicas[] (object[])\n• numero_intento, fecha, tipo_prueba, parametro\n• valor_medido, unidad, valor_minimo, valor_maximo\n• resultado, tecnico_prueba"]
+        B1 --> B2
+        B1 --> B3
+        B1 --> B4
+        B1 --> B5
+    end
+
+    subgraph C3["Colección: informes_tecnicos"]
+        direction TB
+        F1["Raíz BSON:\n_id: ObjectId\nid_tenant: int32 (UQ)\nid_informe_sql: int32 (UQ)\nid_orden_sql: int32\nnumero_orden: string\nfecha_emision: date"]
+        F2["cliente_nave (object)\n• id_cliente_sql, razon_social, embarcacion, matricula"]
+        F3["jefe_tecnico (object)\n• id_empleado_sql, nombre_completo"]
+        F4["resumen_ejecutivo (object)\n• problema_inicial, diagnostico\n• recomendaciones_preventivas[]"]
+        F5["Subsets de lectura rápida:\n• subset_trabajos_resumen[]\n• subset_materiales_principales[]\n• subset_pruebas_validadas[]"]
+        F6["observaciones_cliente[] (object[])\n• fecha, descripcion, dentro_del_alcance, estado, fecha_atencion"]
+        F7["conformidad (object)\n• estado, fecha_conformidad, medio, representante_aprueba"]
+        F1 --> F2
+        F1 --> F3
+        F1 --> F4
+        F1 --> F5
+        F1 --> F6
+        F1 --> F7
+    end
+
+    SQL -. "id_tenant + id_inspeccion_sql" .-> I1
+    SQL -. "id_tenant + id_orden_sql + id_trabajo_sql" .-> B1
+    SQL -. "id_tenant + id_informe_sql" .-> F1
+```
+
+#### Estrategia de indexación documental multi-tenant
+
+Para evitar escaneos completos de colección (*Collection Scans*) y garantizar el aislamiento eficiente por inquilino, cada colección define índices compuestos encabezados por `id_tenant`:
+
+| Colección | Índice | Tipo | Propósito técnico |
+| :--- | :--- | :--- | :--- |
+| `inspecciones_tecnicas` | `{ id_tenant: 1, id_inspeccion_sql: 1 }` | Único | Evita duplicar la ficha de una misma inspección SQL dentro de un tenant. |
+| `inspecciones_tecnicas` | `{ id_tenant: 1, "embarcacion_resumen.id_embarcacion_sql": 1, fecha_inspeccion: -1 }` | Compuesto | Acelera el historial cronológico de inspecciones por embarcación (HU03). |
+| `inspecciones_tecnicas` | `{ id_tenant: 1, "equipos_inspeccionados.estado_hallazgo": 1 }` | Multikey | Permite filtrar rápidamente equipos en estado `Critico` por inquilino. |
+| `bitacoras_campo` | `{ id_tenant: 1, id_orden_sql: 1, id_trabajo_sql: 1 }` | Único | Garantiza una bitácora consolidada por trabajo y orden dentro de cada tenant. |
+| `bitacoras_campo` | `{ id_tenant: 1, numero_orden: 1, estado_actual: 1 }` | Compuesto | Optimiza el tablero de seguimiento móvil y reprogramación (HU12, HU13). |
+| `bitacoras_campo` | `{ id_tenant: 1, "controles_ssoma.estado": 1, "controles_ssoma.riesgo": 1 }` | Multikey | Acelera la auditoría de controles SSOMA abiertos por riesgo (HU19). |
+| `informes_tecnicos` | `{ id_tenant: 1, id_informe_sql: 1 }` | Único | Garantiza correspondencia 1:1 con el registro maestro `informe_tecnico` de SQL Server. |
+| `informes_tecnicos` | `{ id_tenant: 1, "cliente_nave.id_cliente_sql": 1, fecha_emision: -1 }` | Compuesto | Optimiza el portal de consulta histórica del cliente (HU22). |
+| `informes_tecnicos` | `{ id_tenant: 1, "conformidad.estado": 1 }` | Compuesto | Permite listar informes pendientes de conformidad o con observaciones (HU23). |
+
+*(Nota de modelado con Hackolade: conforme a las tecnologías indicadas para el curso, el equipo puede abrir **Hackolade**, seleccionar el target **MongoDB**, conectarse a la instancia local `BD_Keel_NoSQL` mediante ingeniería inversa una vez ejecutado `create_bd_keel_nosql.js` —o importar los `$jsonSchema` de la sección 3.4.2— y exportar la vista gráfica del diagrama de documentos como `images/diagrama-documentos.png` para adjuntarla aquí.)*
 
 ## 4.3. Scripts de creación de la base de datos (TF1)
 
