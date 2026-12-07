@@ -32,6 +32,7 @@ Lima, octubre de 2026
 | 1.1 | 30/10/2026 | Roy Farid Puris Ricaldi | Redacción del Capítulo I (secciones 1.1 a 1.3). |
 | 1.2 | 12/11/2026 | Roy Farid Puris Ricaldi | Redacción de los capítulos II y III (secciones 2.1 a 3.3). |
 | 1.3 | 12/11/2026 | Dair David Ramos Jacay | Redacción del Capítulo IV: evaluación y elección del SGBD relacional (4.1.1) y especificación e implementación del diagrama entidad-relación físico (4.2.1). |
+| 1.4 | 06/12/2026 | Dair David Ramos Jacay | Refactorización de la arquitectura de datos a modelo multi-tenant (entidad `Tenant`, propagación de `id_tenant`, unicidad compuesta por inquilino, índices compuestos y seguridad a nivel de filas RLS en SQL Server). |
 
 *Cada fila lleva un solo autor. Agregar una fila por cada versión relevante (secciones nuevas, correcciones por retroalimentación del docente, etc.).*
 
@@ -208,7 +209,7 @@ Esto deja ver una brecha: la flota crece y los astilleros se modernizan, pero la
 
 **Problema a resolver.** Las empresas que reparan y mantienen embarcaciones no gestionan sus reparaciones de forma adecuada y, por ello, pierden tiempo y recursos.
 
-**Propuesta.** Keel es el primer producto de DALERST: un software como servicio (SaaS) que centraliza la gestión de las reparaciones y del mantenimiento de embarcaciones de todo tipo, es decir, de cualquier nave del ámbito marítimo. Como cada empresa trabaja de manera distinta, Keel es modular: cada cliente contrata y usa solo las funciones que necesita. El nombre hace referencia a la quilla (keel, en inglés), la pieza central del casco de una nave: Keel busca ser la base sobre la que se organiza la operación de un astillero o de un taller naval.
+**Propuesta.** Keel es el primer producto de DALERST: un software como servicio (SaaS) multi-inquilino (*multi-tenant*) que centraliza la gestión de las reparaciones y del mantenimiento de embarcaciones de todo tipo, es decir, de cualquier nave del ámbito marítimo. Bajo este modelo, cada empresa reparadora o astillero suscrito opera en un espacio lógicamente aislado dentro de la plataforma compartida, gestionando sus propios clientes, embarcaciones, personal y almacén. Como cada empresa trabaja de manera distinta, Keel es modular: cada cliente contrata y usa solo las funciones que necesita. El nombre hace referencia a la quilla (keel, en inglés), la pieza central del casco de una nave: Keel busca ser la base sobre la que se organiza la operación de un astillero o de un taller naval.
 
 **Hipótesis Lean UX**
 
@@ -423,18 +424,20 @@ Los requisitos funcionales se escriben como historias de usuario. Cada una indic
 | HU23 | Como personal de operaciones, quiero registrar la conformidad o las observaciones del cliente y su atención, para cerrar la entrega. | P15 |
 | HU24 | Como personal de administración, quiero registrar el pago, verificarlo y asociar el comprobante, para marcar la orden como pagada. | P16 |
 | HU25 | Como jefe técnico, quiero cerrar la orden solo cuando los trabajos, las pruebas, la conformidad y el pago estén completos, y registrar la garantía, para dar el servicio por terminado. | P16 |
+| HU26 | Como administrador de una empresa reparadora suscrita (inquilino), quiero que los datos de mis clientes, embarcaciones, personal, almacén, órdenes y finanzas se mantengan aislados de otras empresas en la plataforma, y poder usar mis propios códigos y correlativos sin conflictos. | Modelo SaaS (1.1.1, 1.2.2) |
 
-Además, el entrevistado pidió que registrar la información sea rápido y no genere duplicados. Esto se considera un requisito no funcional de usabilidad e integridad de datos.
+Además, el entrevistado pidió que registrar la información sea rápido y no genere duplicados. Esto se considera un requisito no funcional de usabilidad e integridad de datos, complementado con el requisito no funcional de **aislamiento multi-inquilino (*multi-tenancy*)**, que exige que la unicidad de identificadores de negocio (como RUC, DNI, matrículas, SKU y correlativos) se evalúe por cada empresa suscrita y que ninguna consulta pueda exponer registros de otro inquilino.
 
 # Capítulo III: Diseño de base de datos
 
 ## 3.1. Entidades
 
-A partir de la entrevista y de los requisitos se identificaron 24 entidades. Están ordenadas según la etapa del proceso en la que aparecen.
+A partir de la entrevista, de los requisitos y de la arquitectura SaaS multi-inquilino de Keel, se identificaron **25 entidades**. Se parte de la entidad raíz `Tenant` (empresa reparadora suscrita) y el resto se ordena según la etapa del proceso en la que aparecen dentro de los cinco módulos del sistema.
 
 | Entidad | Descripción |
 | :---- | :---- |
-| Cliente | Empresa que contrata los servicios de reparación, por ejemplo una pesquera. |
+| Tenant | Empresa reparadora, taller o astillero suscrito a la plataforma Keel (inquilino del SaaS). Aísla la operación completa de todos los módulos. |
+| Cliente | Empresa que contrata los servicios de reparación de un tenant, por ejemplo una pesquera. |
 | Representante | Persona que coordina con la empresa reparadora en nombre del cliente. Un cliente puede cambiar de representante. |
 | Embarcacion | Nave del cliente que recibe los servicios. |
 | Equipo | Sistema o equipo de refrigeración instalado en una embarcación. |
@@ -461,15 +464,31 @@ A partir de la entrevista y de los requisitos se identificaron 24 entidades. Est
 
 ## 3.2. Atributos
 
-Para cada entidad se listan sus atributos principales. PK indica la clave primaria y FK una clave foránea.
+Para cada entidad se listan sus atributos principales. PK indica la clave primaria y FK una clave foránea. Con excepción de `Tenant` (entidad raíz del esquema SaaS), todas las entidades incorporan `id_tenant` como clave foránea para garantizar el aislamiento multi-inquilino.
+
+#### Tenant
+
+| Atributo | Descripción |
+| :---- | :---- |
+| `id_tenant` (PK) | Identificador único de la empresa suscrita (inquilino). |
+| `razon_social` | Nombre legal de la empresa reparadora o astillero. |
+| `nombre_comercial` | Nombre comercial visible en la plataforma. |
+| `ruc` | Número de RUC del tenant, único en la plataforma. |
+| `codigo_subdominio` | Identificador corto único para acceso web (ej. `refrymar`). |
+| `plan_suscripcion` | Plan contratado: básico, profesional o empresarial. |
+| `correo_contacto` | Correo administrativo del inquilino. |
+| `telefono` | Teléfono de contacto de la empresa suscrita. |
+| `fecha_registro` | Fecha de alta del inquilino en Keel. |
+| `activo` | Indica si la suscripción del tenant está vigente. |
 
 #### Cliente
 
 | Atributo | Descripción |
 | :---- | :---- |
 | `id_cliente` (PK) | Identificador del cliente. |
+| `id_tenant` (FK) | Empresa reparadora (tenant) que atiende al cliente. |
 | `razon_social` | Nombre legal de la empresa. |
-| `ruc` | Número de RUC, único. |
+| `ruc` | Número de RUC, único por tenant. |
 | `direccion` | Dirección fiscal. |
 | `telefono` | Teléfono de contacto. |
 | `correo` | Correo de contacto. |
@@ -479,6 +498,7 @@ Para cada entidad se listan sus atributos principales. PK indica la clave primar
 | Atributo | Descripción |
 | :---- | :---- |
 | `id_representante` (PK) | Identificador del representante. |
+| `id_tenant` (FK) | Tenant al que pertenece el registro. |
 | `id_cliente` (FK) | Cliente al que representa. |
 | `nombres` | Nombres del representante. |
 | `apellidos` | Apellidos del representante. |
@@ -493,9 +513,10 @@ Para cada entidad se listan sus atributos principales. PK indica la clave primar
 | Atributo | Descripción |
 | :---- | :---- |
 | `id_embarcacion` (PK) | Identificador de la embarcación. |
+| `id_tenant` (FK) | Tenant que registra y atiende la embarcación. |
 | `id_cliente` (FK) | Empresa propietaria o que contrata el servicio. |
 | `nombre` | Nombre de la embarcación. |
-| `matricula` | Matrícula, única. |
+| `matricula` | Matrícula, única por tenant. |
 | `tipo` | Tipo de embarcación, por ejemplo pesquera. |
 | `puerto_base` | Puerto donde suele operar. |
 
@@ -504,6 +525,7 @@ Para cada entidad se listan sus atributos principales. PK indica la clave primar
 | Atributo | Descripción |
 | :---- | :---- |
 | `id_equipo` (PK) | Identificador del equipo. |
+| `id_tenant` (FK) | Tenant al que pertenece el registro. |
 | `id_embarcacion` (FK) | Embarcación donde está instalado. |
 | `tipo_equipo` | Tipo de equipo, por ejemplo compresor o evaporador. |
 | `marca` | Marca del equipo. |
@@ -517,6 +539,7 @@ Para cada entidad se listan sus atributos principales. PK indica la clave primar
 | Atributo | Descripción |
 | :---- | :---- |
 | `id_solicitud` (PK) | Identificador de la solicitud. |
+| `id_tenant` (FK) | Tenant que recibe la solicitud. |
 | `id_cliente` (FK) | Cliente que hace el pedido. |
 | `id_representante` (FK) | Persona que hizo el pedido. |
 | `id_embarcacion` (FK) | Embarcación afectada. |
@@ -531,6 +554,7 @@ Para cada entidad se listan sus atributos principales. PK indica la clave primar
 | Atributo | Descripción |
 | :---- | :---- |
 | `id_inspeccion` (PK) | Identificador de la inspección. |
+| `id_tenant` (FK) | Tenant que ejecuta la inspección. |
 | `id_solicitud` (FK) | Solicitud que origina la inspección. |
 | `id_empleado` (FK) | Persona que revisó el sistema. |
 | `fecha` | Fecha de la inspección. |
@@ -544,10 +568,11 @@ Para cada entidad se listan sus atributos principales. PK indica la clave primar
 | Atributo | Descripción |
 | :---- | :---- |
 | `id_cotizacion` (PK) | Identificador de la cotización. |
+| `id_tenant` (FK) | Tenant que emite la cotización. |
 | `id_solicitud` (FK) | Solicitud a la que responde. |
 | `id_orden` (FK) | Orden de servicio, solo si es un adicional surgido durante la ejecución. |
 | `id_representante_aprueba` (FK) | Representante que la aprobó. |
-| `numero` | Número de la cotización. |
+| `numero` | Número de la cotización (único junto con versión por tenant). |
 | `version` | Versión de la cotización (1, 2, 3...). |
 | `tipo` | Principal o adicional. |
 | `fecha_emision` | Fecha en que se emitió. |
@@ -568,6 +593,7 @@ Para cada entidad se listan sus atributos principales. PK indica la clave primar
 | Atributo | Descripción |
 | :---- | :---- |
 | `id_detalle` (PK) | Identificador de la línea. |
+| `id_tenant` (FK) | Tenant al que pertenece el registro. |
 | `id_cotizacion` (FK) | Cotización a la que pertenece. |
 | `id_articulo` (FK) | Artículo del almacén, si la línea es un repuesto o material. |
 | `concepto` | Mano de obra, repuesto, material, gas, traslado u otro. |
@@ -582,10 +608,11 @@ Para cada entidad se listan sus atributos principales. PK indica la clave primar
 | Atributo | Descripción |
 | :---- | :---- |
 | `id_orden` (PK) | Identificador de la orden. |
+| `id_tenant` (FK) | Tenant que abre la orden de servicio. |
 | `id_cotizacion` (FK) | Cotización aprobada que la origina. |
 | `id_embarcacion` (FK) | Embarcación que se repara. |
 | `id_jefe_tecnico` (FK) | Empleado a cargo de la ejecución. |
-| `numero` | Número de la orden. |
+| `numero` | Número de la orden, único por tenant. |
 | `fecha_apertura` | Fecha en que se abrió. |
 | `fecha_cierre` | Fecha en que se cerró. |
 | `estado` | Abierta, en ejecución, en pruebas, entregada, pagada o cerrada. |
@@ -597,6 +624,7 @@ Para cada entidad se listan sus atributos principales. PK indica la clave primar
 | Atributo | Descripción |
 | :---- | :---- |
 | `id_trabajo` (PK) | Identificador del trabajo. |
+| `id_tenant` (FK) | Tenant al que pertenece el trabajo. |
 | `id_orden` (FK) | Orden a la que pertenece. |
 | `id_responsable` (FK) | Empleado responsable del trabajo. |
 | `id_trabajo_previo` (FK) | Trabajo que debe terminar antes, si van en secuencia. |
@@ -614,9 +642,10 @@ Para cada entidad se listan sus atributos principales. PK indica la clave primar
 | Atributo | Descripción |
 | :---- | :---- |
 | `id_empleado` (PK) | Identificador del empleado. |
+| `id_tenant` (FK) | Tenant donde labora el empleado. |
 | `nombres` | Nombres. |
 | `apellidos` | Apellidos. |
-| `dni` | Documento de identidad, único. |
+| `dni` | Documento de identidad, único por tenant. |
 | `rol` | Rol en la empresa. |
 | `especialidad` | Especialidad técnica, si aplica. |
 | `telefono` | Teléfono de contacto. |
@@ -628,6 +657,7 @@ Para cada entidad se listan sus atributos principales. PK indica la clave primar
 | :---- | :---- |
 | `id_trabajo` (PK, FK) | Trabajo. |
 | `id_empleado` (PK, FK) | Técnico que participa. |
+| `id_tenant` (FK) | Tenant al que pertenece el registro. |
 | `funcion` | Responsable o apoyo. |
 | `horas_trabajadas` | Horas dedicadas al trabajo. |
 
@@ -636,6 +666,7 @@ Para cada entidad se listan sus atributos principales. PK indica la clave primar
 | Atributo | Descripción |
 | :---- | :---- |
 | `id_avance` (PK) | Identificador del avance. |
+| `id_tenant` (FK) | Tenant al que pertenece el registro. |
 | `id_trabajo` (FK) | Trabajo al que corresponde. |
 | `id_empleado` (FK) | Quien reporta el avance. |
 | `fecha_hora` | Momento del reporte. |
@@ -648,7 +679,8 @@ Para cada entidad se listan sus atributos principales. PK indica la clave primar
 | Atributo | Descripción |
 | :---- | :---- |
 | `id_articulo` (PK) | Identificador del artículo. |
-| `codigo` | Código interno, único. |
+| `id_tenant` (FK) | Tenant propietario del inventario. |
+| `codigo` | Código interno, único por tenant. |
 | `descripcion` | Descripción del artículo. |
 | `tipo` | Repuesto, material, herramienta o gas. |
 | `unidad` | Unidad de medida. |
@@ -662,6 +694,7 @@ Para cada entidad se listan sus atributos principales. PK indica la clave primar
 | Atributo | Descripción |
 | :---- | :---- |
 | `id_movimiento` (PK) | Identificador del movimiento. |
+| `id_tenant` (FK) | Tenant en cuyo almacén ocurre el movimiento. |
 | `id_articulo` (FK) | Artículo que se mueve. |
 | `id_trabajo` (FK) | Trabajo para el que sale o del que vuelve, si aplica. |
 | `id_empleado` (FK) | Persona que recibe o entrega. |
@@ -677,8 +710,9 @@ Para cada entidad se listan sus atributos principales. PK indica la clave primar
 | Atributo | Descripción |
 | :---- | :---- |
 | `id_proveedor` (PK) | Identificador del proveedor. |
+| `id_tenant` (FK) | Tenant que registra al proveedor. |
 | `razon_social` | Nombre legal. |
-| `ruc` | Número de RUC, único. |
+| `ruc` | Número de RUC, único por tenant. |
 | `contacto` | Persona de contacto. |
 | `telefono` | Teléfono. |
 | `correo` | Correo. |
@@ -688,6 +722,7 @@ Para cada entidad se listan sus atributos principales. PK indica la clave primar
 | Atributo | Descripción |
 | :---- | :---- |
 | `id_compra` (PK) | Identificador de la compra. |
+| `id_tenant` (FK) | Tenant que emite la orden de compra. |
 | `id_proveedor` (FK) | Proveedor al que se pide. |
 | `id_trabajo` (FK) | Trabajo que espera la compra, si aplica. |
 | `id_empleado` (FK) | Persona de compras que la registra. |
@@ -700,6 +735,7 @@ Para cada entidad se listan sus atributos principales. PK indica la clave primar
 | Atributo | Descripción |
 | :---- | :---- |
 | `id_detalle_compra` (PK) | Identificador de la línea. |
+| `id_tenant` (FK) | Tenant al que pertenece el registro. |
 | `id_compra` (FK) | Compra a la que pertenece. |
 | `id_articulo` (FK) | Artículo pedido. |
 | `cantidad_pedida` | Cantidad pedida. |
@@ -713,6 +749,7 @@ Para cada entidad se listan sus atributos principales. PK indica la clave primar
 | Atributo | Descripción |
 | :---- | :---- |
 | `id_prueba` (PK) | Identificador de la prueba. |
+| `id_tenant` (FK) | Tenant al que pertenece la prueba. |
 | `id_trabajo` (FK) | Trabajo que se prueba. |
 | `id_empleado` (FK) | Quien hizo la prueba. |
 | `tipo_prueba` | Por ejemplo, prueba de funcionamiento en muelle. |
@@ -730,6 +767,7 @@ Para cada entidad se listan sus atributos principales. PK indica la clave primar
 | Atributo | Descripción |
 | :---- | :---- |
 | `id_observacion` (PK) | Identificador de la observación. |
+| `id_tenant` (FK) | Tenant al que pertenece el registro de seguridad. |
 | `id_orden` (FK) | Orden donde se registra. |
 | `id_trabajo` (FK) | Trabajo relacionado, si aplica. |
 | `id_responsable` (FK) | Empleado de SSOMA que la registra. |
@@ -746,6 +784,7 @@ Para cada entidad se listan sus atributos principales. PK indica la clave primar
 | Atributo | Descripción |
 | :---- | :---- |
 | `id_evidencia` (PK) | Identificador de la evidencia. |
+| `id_tenant` (FK) | Tenant propietario del archivo o evidencia. |
 | `id_inspeccion` (FK) | Inspección a la que pertenece, si aplica. |
 | `id_avance` (FK) | Avance al que pertenece, si aplica. |
 | `id_prueba` (FK) | Prueba a la que pertenece, si aplica. |
@@ -760,6 +799,7 @@ Para cada entidad se listan sus atributos principales. PK indica la clave primar
 | Atributo | Descripción |
 | :---- | :---- |
 | `id_informe` (PK) | Identificador del informe. |
+| `id_tenant` (FK) | Tenant que emite el informe técnico. |
 | `id_orden` (FK) | Orden a la que corresponde. |
 | `id_jefe_tecnico` (FK) | Quien lo elaboró. |
 | `fecha_emision` | Fecha de emisión. |
@@ -776,6 +816,7 @@ Para cada entidad se listan sus atributos principales. PK indica la clave primar
 | Atributo | Descripción |
 | :---- | :---- |
 | `id_obs_cliente` (PK) | Identificador de la observación. |
+| `id_tenant` (FK) | Tenant al que pertenece el registro. |
 | `id_informe` (FK) | Informe observado. |
 | `descripcion` | Lo que observa el cliente. |
 | `fecha` | Fecha de la observación. |
@@ -788,6 +829,7 @@ Para cada entidad se listan sus atributos principales. PK indica la clave primar
 | Atributo | Descripción |
 | :---- | :---- |
 | `id_pago` (PK) | Identificador del pago. |
+| `id_tenant` (FK) | Tenant que recibe y verifica el pago. |
 | `id_orden` (FK) | Orden que se paga. |
 | `fecha` | Fecha del pago. |
 | `monto` | Importe pagado. |
@@ -803,10 +845,34 @@ Para cada entidad se listan sus atributos principales. PK indica la clave primar
 
 ### 3.3.1. Diagrama entidad-relación lógico
 
-El diagrama muestra las 24 entidades con sus atributos y las relaciones entre ellas. Las cardinalidades se indican con 1 y N en cada extremo de la relación.
+El diagrama muestra las **25 entidades** (la entidad raíz `Tenant` y las 24 entidades operativas de los cinco módulos) con sus atributos y las relaciones entre ellas. Las cardinalidades se indican con 1 y N en cada extremo de la relación.
 
 ```mermaid
 erDiagram
+    Tenant ||--o{ Cliente : "gestiona"
+    Tenant ||--o{ Representante : "aisla"
+    Tenant ||--o{ Embarcacion : "aisla"
+    Tenant ||--o{ Equipo : "aisla"
+    Tenant ||--o{ Solicitud : "aisla"
+    Tenant ||--o{ Inspeccion : "aisla"
+    Tenant ||--o{ Cotizacion : "aisla"
+    Tenant ||--o{ DetalleCotizacion : "aisla"
+    Tenant ||--o{ OrdenServicio : "aisla"
+    Tenant ||--o{ Trabajo : "aisla"
+    Tenant ||--o{ Empleado : "emplea"
+    Tenant ||--o{ ParticipacionTrabajo : "aisla"
+    Tenant ||--o{ AvanceTrabajo : "aisla"
+    Tenant ||--o{ Articulo : "posee"
+    Tenant ||--o{ MovimientoAlmacen : "aisla"
+    Tenant ||--o{ Proveedor : "registra"
+    Tenant ||--o{ OrdenCompra : "aisla"
+    Tenant ||--o{ DetalleCompra : "aisla"
+    Tenant ||--o{ Prueba : "aisla"
+    Tenant ||--o{ ObservacionSSOMA : "aisla"
+    Tenant ||--o{ Evidencia : "aisla"
+    Tenant ||--o{ InformeTecnico : "aisla"
+    Tenant ||--o{ ObservacionCliente : "aisla"
+    Tenant ||--o{ Pago : "aisla"
     Cliente ||--o{ Representante : "tiene"
     Cliente ||--o{ Embarcacion : "posee"
     Embarcacion ||--o{ Equipo : "tiene"
@@ -852,8 +918,21 @@ erDiagram
     Empleado ||--o{ InformeTecnico : "elabora"
     InformeTecnico ||--o{ ObservacionCliente : "recibe"
     OrdenServicio ||--o{ Pago : "se paga con"
+    Tenant {
+        int id_tenant PK
+        string razon_social
+        string nombre_comercial
+        string ruc
+        string codigo_subdominio
+        string plan_suscripcion
+        string correo_contacto
+        string telefono
+        date fecha_registro
+        bool activo
+    }
     Cliente {
         int id_cliente PK
+        int id_tenant FK
         string razon_social
         string ruc
         string direccion
@@ -862,6 +941,7 @@ erDiagram
     }
     Representante {
         int id_representante PK
+        int id_tenant FK
         int id_cliente FK
         string nombres
         string apellidos
@@ -873,6 +953,7 @@ erDiagram
     }
     Embarcacion {
         int id_embarcacion PK
+        int id_tenant FK
         int id_cliente FK
         string nombre
         string matricula
@@ -881,6 +962,7 @@ erDiagram
     }
     Equipo {
         int id_equipo PK
+        int id_tenant FK
         int id_embarcacion FK
         string tipo_equipo
         string marca
@@ -891,6 +973,7 @@ erDiagram
     }
     Solicitud {
         int id_solicitud PK
+        int id_tenant FK
         int id_cliente FK
         int id_representante FK
         int id_embarcacion FK
@@ -902,6 +985,7 @@ erDiagram
     }
     Inspeccion {
         int id_inspeccion PK
+        int id_tenant FK
         int id_solicitud FK
         int id_empleado FK
         date fecha
@@ -912,6 +996,7 @@ erDiagram
     }
     Cotizacion {
         int id_cotizacion PK
+        int id_tenant FK
         int id_solicitud FK
         int id_orden FK
         int id_representante_aprueba FK
@@ -933,6 +1018,7 @@ erDiagram
     }
     DetalleCotizacion {
         int id_detalle PK
+        int id_tenant FK
         int id_cotizacion FK
         int id_articulo FK
         string concepto
@@ -944,6 +1030,7 @@ erDiagram
     }
     OrdenServicio {
         int id_orden PK
+        int id_tenant FK
         int id_cotizacion FK
         int id_embarcacion FK
         int id_jefe_tecnico FK
@@ -956,6 +1043,7 @@ erDiagram
     }
     Trabajo {
         int id_trabajo PK
+        int id_tenant FK
         int id_orden FK
         int id_responsable FK
         int id_trabajo_previo FK
@@ -970,6 +1058,7 @@ erDiagram
     }
     Empleado {
         int id_empleado PK
+        int id_tenant FK
         string nombres
         string apellidos
         string dni
@@ -981,11 +1070,13 @@ erDiagram
     ParticipacionTrabajo {
         int id_trabajo PK, FK
         int id_empleado PK, FK
+        int id_tenant FK
         string funcion
         decimal horas_trabajadas
     }
     AvanceTrabajo {
         int id_avance PK
+        int id_tenant FK
         int id_trabajo FK
         int id_empleado FK
         date fecha_hora
@@ -995,6 +1086,7 @@ erDiagram
     }
     Articulo {
         int id_articulo PK
+        int id_tenant FK
         string codigo
         string descripcion
         string tipo
@@ -1006,6 +1098,7 @@ erDiagram
     }
     MovimientoAlmacen {
         int id_movimiento PK
+        int id_tenant FK
         int id_articulo FK
         int id_trabajo FK
         int id_empleado FK
@@ -1018,6 +1111,7 @@ erDiagram
     }
     Proveedor {
         int id_proveedor PK
+        int id_tenant FK
         string razon_social
         string ruc
         string contacto
@@ -1026,6 +1120,7 @@ erDiagram
     }
     OrdenCompra {
         int id_compra PK
+        int id_tenant FK
         int id_proveedor FK
         int id_trabajo FK
         int id_empleado FK
@@ -1035,6 +1130,7 @@ erDiagram
     }
     DetalleCompra {
         int id_detalle_compra PK
+        int id_tenant FK
         int id_compra FK
         int id_articulo FK
         decimal cantidad_pedida
@@ -1045,6 +1141,7 @@ erDiagram
     }
     Prueba {
         int id_prueba PK
+        int id_tenant FK
         int id_trabajo FK
         int id_empleado FK
         string tipo_prueba
@@ -1059,6 +1156,7 @@ erDiagram
     }
     ObservacionSSOMA {
         int id_observacion PK
+        int id_tenant FK
         int id_orden FK
         int id_trabajo FK
         int id_responsable FK
@@ -1072,6 +1170,7 @@ erDiagram
     }
     Evidencia {
         int id_evidencia PK
+        int id_tenant FK
         int id_inspeccion FK
         int id_avance FK
         int id_prueba FK
@@ -1083,6 +1182,7 @@ erDiagram
     }
     InformeTecnico {
         int id_informe PK
+        int id_tenant FK
         int id_orden FK
         int id_jefe_tecnico FK
         date fecha_emision
@@ -1096,6 +1196,7 @@ erDiagram
     }
     ObservacionCliente {
         int id_obs_cliente PK
+        int id_tenant FK
         int id_informe FK
         string descripcion
         date fecha
@@ -1105,6 +1206,7 @@ erDiagram
     }
     Pago {
         int id_pago PK
+        int id_tenant FK
         int id_orden FK
         date fecha
         decimal monto
@@ -1152,7 +1254,7 @@ Para seleccionar el sistema de gestión de base de datos relacional (RDBMS) idó
 MySQL es uno de los sistemas de gestión de bases de datos de código abierto más populares a nivel mundial, ampliamente implementado en aplicaciones web y arquitecturas basadas en microservicios.
 
 - **Escalabilidad:** Presenta un soporte consolidado para escalabilidad horizontal en lecturas mediante esquemas de replicación maestro-réplica (Primary-Replica) y soluciones de clustering como MySQL InnoDB Cluster y MySQL Group Replication. Sin embargo, para cargas de escritura masivas o arquitecturas multi-tenant complejas, requiere la implementación de capas externas de sharding (como Vitess o ProxySQL), lo cual incrementa la complejidad del despliegue y la lógica en la capa de aplicación. El particionamiento de tablas nativo cuenta con ciertas limitaciones en el manejo de claves foráneas y no soporta particionamiento de índices independientes de la clave primaria.
-- **Rendimiento:** Su motor transaccional por defecto, InnoDB, ofrece soporte completo de transacciones ACID, bloqueo a nivel de fila y control de concurrencia multiversión (MVCC). Presenta un excelente rendimiento en operaciones OLTP de lectura intensiva y transacciones sencillas de comercio electrónico. No obstante, en consultas analíticas de alta complejidad —que involucran uniones múltiples (JOINs) anidadas entre las 24 entidades del dominio naval de Keel, agregaciones con funciones de ventana y subconsultas correlacionadas sobre históricos de reparaciones—, su optimizador de costos suele generar planes de ejecución subóptimos en comparación con motores empresariales dedicados.
+- **Rendimiento:** Su motor transaccional por defecto, InnoDB, ofrece soporte completo de transacciones ACID, bloqueo a nivel de fila y control de concurrencia multiversión (MVCC). Presenta un excelente rendimiento en operaciones OLTP de lectura intensiva y transacciones sencillas de comercio electrónico. No obstante, en consultas analíticas de alta complejidad —que involucran uniones múltiples (JOINs) anidadas entre las 25 entidades de Keel, agregaciones con funciones de ventana y subconsultas correlacionadas sobre históricos de reparaciones—, su optimizador de costos suele generar planes de ejecución subóptimos en comparación con motores empresariales dedicados.
 - **Compatibilidad y ecosistema:** Destaca por su alta portabilidad multiplataforma, operando de manera nativa en distribuciones Linux, Windows, macOS y entornos basados en contenedores (Docker y Kubernetes). Posee conectores y soporte oficial para la totalidad de lenguajes de programación modernos (Node.js, TypeScript, C#, Python, Go, Java) y compatibilidad directa con los principales ORM (Prisma, TypeORM, Entity Framework Core, Sequelize). Su disponibilidad en la nube es universal (AWS RDS, Google Cloud SQL, Azure Database for MySQL).
 - **Herramientas de administración y limitaciones:** La herramienta gráfica oficial, MySQL Workbench, provee capacidades de administración, modelado y ejecución de scripts. No obstante, carece de un sistema integrado de diagnóstico en tiempo real tan profundo como SQL Server Profiler o Extended Events, y sus capacidades nativas de ingeniería inversa y diagramación visual presentan inestabilidades en esquemas relacionales con más de 20 tablas y múltiples restricciones circulares o de clave foránea.
 
@@ -1261,15 +1363,19 @@ WHERE is_ms_shipped = 0;
 -- 2. Verificación del número de restricciones de clave foránea activas
 SELECT COUNT(*) AS [Total_Claves_Foraneas] 
 FROM sys.foreign_keys;
+
+-- 3. Verificación de la política de seguridad a nivel de filas (RLS)
+SELECT COUNT(*) AS [Total_Politicas_RLS]
+FROM sys.security_policies;
 ```
 
 **Resultado de la consulta en el motor:**
 
-| Total_Tablas_Fisicas | Total_Claves_Foraneas |
-| :---: | :---: |
-| 24 | 45 |
+| Total_Tablas_Fisicas | Total_Claves_Foraneas | Total_Politicas_RLS |
+| :---: | :---: | :---: |
+| 25 | 69 | 1 |
 
-Los resultados confirman que las **24 tablas físicas** que componen la arquitectura de datos de Keel y las **45 restricciones de clave foránea** que garantizan la integridad referencial del sistema se encuentran plenamente compiladas, configuradas y operativas en el motor relacional Microsoft SQL Server.
+Los resultados confirman que las **25 tablas físicas** (`tenant` más las 24 tablas operativas de los cinco módulos), las **69 restricciones de clave foránea** (45 relaciones del dominio naval y 24 vínculos de aislamiento hacia `tenant`) y la política de **seguridad a nivel de filas (`seguridad.politica_aislamiento_tenant`)** se encuentran plenamente compiladas, configuradas y operativas en el motor relacional Microsoft SQL Server.
 
 ### 4.1.2. Evaluación y elección del sistema de gestión de base de datos no relacional (TF1)
 
@@ -1293,21 +1399,41 @@ El **diagrama entidad-relación físico** materializa el modelo lógico desarrol
    - **Valores temporales y fechas:** Se adoptó `DATE` para fechas de calendario puras (emisión, vigencia, inicio previsto, entrega) sin componente horario, ahorrando espacio de almacenamiento (3 bytes por fila). Para registros de auditoría y reportes en tiempo real que requieren marca de tiempo precisa, se utilizó `DATETIME2(0)` (5 bytes de almacenamiento, precisión de segundos enteros), eliminando la ambigüedad histórica del tipo heredado `DATETIME`.
    - **Indicadores booleanos:** Representados mediante el tipo nativo `BIT` (1 para verdadero, 0 para falso), optimizado internamente por SQL Server agrupando hasta 8 columnas `BIT` en un solo byte físico de página.
 4. **Política de nulabilidad estricta:** Todas las columnas indispensables para la existencia lógica de un registro fueron catalogadas como `NOT NULL`. La presencia de valores `NULL` quedó estrictamente restringida a estados temporales naturales del ciclo de vida del negocio: fechas de cierre de órdenes en curso, cotizaciones aún no aprobadas, trabajos sin dependencias previas o evidencias pendientes de resolución.
+5. **Estrategia multi-inquilino (*Shared Database, Shared Schema*) y aislamiento con Row-Level Security (RLS):** Con el fin de soportar múltiples astilleros y talleres suscritos dentro de `BD_Keel` conservando intactos los cinco módulos funcionales, se adoptó un esquema compartido con columna discriminadora `id_tenant INT NOT NULL` en las 24 tablas operativas, referenciando a la tabla maestra `tenant`. Las unicidades de negocio (`ruc`, `matricula`, `dni`, `codigo`, `numero` de orden y `(numero, version)` de cotización) se definieron como restricciones `UNIQUE` compuestas junto con `id_tenant`, permitiendo que cada inquilino gestione sus propios códigos y correlativos sin colisiones. Adicionalmente, se implementó el esquema `seguridad` con la función de predicado `seguridad.fn_filtro_tenant` y la política `seguridad.politica_aislamiento_tenant` (con predicados `FILTER` y `BLOCK` basados en `SESSION_CONTEXT(N'id_tenant')`), garantizando a nivel de motor que ninguna consulta o escritura pueda leer ni modificar registros de otro inquilino.
 
-#### Diccionario de datos físico de las 24 tablas
+#### Diccionario de datos físico de las 25 tablas
 
-A continuación, se detalla la especificación formal de las 24 tablas físicas compiladas en la base de datos `BD_Keel`, organizadas conforme a los módulos funcionales del sistema.
+A continuación, se detalla la especificación formal de las **25 tablas físicas** compiladas en la base de datos `BD_Keel`: la tabla raíz `tenant` del núcleo SaaS multi-inquilino y las 24 tablas operativas organizadas conforme a los cinco módulos funcionales del sistema.
+
+##### Núcleo Multi-Tenant: Administración SaaS
+
+###### 0. Tabla: `tenant`
+Almacena las empresas reparadoras, talleres y astilleros suscritos a la plataforma Keel (inquilinos del SaaS).
+
+| Columna | Tipo de dato | Nulo | Clave | Restricciones / Valor por defecto | Descripción / Regla de negocio |
+| :--- | :--- | :---: | :---: | :--- | :--- |
+| `id_tenant` | `INT IDENTITY(1,1)` | No | PK | `PRIMARY KEY CLUSTERED` | Identificador único de la empresa suscrita (inquilino). |
+| `razon_social` | `VARCHAR(150)` | No | | | Razón social legal del astillero o taller suscrito. |
+| `nombre_comercial` | `VARCHAR(100)` | No | | | Nombre comercial mostrado en la plataforma. |
+| `ruc` | `CHAR(11)` | No | UQ | `UNIQUE`, `CHECK (LEN(ruc)=11 AND ruc NOT LIKE '%[^0-9]%')` | RUC oficial de 11 dígitos de la empresa suscrita. |
+| `codigo_subdominio` | `VARCHAR(50)` | No | UQ | `UNIQUE` | Identificador corto único para el subdominio SaaS (ej. `refrymar`). |
+| `plan_suscripcion` | `VARCHAR(30)` | No | | `DEFAULT 'Basico'`, `CHECK (plan_suscripcion IN ('Basico','Profesional','Empresarial'))` | Nivel de plan contratado en Keel. |
+| `correo_contacto` | `VARCHAR(100)` | No | | | Correo administrativo de la empresa inquilina. |
+| `telefono` | `VARCHAR(20)` | No | | | Teléfono principal del inquilino. |
+| `fecha_registro` | `DATE` | No | | `DEFAULT CAST(SYSDATETIME() AS DATE)` | Fecha de alta de la suscripción. |
+| `activo` | `BIT` | No | | `DEFAULT 1` | Indica si el acceso del inquilino está habilitado. |
 
 ##### Módulo 1: Clientes, Embarcaciones y Solicitudes de Servicio
 
 ###### 1. Tabla: `cliente`
-Almacena las empresas navieras, pesqueras y armadores que contratan los servicios de reparación.
+Almacena las empresas navieras, pesqueras y armadores que contratan los servicios de reparación de un tenant.
 
 | Columna | Tipo de dato | Nulo | Clave | Restricciones / Valor por defecto | Descripción / Regla de negocio |
 | :--- | :--- | :---: | :---: | :--- | :--- |
 | `id_cliente` | `INT IDENTITY(1,1)` | No | PK | `PRIMARY KEY CLUSTERED` | Identificador único del cliente. |
+| `id_tenant` | `INT` | No | FK, UQ | `REFERENCES tenant(id_tenant)`, `UNIQUE (id_tenant, ruc)` | Empresa reparadora (inquilino) a la que pertenece el cliente. |
 | `razon_social` | `VARCHAR(150)` | No | | | Nombre legal o razón social de la empresa. |
-| `ruc` | `CHAR(11)` | No | UQ | `UNIQUE`, `CHECK (LEN(ruc)=11 AND ruc NOT LIKE '%[^0-9]%')` | Número de RUC oficial de 11 dígitos numéricos exactos. |
+| `ruc` | `CHAR(11)` | No | UQ | `uq_cliente_tenant_ruc (id_tenant, ruc)`, `CHECK (LEN(ruc)=11 AND ruc NOT LIKE '%[^0-9]%')` | Número de RUC oficial de 11 dígitos numéricos, único por tenant. |
 | `direccion` | `VARCHAR(200)` | No | | | Domicilio fiscal o legal de la empresa. |
 | `telefono` | `VARCHAR(20)` | No | | | Teléfono de contacto institucional. |
 | `correo` | `VARCHAR(100)` | No | | | Correo electrónico principal de notificaciones. |
@@ -1318,6 +1444,7 @@ Registra a las personas autorizadas por el cliente para coordinar y aprobar deci
 | Columna | Tipo de dato | Nulo | Clave | Restricciones / Valor por defecto | Descripción / Regla de negocio |
 | :--- | :--- | :---: | :---: | :--- | :--- |
 | `id_representante` | `INT IDENTITY(1,1)` | No | PK | `PRIMARY KEY CLUSTERED` | Identificador único del representante. |
+| `id_tenant` | `INT` | No | FK | `REFERENCES tenant(id_tenant)` | Inquilino propietario del registro. |
 | `id_cliente` | `INT` | No | FK | `REFERENCES cliente(id_cliente)` | Empresa cliente a la que representa. |
 | `nombres` | `VARCHAR(100)` | No | | | Nombres del representante. |
 | `apellidos` | `VARCHAR(100)` | No | | | Apellidos del representante. |
@@ -1333,9 +1460,10 @@ Contiene los datos técnicos de identificación de las naves que reciben servici
 | Columna | Tipo de dato | Nulo | Clave | Restricciones / Valor por defecto | Descripción / Regla de negocio |
 | :--- | :--- | :---: | :---: | :--- | :--- |
 | `id_embarcacion` | `INT IDENTITY(1,1)` | No | PK | `PRIMARY KEY CLUSTERED` | Identificador único de la embarcación. |
+| `id_tenant` | `INT` | No | FK, UQ | `REFERENCES tenant(id_tenant)`, `UNIQUE (id_tenant, matricula)` | Inquilino que registra la embarcación. |
 | `id_cliente` | `INT` | No | FK | `REFERENCES cliente(id_cliente)` | Propietario o empresa armadora contratante. |
 | `nombre` | `VARCHAR(100)` | No | | | Nombre comercial o de registro de la nave. |
-| `matricula` | `VARCHAR(30)` | No | UQ | `UNIQUE` | Matrícula de registro ante la Capitanía de Puerto. |
+| `matricula` | `VARCHAR(30)` | No | UQ | `uq_embarcacion_tenant_matricula (id_tenant, matricula)` | Matrícula ante la Capitanía de Puerto, única por tenant. |
 | `tipo` | `VARCHAR(50)` | No | | | Tipo de embarcación (pesquera, remolcador, barcaza). |
 | `puerto_base` | `VARCHAR(100)` | No | | | Puerto de fondeo u operación habitual (Callao, Chimbote). |
 
@@ -1345,6 +1473,7 @@ Identifica los sistemas y equipos específicos a bordo que son objeto de interve
 | Columna | Tipo de dato | Nulo | Clave | Restricciones / Valor por defecto | Descripción / Regla de negocio |
 | :--- | :--- | :---: | :---: | :--- | :--- |
 | `id_equipo` | `INT IDENTITY(1,1)` | No | PK | `PRIMARY KEY CLUSTERED` | Identificador único del equipo intervenido. |
+| `id_tenant` | `INT` | No | FK | `REFERENCES tenant(id_tenant)` | Inquilino propietario del registro. |
 | `id_embarcacion` | `INT` | No | FK | `REFERENCES embarcacion(id_embarcacion)` | Nave donde se ubica instalado el sistema. |
 | `tipo_equipo` | `VARCHAR(100)` | No | | | Sistema (compresor de refrigeración, evaporador, etc.). |
 | `marca` | `VARCHAR(100)` | No | | | Fabricante del equipo (Mycom, Sabroe, Carrier). |
@@ -1359,6 +1488,7 @@ Registra el requerimiento de servicio inicial emitido por el cliente ante una av
 | Columna | Tipo de dato | Nulo | Clave | Restricciones / Valor por defecto | Descripción / Regla de negocio |
 | :--- | :--- | :---: | :---: | :--- | :--- |
 | `id_solicitud` | `INT IDENTITY(1,1)` | No | PK | `PRIMARY KEY CLUSTERED` | Identificador de la solicitud. |
+| `id_tenant` | `INT` | No | FK | `REFERENCES tenant(id_tenant)` | Inquilino que recibe la solicitud. |
 | `id_cliente` | `INT` | No | FK | `REFERENCES cliente(id_cliente)` | Empresa cliente que solicita el servicio. |
 | `id_representante` | `INT` | No | FK | `REFERENCES representante(id_representante)` | Representante que suscribe la solicitud. |
 | `id_embarcacion` | `INT` | No | FK | `REFERENCES embarcacion(id_embarcacion)` | Nave sobre la que se reporta el incidente. |
@@ -1374,6 +1504,7 @@ Documenta la revisión técnica preliminar a bordo efectuada por un especialista
 | Columna | Tipo de dato | Nulo | Clave | Restricciones / Valor por defecto | Descripción / Regla de negocio |
 | :--- | :--- | :---: | :---: | :--- | :--- |
 | `id_inspeccion` | `INT IDENTITY(1,1)` | No | PK | `PRIMARY KEY CLUSTERED` | Identificador de la inspección técnica. |
+| `id_tenant` | `INT` | No | FK | `REFERENCES tenant(id_tenant)` | Inquilino que realiza la inspección. |
 | `id_solicitud` | `INT` | No | FK | `REFERENCES solicitud(id_solicitud)` | Solicitud que genera la inspección. |
 | `id_empleado` | `INT` | No | FK | `REFERENCES empleado(id_empleado)` | Inspector técnico comisionado a la nave. |
 | `fecha` | `DATE` | No | | | Fecha en que se efectuó la inspección a bordo. |
@@ -1390,11 +1521,12 @@ Registra la propuesta económica formal enviada al cliente, permitiendo el contr
 | Columna | Tipo de dato | Nulo | Clave | Restricciones / Valor por defecto | Descripción / Regla de negocio |
 | :--- | :--- | :---: | :---: | :--- | :--- |
 | `id_cotizacion` | `INT IDENTITY(1,1)` | No | PK | `PRIMARY KEY CLUSTERED` | Identificador único de la cotización. |
+| `id_tenant` | `INT` | No | FK, UQ | `REFERENCES tenant(id_tenant)`, `UNIQUE (id_tenant, numero, version)` | Inquilino emisor de la cotización. |
 | `id_solicitud` | `INT` | No | FK | `REFERENCES solicitud(id_solicitud)` | Solicitud asociada que origina la propuesta. |
 | `id_orden` | `INT` | Sí | FK | `REFERENCES orden_servicio(id_orden)` | Orden de servicio vinculada (si es un trabajo adicional). |
 | `id_representante_aprueba` | `INT` | Sí | FK | `REFERENCES representante(id_representante)` | Representante del cliente que autorizó la versión. |
-| `numero` | `VARCHAR(30)` | No | | | Código correlativo de cotización (ej. `COT-2026-0042`). |
-| `version` | `INT` | No | | `DEFAULT 1`, `CHECK (version >= 1)` | Número de versión secuencial (1, 2, 3...). |
+| `numero` | `VARCHAR(30)` | No | UQ | Parte de `uq_cotizacion_tenant_num_ver` | Código correlativo de cotización por tenant (ej. `COT-2026-0042`). |
+| `version` | `INT` | No | UQ | `DEFAULT 1`, `CHECK (version >= 1)` | Número de versión secuencial (1, 2, 3...). |
 | `tipo` | `VARCHAR(30)` | No | | `DEFAULT 'Principal'`, `CHECK (tipo IN ('Principal','Adicional'))` | Propuesta inicial o alcance nuevo derivado de hallazgos. |
 | `fecha_emision` | `DATE` | No | | | Fecha en que se emite la propuesta. |
 | `moneda` | `CHAR(3)` | No | | `CHECK (moneda IN ('PEN','USD'))` | Moneda pactada (Soles o Dólares Americanos). |
@@ -1409,7 +1541,7 @@ Registra la propuesta económica formal enviada al cliente, permitiendo el contr
 | `fecha_aprobacion` | `DATE` | Sí | | | Fecha formal en que el cliente dio su visto bueno. |
 | `evidencia_aprobacion`| `VARCHAR(255)`| Sí | | | Documento de sustento de la aprobación (correo, carta). |
 
-*Restricción de unicidad compuesta:* `CONSTRAINT uq_cotizacion_num_ver UNIQUE (numero, version)`. Garantiza que no existan dos registros con el mismo código de cotización y número de versión.
+*Restricción de unicidad compuesta:* `CONSTRAINT uq_cotizacion_tenant_num_ver UNIQUE (id_tenant, numero, version)`. Garantiza que dentro de cada inquilino no existan dos registros con el mismo código de cotización y número de versión, permitiendo a distintos talleres usar su propia numeración correlativa.
 
 ###### 8. Tabla: `detalle_cotizacion`
 Desglosa cada una de las partidas presupuestarias (mano de obra, repuestos, suministros, gases, traslados) que conforman el total de la cotización.
@@ -1417,6 +1549,7 @@ Desglosa cada una de las partidas presupuestarias (mano de obra, repuestos, sumi
 | Columna | Tipo de dato | Nulo | Clave | Restricciones / Valor por defecto | Descripción / Regla de negocio |
 | :--- | :--- | :---: | :---: | :--- | :--- |
 | `id_detalle` | `INT IDENTITY(1,1)` | No | PK | `PRIMARY KEY CLUSTERED` | Identificador de la partida. |
+| `id_tenant` | `INT` | No | FK | `REFERENCES tenant(id_tenant)` | Inquilino propietario del registro. |
 | `id_cotizacion` | `INT` | No | FK | `REFERENCES cotizacion(id_cotizacion) ON DELETE CASCADE` | Cotización padre a la que pertenece la línea. |
 | `id_articulo` | `INT` | Sí | FK | `REFERENCES articulo(id_articulo)` | Artículo de almacén vinculado (si aplica suministro de stock). |
 | `concepto` | `VARCHAR(50)` | No | | `CHECK (concepto IN ('Mano de obra','Repuesto','Material','Gas','Traslado','Otros'))` | Clasificación presupuestaria de la partida. |
@@ -1434,10 +1567,11 @@ Representa el contrato de ejecución técnica abierto en astillero o taller a pa
 | Columna | Tipo de dato | Nulo | Clave | Restricciones / Valor por defecto | Descripción / Regla de negocio |
 | :--- | :--- | :---: | :---: | :--- | :--- |
 | `id_orden` | `INT IDENTITY(1,1)` | No | PK | `PRIMARY KEY CLUSTERED` | Identificador único de la orden de servicio. |
+| `id_tenant` | `INT` | No | FK, UQ | `REFERENCES tenant(id_tenant)`, `UNIQUE (id_tenant, numero)` | Inquilino que ejecuta la orden de servicio. |
 | `id_cotizacion` | `INT` | No | FK | `REFERENCES cotizacion(id_cotizacion)` | Cotización base que originó la orden. |
 | `id_embarcacion` | `INT` | No | FK | `REFERENCES embarcacion(id_embarcacion)` | Embarcación en proceso de reparación. |
 | `id_jefe_tecnico` | `INT` | No | FK | `REFERENCES empleado(id_empleado)` | Ingeniero o jefe técnico responsable del proyecto. |
-| `numero` | `VARCHAR(30)` | No | UQ | `UNIQUE` | Código correlativo de la orden (ej. `OS-2026-0018`). |
+| `numero` | `VARCHAR(30)` | No | UQ | `uq_orden_tenant_numero (id_tenant, numero)` | Código correlativo de la orden por tenant (ej. `OS-2026-0018`). |
 | `fecha_apertura` | `DATE` | No | | | Fecha de apertura e inicio de actividades. |
 | `fecha_cierre` | `DATE` | Sí | | `CHECK (fecha_cierre IS NULL OR fecha_cierre >= fecha_apertura)` | Fecha de cierre definitivo del servicio. |
 | `estado` | `VARCHAR(30)` | No | | `DEFAULT 'Abierta'`, `CHECK (estado IN ('Abierta','En ejecucion','En pruebas','Entregada','Pagada','Cerrada'))` | Estado del ciclo de vida del servicio naval. |
@@ -1450,6 +1584,7 @@ Subdivide el alcance de la orden de servicio en tareas técnicas específicas as
 | Columna | Tipo de dato | Nulo | Clave | Restricciones / Valor por defecto | Descripción / Regla de negocio |
 | :--- | :--- | :---: | :---: | :--- | :--- |
 | `id_trabajo` | `INT IDENTITY(1,1)` | No | PK | `PRIMARY KEY CLUSTERED` | Identificador del trabajo técnico. |
+| `id_tenant` | `INT` | No | FK | `REFERENCES tenant(id_tenant)` | Inquilino propietario del registro. |
 | `id_orden` | `INT` | No | FK | `REFERENCES orden_servicio(id_orden)` | Orden de servicio contenedora. |
 | `id_responsable` | `INT` | No | FK | `REFERENCES empleado(id_empleado)` | Técnico líder a cargo de la ejecución. |
 | `id_trabajo_previo`| `INT` | Sí | FK | `REFERENCES trabajo(id_trabajo)` | Trabajo predecesor inmediato en la ruta crítica. |
@@ -1463,14 +1598,15 @@ Subdivide el alcance de la orden de servicio en tareas técnicas específicas as
 | `motivo_espera` | `VARCHAR(255)` | Sí | | | Causa de detención (falta repuesto, puerto cerrado). |
 
 ###### 11. Tabla: `empleado`
-Catálogo del personal técnico, operativo, logístico y administrativo de la empresa reparadora.
+Catálogo del personal técnico, operativo, logístico y administrativo de cada empresa reparadora.
 
 | Columna | Tipo de dato | Nulo | Clave | Restricciones / Valor por defecto | Descripción / Regla de negocio |
 | :--- | :--- | :---: | :---: | :--- | :--- |
 | `id_empleado` | `INT IDENTITY(1,1)` | No | PK | `PRIMARY KEY CLUSTERED` | Identificador único del empleado. |
+| `id_tenant` | `INT` | No | FK, UQ | `REFERENCES tenant(id_tenant)`, `UNIQUE (id_tenant, dni)` | Inquilino donde labora el empleado. |
 | `nombres` | `VARCHAR(100)` | No | | | Nombres del trabajador. |
 | `apellidos` | `VARCHAR(100)` | No | | | Apellidos del trabajador. |
-| `dni` | `CHAR(8)` | No | UQ | `UNIQUE`, `CHECK (LEN(dni)=8 AND dni NOT LIKE '%[^0-9]%')` | Documento Nacional de Identidad de 8 dígitos numéricos. |
+| `dni` | `CHAR(8)` | No | UQ | `uq_empleado_tenant_dni (id_tenant, dni)`, `CHECK (LEN(dni)=8 AND dni NOT LIKE '%[^0-9]%')` | DNI de 8 dígitos numéricos, único por tenant. |
 | `rol` | `VARCHAR(50)` | No | | `CHECK (rol IN ('Operaciones','Jefe Tecnico','Tecnico','Almacen','Compras','SSOMA','Administracion'))` | Rol funcional en la estructura de la empresa. |
 | `especialidad` | `VARCHAR(100)` | Sí | | | Área técnica de pericia (refrigeración industrial, soldadura). |
 | `telefono` | `VARCHAR(20)` | No | | | Teléfono de contacto móvil para alertas. |
@@ -1483,6 +1619,7 @@ Entidad asociativa que registra la asignación de técnicos de apoyo a cada trab
 | :--- | :--- | :---: | :---: | :--- | :--- |
 | `id_trabajo` | `INT` | No | PK, FK | `REFERENCES trabajo(id_trabajo) ON DELETE CASCADE` | Trabajo técnico asignado. |
 | `id_empleado` | `INT` | No | PK, FK | `REFERENCES empleado(id_empleado)` | Técnico participante. |
+| `id_tenant` | `INT` | No | FK | `REFERENCES tenant(id_tenant)` | Inquilino propietario del registro. |
 | `funcion` | `VARCHAR(50)` | No | | `CHECK (funcion IN ('Responsable','Apoyo'))` | Función asignada en la tarea. |
 | `horas_trabajadas`| `DECIMAL(6,2)` | No | | `DEFAULT 0.00`, `CHECK (horas_trabajadas >= 0)` | Horas hombre efectivas consumidas en el trabajo. |
 
@@ -1492,6 +1629,7 @@ Registra los reportes periódicos de progreso físico emitidos por los técnicos
 | Columna | Tipo de dato | Nulo | Clave | Restricciones / Valor por defecto | Descripción / Regla de negocio |
 | :--- | :--- | :---: | :---: | :--- | :--- |
 | `id_avance` | `INT IDENTITY(1,1)` | No | PK | `PRIMARY KEY CLUSTERED` | Identificador del informe de avance. |
+| `id_tenant` | `INT` | No | FK | `REFERENCES tenant(id_tenant)` | Inquilino propietario del registro. |
 | `id_trabajo` | `INT` | No | FK | `REFERENCES trabajo(id_trabajo) ON DELETE CASCADE` | Trabajo técnico sobre el que se reporta. |
 | `id_empleado` | `INT` | No | FK | `REFERENCES empleado(id_empleado)` | Técnico que suscribe el reporte. |
 | `fecha_hora` | `DATETIME2(0)` | No | | `DEFAULT SYSDATETIME()` | Momento cronológico exacto del reporte. |
@@ -1502,12 +1640,13 @@ Registra los reportes periódicos de progreso físico emitidos por los técnicos
 ##### Módulo 4: Logística, Almacén y Compras
 
 ###### 14. Tabla: `articulo`
-Catálogo maestro de repuestos navales, consumibles, herramientas y gases refrigerantes custodiados en almacén.
+Catálogo maestro de repuestos navales, consumibles, herramientas y gases refrigerantes custodiados en el almacén de cada inquilino.
 
 | Columna | Tipo de dato | Nulo | Clave | Restricciones / Valor por defecto | Descripción / Regla de negocio |
 | :--- | :--- | :---: | :---: | :--- | :--- |
 | `id_articulo` | `INT IDENTITY(1,1)` | No | PK | `PRIMARY KEY CLUSTERED` | Identificador del artículo. |
-| `codigo` | `VARCHAR(30)` | No | UQ | `UNIQUE` | Código de inventario interno o SKU. |
+| `id_tenant` | `INT` | No | FK, UQ | `REFERENCES tenant(id_tenant)`, `UNIQUE (id_tenant, codigo)` | Inquilino propietario del artículo e inventario. |
+| `codigo` | `VARCHAR(30)` | No | UQ | `uq_articulo_tenant_codigo (id_tenant, codigo)` | Código de inventario interno o SKU, único por tenant. |
 | `descripcion` | `VARCHAR(200)` | No | | | Descripción técnica detallada del repuesto o material. |
 | `tipo` | `VARCHAR(50)` | No | | `CHECK (tipo IN ('Repuesto','Material','Herramienta','Gas'))` | Clasificación física del artículo. |
 | `unidad` | `VARCHAR(30)` | No | | | Unidad de medida (unidades, galones, balones, kg). |
@@ -1522,6 +1661,7 @@ Kardex transaccional que registra las salidas a obra, devoluciones de sobrantes,
 | Columna | Tipo de dato | Nulo | Clave | Restricciones / Valor por defecto | Descripción / Regla de negocio |
 | :--- | :--- | :---: | :---: | :--- | :--- |
 | `id_movimiento` | `INT IDENTITY(1,1)` | No | PK | `PRIMARY KEY CLUSTERED` | Identificador del movimiento de inventario. |
+| `id_tenant` | `INT` | No | FK | `REFERENCES tenant(id_tenant)` | Inquilino cuyo almacén registra el movimiento. |
 | `id_articulo` | `INT` | No | FK | `REFERENCES articulo(id_articulo)` | Artículo movilizado. |
 | `id_trabajo` | `INT` | Sí | FK | `REFERENCES trabajo(id_trabajo)` | Trabajo destino del consumo o procedencia del sobrante. |
 | `id_empleado` | `INT` | No | FK | `REFERENCES empleado(id_empleado)` | Persona que despacha, recibe o custodia el insumo. |
@@ -1538,8 +1678,9 @@ Directorio de empresas comerciales proveedoras de repuestos marítimos, gases re
 | Columna | Tipo de dato | Nulo | Clave | Restricciones / Valor por defecto | Descripción / Regla de negocio |
 | :--- | :--- | :---: | :---: | :--- | :--- |
 | `id_proveedor` | `INT IDENTITY(1,1)` | No | PK | `PRIMARY KEY CLUSTERED` | Identificador del proveedor. |
+| `id_tenant` | `INT` | No | FK, UQ | `REFERENCES tenant(id_tenant)`, `UNIQUE (id_tenant, ruc)` | Inquilino que administra este proveedor. |
 | `razon_social` | `VARCHAR(150)` | No | | | Nombre legal o razón social de la empresa proveedora. |
-| `ruc` | `CHAR(11)` | No | UQ | `UNIQUE`, `CHECK (LEN(ruc)=11 AND ruc NOT LIKE '%[^0-9]%')` | RUC oficial de 11 dígitos numéricos exactos. |
+| `ruc` | `CHAR(11)` | No | UQ | `uq_proveedor_tenant_ruc (id_tenant, ruc)`, `CHECK (LEN(ruc)=11 AND ruc NOT LIKE '%[^0-9]%')` | RUC oficial de 11 dígitos numéricos, único por tenant. |
 | `contacto` | `VARCHAR(100)` | No | | | Nombre del asesor comercial asignado. |
 | `telefono` | `VARCHAR(20)` | No | | | Teléfono de contacto de compras. |
 | `correo` | `VARCHAR(100)` | No | | | Correo electrónico de envío de órdenes de compra. |
@@ -1550,6 +1691,7 @@ Documenta los pedidos de abastecimiento formalizados con proveedores cuando se d
 | Columna | Tipo de dato | Nulo | Clave | Restricciones / Valor por defecto | Descripción / Regla de negocio |
 | :--- | :--- | :---: | :---: | :--- | :--- |
 | `id_compra` | `INT IDENTITY(1,1)` | No | PK | `PRIMARY KEY CLUSTERED` | Identificador de la orden de compra. |
+| `id_tenant` | `INT` | No | FK | `REFERENCES tenant(id_tenant)` | Inquilino que emite la orden de compra. |
 | `id_proveedor` | `INT` | No | FK | `REFERENCES proveedor(id_proveedor)` | Proveedor adjudicado. |
 | `id_trabajo` | `INT` | Sí | FK | `REFERENCES trabajo(id_trabajo)` | Trabajo que motivó la adquisición de emergencia. |
 | `id_empleado` | `INT` | No | FK | `REFERENCES empleado(id_empleado)` | Encargado del área de compras que emite la orden. |
@@ -1563,6 +1705,7 @@ Líneas de artículos solicitados en una orden de compra, controlando recepcione
 | Columna | Tipo de dato | Nulo | Clave | Restricciones / Valor por defecto | Descripción / Regla de negocio |
 | :--- | :--- | :---: | :---: | :--- | :--- |
 | `id_detalle_compra`| `INT IDENTITY(1,1)`| No | PK | `PRIMARY KEY CLUSTERED` | Identificador de la partida de compra. |
+| `id_tenant` | `INT` | No | FK | `REFERENCES tenant(id_tenant)` | Inquilino propietario del registro. |
 | `id_compra` | `INT` | No | FK | `REFERENCES orden_compra(id_compra) ON DELETE CASCADE` | Orden de compra contenedora. |
 | `id_articulo` | `INT` | No | FK | `REFERENCES articulo(id_articulo)` | Artículo de almacén solicitado. |
 | `cantidad_pedida` | `DECIMAL(10,2)` | No | | `CHECK (cantidad_pedida > 0)` | Volumen de insumos solicitados. |
@@ -1579,6 +1722,7 @@ Registra las pruebas de validación técnica de funcionamiento a bordo (presión
 | Columna | Tipo de dato | Nulo | Clave | Restricciones / Valor por defecto | Descripción / Regla de negocio |
 | :--- | :--- | :---: | :---: | :--- | :--- |
 | `id_prueba` | `INT IDENTITY(1,1)` | No | PK | `PRIMARY KEY CLUSTERED` | Identificador de la prueba técnica. |
+| `id_tenant` | `INT` | No | FK | `REFERENCES tenant(id_tenant)` | Inquilino propietario del registro. |
 | `id_trabajo` | `INT` | No | FK | `REFERENCES trabajo(id_trabajo) ON DELETE CASCADE` | Trabajo técnico validado por la prueba. |
 | `id_empleado` | `INT` | No | FK | `REFERENCES empleado(id_empleado)` | Técnico responsable de la medición. |
 | `tipo_prueba` | `VARCHAR(100)` | No | | | Tipo de prueba (prueba de funcionamiento en muelle, vacío). |
@@ -1597,6 +1741,7 @@ Registra los controles de seguridad y salud en el trabajo, identificación de pe
 | Columna | Tipo de dato | Nulo | Clave | Restricciones / Valor por defecto | Descripción / Regla de negocio |
 | :--- | :--- | :---: | :---: | :--- | :--- |
 | `id_observacion` | `INT IDENTITY(1,1)` | No | PK | `PRIMARY KEY CLUSTERED` | Identificador de la anotación de seguridad. |
+| `id_tenant` | `INT` | No | FK | `REFERENCES tenant(id_tenant)` | Inquilino propietario del registro. |
 | `id_orden` | `INT` | No | FK | `REFERENCES orden_servicio(id_orden)` | Orden de servicio sujeta a fiscalización. |
 | `id_trabajo` | `INT` | Sí | FK | `REFERENCES trabajo(id_trabajo)` | Trabajo específico asociado al riesgo (si aplica). |
 | `id_responsable` | `INT` | No | FK | `REFERENCES empleado(id_empleado)` | Inspector o supervisor de SSOMA en la nave. |
@@ -1614,6 +1759,7 @@ Centraliza los enlaces a archivos digitales (fotografías, certificados de calib
 | Columna | Tipo de dato | Nulo | Clave | Restricciones / Valor por defecto | Descripción / Regla de negocio |
 | :--- | :--- | :---: | :---: | :--- | :--- |
 | `id_evidencia` | `INT IDENTITY(1,1)` | No | PK | `PRIMARY KEY CLUSTERED` | Identificador del registro de evidencia. |
+| `id_tenant` | `INT` | No | FK | `REFERENCES tenant(id_tenant)` | Inquilino propietario del archivo digital. |
 | `id_inspeccion` | `INT` | Sí | FK | `REFERENCES inspeccion(id_inspeccion)` | Inspección previa respaldada por la evidencia. |
 | `id_avance` | `INT` | Sí | FK | `REFERENCES avance_trabajo(id_avance)` | Avance de obra respaldado fotográficamente. |
 | `id_prueba` | `INT` | Sí | FK | `REFERENCES prueba(id_prueba)` | Prueba técnica sustentada con lectura de instrumentos. |
@@ -1629,6 +1775,7 @@ Consolida el documento técnico oficial emitido por el jefe técnico a la conclu
 | Columna | Tipo de dato | Nulo | Clave | Restricciones / Valor por defecto | Descripción / Regla de negocio |
 | :--- | :--- | :---: | :---: | :--- | :--- |
 | `id_informe` | `INT IDENTITY(1,1)` | No | PK | `PRIMARY KEY CLUSTERED` | Identificador del informe técnico. |
+| `id_tenant` | `INT` | No | FK | `REFERENCES tenant(id_tenant)` | Inquilino que emite el informe. |
 | `id_orden` | `INT` | No | FK | `REFERENCES orden_servicio(id_orden)` | Orden de servicio sobre la que se rinde cuentas. |
 | `id_jefe_tecnico` | `INT` | No | FK | `REFERENCES empleado(id_empleado)` | Jefe técnico que suscribe el informe de entrega. |
 | `fecha_emision` | `DATE` | No | | | Fecha de emisión formal del documento. |
@@ -1646,6 +1793,7 @@ Registra las eventuales objeciones o reservas planteadas por el representante de
 | Columna | Tipo de dato | Nulo | Clave | Restricciones / Valor por defecto | Descripción / Regla de negocio |
 | :--- | :--- | :---: | :---: | :--- | :--- |
 | `id_obs_cliente` | `INT IDENTITY(1,1)` | No | PK | `PRIMARY KEY CLUSTERED` | Identificador de la objeción del cliente. |
+| `id_tenant` | `INT` | No | FK | `REFERENCES tenant(id_tenant)` | Inquilino propietario del registro. |
 | `id_informe` | `INT` | No | FK | `REFERENCES informe_tecnico(id_informe) ON DELETE CASCADE` | Informe técnico sobre el cual se reclama. |
 | `descripcion` | `VARCHAR(MAX)` | No | | | Detalle del reclamo u observación efectuada. |
 | `fecha` | `DATE` | No | | | Fecha de emisión del reclamo por el cliente. |
@@ -1659,6 +1807,7 @@ Registra las transacciones económicas de liquidación del servicio, garantizand
 | Columna | Tipo de dato | Nulo | Clave | Restricciones / Valor por defecto | Descripción / Regla de negocio |
 | :--- | :--- | :---: | :---: | :--- | :--- |
 | `id_pago` | `INT IDENTITY(1,1)` | No | PK | `PRIMARY KEY CLUSTERED` | Identificador del abono financiero. |
+| `id_tenant` | `INT` | No | FK | `REFERENCES tenant(id_tenant)` | Inquilino receptor del pago. |
 | `id_orden` | `INT` | No | FK | `REFERENCES orden_servicio(id_orden)` | Orden de servicio que liquida la obligación. |
 | `fecha` | `DATE` | No | | | Fecha de realización de la transacción monetaria. |
 | `monto` | `DECIMAL(12,2)` | No | | `CHECK (monto > 0)` | Importe monetario transferido o depositado. |
@@ -1672,7 +1821,7 @@ Registra las transacciones económicas de liquidación del servicio, garantizand
 
 #### Reglas de integridad referencial y resolución de caminos de cascada
 
-Uno de los desafíos técnicos más importantes en la implementación de modelos relacionales industriales de gran escala en Microsoft SQL Server reside en el control de las acciones referenciales (`ON DELETE` y `ON UPDATE`). El motor de SQL Server previene de manera proactiva la ambigüedad en el borrado en cascada emitiendo el error 1785 (*"Introducing FOREIGN KEY constraint may cause cycles or multiple cascade paths"*), el cual surge cuando existen múltiples caminos de borrado que convergen hacia una misma tabla dependiente.
+Uno de los desafíos técnicos más importantes en la implementación de modelos relacionales multi-inquilino de gran escala en Microsoft SQL Server reside en el control de las acciones referenciales (`ON DELETE` y `ON UPDATE`). El motor de SQL Server previene de manera proactiva la ambigüedad en el borrado en cascada emitiendo el error 1785 (*"Introducing FOREIGN KEY constraint may cause cycles or multiple cascade paths"*), el cual surge cuando existen múltiples caminos de borrado que convergen hacia una misma tabla dependiente —escenario inevitable cuando las 24 tablas operativas se conectan tanto entre sí como con la tabla raíz `tenant`—.
 
 Para solventar esta restricción arquitectónica y asegurar una estabilidad transaccional intachable en Keel, se diseñaron las siguientes directrices de integridad referencial:
 
@@ -1681,20 +1830,21 @@ Para solventar esta restricción arquitectónica y asegurar una estabilidad tran
    - `detalle_compra` respecto a `orden_compra`: Si se cancela una orden de compra antes de ser transmitida, sus ítems desglosados se eliminan en conjunto.
    - `participacion_trabajo`, `avance_trabajo` y `prueba` respecto a `trabajo`: Todas las horas hombre, reportes intermedios y mediciones de ensayo vinculadas a una tarea técnica dependen existencialmente de dicha tarea.
    - `observacion_cliente` respecto a `informe_tecnico`: Las observaciones de disconformidad se encuentran ligadas de forma unívoca a la emisión del informe técnico correspondiente.
-2. **Acción restrictiva (`ON DELETE NO ACTION`) en entidades maestras y transaccionales:** En las 18 relaciones restantes —incluyendo `cliente`, `embarcacion`, `solicitud`, `orden_servicio`, `empleado`, `articulo`, `proveedor` y `pago`— se configuró `ON DELETE NO ACTION`. Esta política garantiza la inmutabilidad y auditabilidad exigidas por la normativa naval: no es admisible que la eliminación accidental de un cliente suprima solicitudes pasadas, historiales de fallas de una nave o registros de pagos verificados. Cualquier intento de eliminación de un registro maestro con dependencias operativas activas es rechazado categóricamente por el motor.
+2. **Acción restrictiva (`ON DELETE NO ACTION`) en el núcleo multi-tenant y en entidades maestras/transaccionales:** Las **24 claves foráneas `fk_*_tenant`** que conectan cada tabla operativa con `tenant` se configuraron estrictamente con `ON DELETE NO ACTION ON UPDATE NO ACTION`, bloqueando la creación de rutas de cascada paralelas en SQL Server (error 1785) e impidiendo que la eliminación accidental de un inquilino destruya su historial operativo y tributario. De igual manera, las relaciones maestras (`cliente`, `embarcacion`, `solicitud`, `orden_servicio`, `empleado`, `articulo`, `proveedor` y `pago`) mantienen `ON DELETE NO ACTION`.
 3. **Resolución de la referencia circular entre `cotizacion` y `orden_servicio`:** Una cotización aprobada origina una orden de servicio (`fk_orden_cotizacion`), pero a su vez, los trabajos adicionales no contemplados inicialmente y surgidos durante la reparación generan nuevas cotizaciones vinculadas a dicha orden (`fk_cotizacion_orden`). Esta relación bidireccional fue resuelta en SQL Server mediante un desacoplamiento temporal durante la creación del esquema: la tabla `cotizacion` se crea con la columna `id_orden` como foránea diferida, y una vez compilada la tabla `orden_servicio`, se aplica la restricción mediante una sentencia `ALTER TABLE` configurada con `ON DELETE NO ACTION ON UPDATE NO ACTION`, impidiendo la creación de ciclos de cascada en tiempo de ejecución.
 
 #### Estrategia de indexación física para optimización de consultas
 
-Con el propósito de mitigar escaneos completos de tabla (*Table Scans*) y reducir el costo computacional de las consultas multi-tabla asociadas a las historias de usuario de Keel (como la consulta del historial de reparaciones de una nave en HU03, el seguimiento de avance en HU13 o el kardex de materiales en HU16), se diseñó e implementó un esquema de indexación física compuesto por:
+Con el propósito de mitigar escaneos completos de tabla (*Table Scans*), optimizar el predicado de seguridad **Row-Level Security (RLS)** y reducir el costo computacional de las consultas multi-tabla asociadas a las historias de usuario de Keel (como la consulta del historial de reparaciones de una nave en HU03, el seguimiento de avance en HU13 o el kardex de materiales en HU16), se diseñó e implementó un esquema de indexación física adaptado al patrón multi-tenant:
 
-1. **Índices agrupados primarios (*Clustered Indexes*):** Cada una de las 24 tablas cuenta con un índice agrupado sobre su respectiva clave primaria (`pk_*`). Este índice define el orden físico de almacenamiento de las filas en las páginas de datos de 8 KB de SQL Server, permitiendo búsquedas directas por clave en tiempo constante o logarítmico $\mathcal{O}(\log N)$.
-2. **Índices de unicidad (*Unique Indexes*):** Se crearon índices únicos secundarios para resguardar la unicidad de identificadores de negocio: `uq_cliente_ruc`, `uq_empleado_dni`, `uq_proveedor_ruc`, `uq_embarcacion_matricula`, `uq_articulo_codigo`, `uq_orden_numero` y el índice compuesto `uq_cotizacion_num_ver`.
-3. **Índices no agrupados sobre claves foráneas (*Non-Clustered Indexes*):** SQL Server no crea índices automáticos sobre las claves foráneas. Por ende, se implementaron 23 índices no agrupados específicos (`ix_*`) en las columnas de enlace con mayor volumen de consulta, acelerando drásticamente las operaciones de combinación relacional (`INNER JOIN` y `LEFT JOIN`):
-   - `ix_embarcacion_cliente` e `ix_equipo_embarcacion`: Acelera la navegación desde el cliente hacia la ficha técnica de sus embarcaciones y sistemas.
-   - `ix_solicitud_embarcacion` e `ix_orden_servicio_embarcacion`: Optimiza la consolidación del expediente histórico de servicios de cada nave.
-   - `ix_trabajo_orden` e `ix_avance_trabajo`: Permite que la pantalla del jefe técnico cargue en milisegundos el árbol completo de tareas y progresos de una orden abierta.
-   - `ix_movimiento_articulo` e `ix_movimiento_trabajo`: Acelera las auditorías de consumos de repuestos y devoluciones de herramientas.
+1. **Índices agrupados primarios (*Clustered Indexes*):** Cada una de las **25 tablas** cuenta con un índice agrupado sobre su respectiva clave primaria (`pk_*`). Este índice define el orden físico de almacenamiento de las filas en las páginas de datos de 8 KB de SQL Server, permitiendo búsquedas directas por clave en tiempo constante o logarítmico $\mathcal{O}(\log N)$.
+2. **Índices de unicidad (*Unique Indexes*):** Se definieron **9 restricciones únicas**: dos globales en `tenant` (`uq_tenant_ruc`, `uq_tenant_subdominio`) y siete compuestas con `id_tenant` como columna líder para aislar los identificadores de negocio de cada empresa reparadora (`uq_cliente_tenant_ruc`, `uq_embarcacion_tenant_matricula`, `uq_empleado_tenant_dni`, `uq_articulo_tenant_codigo`, `uq_proveedor_tenant_ruc`, `uq_orden_tenant_numero` y `uq_cotizacion_tenant_num_ver`).
+3. **Índices no agrupados multi-tenant sobre claves foráneas (*Non-Clustered Indexes*):** SQL Server no crea índices automáticos sobre las claves foráneas. Por ello, se implementaron **25 índices no agrupados (`ix_*`)** anteponiendo siempre `id_tenant` como primera columna del índice (`(id_tenant, <fk_columna>)`), de modo que el optimizador ejecute `Index Seek` segmentado por inquilino al evaluar la política RLS junto con los `INNER JOIN` y `LEFT JOIN`:
+   - `ix_embarcacion_cliente` e `ix_equipo_embarcacion`: Acelera la navegación dentro del tenant desde el cliente hacia sus embarcaciones y sistemas.
+   - `ix_solicitud_embarcacion` e `ix_orden_servicio_embarcacion`: Optimiza la consolidación del expediente histórico de servicios de cada nave del inquilino.
+   - `ix_trabajo_orden` e `ix_avance_trabajo`: Permite que la pantalla del jefe técnico cargue en milisegundos el árbol de tareas y progresos de una orden abierta del tenant.
+   - `ix_movimiento_articulo` e `ix_movimiento_trabajo`: Acelera las auditorías de consumos de repuestos y devoluciones de herramientas en el almacén del tenant.
+   - `ix_evidencia_tenant` e `ix_obs_cliente_informe`: Garantizan acceso indexado por inquilino en evidencias multimedia y observaciones de entrega.
 
 #### Visualización del diagrama entidad-relación físico
 
@@ -1704,12 +1854,12 @@ A continuación, se presenta el **diagrama entidad-relación físico** de la bas
 
 #### Descripción y distribución visual de los módulos en el diagrama
 
-El diagrama visual generado por el subsistema de diagramación relacional de SQL Server Management Studio refleja con fidelidad la topología del modelo de datos de Keel. Para facilitar su interpretación técnica, las 24 tablas físicas se organizan en **cinco conglomerados o clústeres funcionales interconectados**:
+El diagrama visual generado por el subsistema de diagramación relacional de SQL Server Management Studio refleja con fidelidad la topología multi-inquilino del modelo de datos de Keel. Para facilitar su interpretación técnica, la tabla transversal **`tenant`** se articula con los **cinco conglomerados o clústeres funcionales interconectados** que agrupan las 24 tablas operativas:
 
-1. **Clúster Comercial y de Clientes (Zona superior izquierda):** Compuesto por `cliente`, `representante`, `embarcacion`, `equipo` y `solicitud`. Este módulo modela el ingreso de las solicitudes comerciales y su vinculación con los activos navales a ser intervenidos. Cada cliente se conecta con cardinalidad 1 a N con sus representantes y sus embarcaciones, las cuales a su vez albergan sus equipos críticos de refrigeración y maquinaria.
+1. **Clúster Comercial y de Clientes (Zona superior izquierda):** Compuesto por `cliente`, `representante`, `embarcacion`, `equipo` y `solicitud`. Este módulo modela el ingreso de las solicitudes comerciales de cada tenant y su vinculación con los activos navales a ser intervenidos. Cada cliente se conecta con cardinalidad 1 a N con sus representantes y sus embarcaciones, las cuales a su vez albergan sus equipos críticos de refrigeración y maquinaria.
 2. **Clúster de Presupuestos y Cotizaciones (Zona central superior):** Nucleado en `cotizacion` y `detalle_cotizacion`. Gobierna la estructura financiera previa al servicio. Se conecta con `solicitud` para reflejar la cotización inicial y con `orden_servicio` mediante una relación bidireccional que permite la facturación de adicionales imprevistos reportados por los técnicos.
 3. **Clúster Operativo y Gestión de Proyectos (Zona central y centro-derecha):** Integrado por `orden_servicio`, `trabajo`, `empleado`, `participacion_trabajo` y `avance_trabajo`. Es el núcleo operativo de Keel. La orden de servicio actúa como entidad ordenadora, dividiéndose en múltiples trabajos técnicos que cuentan con dependencias jerárquicas de precedencia (`id_trabajo_previo`), asignación de cuadrillas con horas trabajadas (`participacion_trabajo`) y reportes móviles de progreso físico con porcentaje de avance (`avance_trabajo`).
-4. **Clúster de Logística, Almacén y Adquisiciones (Zona inferior izquierda):** Conformado por `articulo`, `movimiento_almacen`, `proveedor`, `orden_compra` y `detalle_compra`. Modela el flujo físico y valorizado de materiales. La tabla `movimiento_almacen` enlaza el inventario directamente con los trabajos operativos en que son consumidos los repuestos, mientras que `orden_compra` y `detalle_compra` gestionan las reposiciones con proveedores externos ante roturas de stock mínimo.
+4. **Clúster de Logística, Almacén y Adquisiciones (Zona inferior izquierda):** Conformado por `articulo`, `movimiento_almacen`, `proveedor`, `orden_compra` y `detalle_compra`. Modela el flujo físico y valorizado de materiales del tenant. La tabla `movimiento_almacen` enlaza el inventario directamente con los trabajos operativos en que son consumidos los repuestos, mientras que `orden_compra` y `detalle_compra` gestionan las reposiciones con proveedores externos ante roturas de stock mínimo.
 5. **Clúster de Calidad, SSOMA, Cierre y Cobranza (Zona inferior y lateral derecha):** Conformado por `inspeccion`, `prueba`, `observacion_ssoma`, `evidencia`, `informe_tecnico`, `observacion_cliente` y `pago`. Garantiza que ninguna reparación sea entregada o dada por cerrada sin antes contar con protocolos de prueba validados, controles de seguridad ambiental y laboral cerrados, evidencia fotográfica y documental vinculada, informe técnico de conformidad emitido y los pagos debidamente conciliados y verificados por el área administrativa.
 
 ##### Guía de simbología del motor en el diagrama visual
@@ -1726,8 +1876,8 @@ Para interactuar con el diagrama físico en tiempo real o exportarlo en diferent
 2. En el panel del Explorador de Objetos (*Object Explorer*), expandir el nodo `Databases` $\rightarrow$ `BD_Keel`.
 3. Desplegar la carpeta **Database Diagrams**. Al acceder por primera vez, aceptar el cuadro de diálogo del motor para crear los objetos de soporte del sistema (`dbo.sysdiagrams`).
 4. Hacer clic derecho sobre **Database Diagrams** y seleccionar **New Database Diagram**.
-5. En el cuadro emergente *Add Table*, seleccionar las 24 tablas del esquema físico compilado y presionar **Add**.
-6. El motor dibujará automáticamente la totalidad de tablas y conectará las 45 relaciones de clave foránea. Finalmente, el usuario puede organizar los clústeres funcionales y exportar el diagrama mediante *Copy Diagram to Clipboard* o guardarlo directamente en el catálogo del motor.
+5. En el cuadro emergente *Add Table*, seleccionar las **25 tablas** del esquema físico compilado y presionar **Add**.
+6. El motor dibujará automáticamente la totalidad de tablas y conectará las **69 relaciones de clave foránea**. Finalmente, el usuario puede organizar los clústeres funcionales y exportar el diagrama mediante *Copy Diagram to Clipboard* o guardarlo directamente en el catálogo del motor.
 
 ### 4.2.2. Diagrama de documentos (TF1)
 
