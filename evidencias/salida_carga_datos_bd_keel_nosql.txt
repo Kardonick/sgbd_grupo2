@@ -1,0 +1,4 @@
+﻿Carga de BD_Keel_NoSQL completada:
+  inspecciones_tecnicas: 2 documentos
+  bitacoras_campo:       5 documentos
+  informes_tecnicos:     1 documentos

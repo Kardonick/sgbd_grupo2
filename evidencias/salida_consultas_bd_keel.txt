@@ -1,0 +1,153 @@
+﻿Changed database context to 'BD_Keel'.
+== C0. Equipo e instancia
+equipo|servidor_instancia|instancia|host_cliente|usuario|base_datos|edicion|version|fecha_hora_ejecucion
+------|------------------|---------|------------|-------|----------|-------|-------|--------------------
+Len|Len\SQLEXPRESS|SQLEXPRESS|LEN|LEN\LENOVO|BD_Keel|Express Edition (64-bit)|17.0.1000.7|2026-12-09 16:49:15
+== C1. Objetos del esquema
+tablas|claves_foraneas|restricciones_check|restricciones_unique|indices_no_agrupados|triggers|politicas_rls
+------|---------------|-------------------|--------------------|--------------------|--------|-------------
+25|70|61|13|26|3|1
+== C2. Filas por tabla
+tabla|filas
+-----|-----
+articulo|8
+avance_trabajo|6
+cliente|3
+cotizacion|5
+detalle_compra|3
+detalle_cotizacion|15
+embarcacion|3
+empleado|11
+equipo|4
+evidencia|7
+informe_tecnico|1
+inspeccion|2
+movimiento_almacen|21
+observacion_cliente|1
+observacion_ssoma|4
+orden_compra|2
+orden_servicio|3
+pago|3
+participacion_trabajo|8
+proveedor|1
+prueba|4
+representante|3
+solicitud|3
+tenant|2
+trabajo|5
+== C3. Expediente de la orden
+orden|cliente|embarcacion|representante|solicitud|cotizacion_aprobada|total_cotizacion|trabajos_terminados|estado|fecha_apertura|fecha_cierre
+-----|-------|-----------|-------------|---------|-------------------|----------------|-------------------|------|--------------|------------
+OS-2026-0018|Pesquera Diamante S.A.|E/P Polar IV|Ricardo Salazar Vega|2026-11-03|COT-2026-0041 v2|5121.20|2|Cerrada|2026-11-07|2026-11-16
+== C4. Cotizaciones
+numero|version|tipo|estado|subtotal|igv|total|aprobada_por|fecha_aprobacion
+------|-------|----|------|--------|---|-----|------------|----------------
+COT-2026-0041|1|Principal|Rechazada|4300.00|774.00|5074.00|-|NULL
+COT-2026-0041|2|Principal|Aprobada|4340.00|781.20|5121.20|Ricardo Salazar Vega|2026-11-06
+ADI-2026-0007|1|Adicional|Aprobada|550.00|99.00|649.00|Ricardo Salazar Vega|2026-11-10
+COT-2026-0052|1|Principal|Aprobada|2260.00|406.80|2666.80|Mónica Torres Ríos|2026-11-23
+== C5. Recepciones contra movimientos
+id_compra|estado_oc|codigo|cantidad_pedida|cantidad_recibida|suma_ingresos_kardex|recepciones|diferencia|ultima_recepcion
+---------|---------|------|---------------|-----------------|--------------------|-----------|----------|----------------
+1|Recibida|REP-VET-01|2.00|2.00|2.00|1|.00|2026-11-08
+1|Recibida|REP-FSD-02|4.00|4.00|4.00|2|.00|2026-11-09
+2|Solicitada|REP-VET-01|1.00|.00|.00|0|.00|NULL
+== C6. Kardex con entrega y recepcion
+id_movimiento|fecha|tipo|codigo|cantidad|entrega|recibe|trabajo
+-------------|-----|----|------|--------|-------|------|-------
+1|2026-11-02 08:00|Ajuste entrada|REP-FSD-02|1.00|Rosa Castillo Díaz|-|-
+2|2026-11-02 08:00|Ajuste entrada|MAT-ACE-01|6.00|Rosa Castillo Díaz|-|-
+3|2026-11-02 08:00|Ajuste entrada|GAS-507-01|60.00|Rosa Castillo Díaz|-|-
+4|2026-11-02 08:00|Ajuste entrada|HER-MAN-01|2.00|Rosa Castillo Díaz|-|-
+5|2026-11-02 08:00|Ajuste entrada|HER-BVA-01|1.00|Rosa Castillo Díaz|-|-
+6|2026-11-08 10:20|Ingreso|REP-VET-01|2.00|Refrigeración Industrial Andina S.A.C.|Rosa Castillo Díaz|-
+7|2026-11-08 10:20|Ingreso|REP-FSD-02|2.00|Refrigeración Industrial Andina S.A.C.|Rosa Castillo Díaz|-
+8|2026-11-08 11:00|Salida|REP-VET-01|1.00|Rosa Castillo Díaz|Luis Huamán Torres|1
+9|2026-11-08 11:00|Salida|REP-FSD-02|3.00|Rosa Castillo Díaz|Luis Huamán Torres|1
+10|2026-11-09 09:40|Ingreso|REP-FSD-02|2.00|Refrigeración Industrial Andina S.A.C.|Rosa Castillo Díaz|-
+11|2026-11-09 16:00|Devolucion|REP-FSD-02|1.00|Luis Huamán Torres|Rosa Castillo Díaz|1
+12|2026-11-10 08:00|Prestamo|HER-MAN-01|1.00|Rosa Castillo Díaz|Miguel Paredes León|2
+13|2026-11-10 08:00|Prestamo|HER-BVA-01|1.00|Rosa Castillo Díaz|Miguel Paredes León|2
+14|2026-11-10 08:05|Salida|GAS-507-01|25.00|Rosa Castillo Díaz|Miguel Paredes León|2
+15|2026-11-10 08:05|Salida|MAT-ACE-01|2.00|Rosa Castillo Díaz|Miguel Paredes León|2
+16|2026-11-11 15:00|Devolucion|GAS-507-01|3.00|Miguel Paredes León|Rosa Castillo Díaz|2
+17|2026-11-11 15:05|Devolucion|HER-MAN-01|1.00|Miguel Paredes León|Rosa Castillo Díaz|2
+18|2026-11-11 15:05|Devolucion|HER-BVA-01|1.00|Miguel Paredes León|Rosa Castillo Díaz|2
+== C7. Stock contra kardex
+codigo|tipo|stock_actual|stock_minimo|saldo_kardex|diferencia|alerta
+------|----|------------|------------|------------|----------|------
+GAS-507-01|Gas|38.00|20.00|38.00|.00|OK
+HER-BVA-01|Herramienta|1.00|1.00|1.00|.00|OK
+HER-MAN-01|Herramienta|2.00|1.00|2.00|.00|OK
+MAT-ACE-01|Material|4.00|2.00|4.00|.00|OK
+REP-FSD-02|Repuesto|3.00|2.00|3.00|.00|OK
+REP-VET-01|Repuesto|1.00|1.00|1.00|.00|OK
+== C8. Consumo neto por trabajo
+id_trabajo|codigo|tipo|entregado|devuelto|neto
+----------|------|----|---------|--------|----
+1|REP-FSD-02|Repuesto|3.00|1.00|2.00
+1|REP-VET-01|Repuesto|1.00|.00|1.00
+2|GAS-507-01|Gas|25.00|3.00|22.00
+2|HER-BVA-01|Herramienta|1.00|1.00|.00
+2|HER-MAN-01|Herramienta|1.00|1.00|.00
+2|MAT-ACE-01|Material|2.00|.00|2.00
+== C9. Pruebas
+id_trabajo|tipo_prueba|numero_intento|valor_medido|unidad|valor_minimo|valor_maximo|resultado|fecha
+----------|-----------|--------------|------------|------|------------|------------|---------|-----
+2|Prueba de presión|1|16.20|bar|14.00|18.00|Conforme|2026-11-12
+2|Prueba de temperatura|1|.80|°C|-2.00|-.50|No conforme|2026-11-11
+2|Prueba de temperatura|2|-1.20|°C|-2.00|-.50|Conforme|2026-11-12
+3|Prueba de caudal|1|52.00|m3/h|48.00|60.00|Conforme|2026-11-25
+== C10. Evidencias
+id_evidencia|tipo|origen|descripcion
+------------|----|------|-----------
+1|Fotografia|Inspeccion 1|Válvula de expansión con escarcha irregular
+2|Fotografia|Avance 2|Válvula y filtros instalados
+3|Medicion|Prueba 1|Registro de temperatura, intento 1
+4|Medicion|Prueba 2|Registro de temperatura, intento 2
+5|Documento|Obs. SSOMA 2|Acta de observación SSOMA firmada
+6|Fotografia|Inspeccion 2|Incrustaciones en el intercambiador de RSW
+7|Fotografia|Avance 5|Línea aislada a la espera de la válvula
+== C11. Pago y cierre
+numero|estado|total_aprobado|pagado_verificado|pagos|conformidad_informe|fecha_cierre
+------|------|--------------|-----------------|-----|-------------------|------------
+OS-2026-0018|Cerrada|5770.20|5770.20|2|Conforme|2026-11-16
+OS-2026-0021|En ejecucion|2666.80|1333.40|1|NULL|NULL
+== C12. RLS
+inquilino|clientes|ordenes|articulos
+---------|--------|-------|---------
+1|2|2|6
+2|1|1|2
+== N. Pruebas de integridad
+codigo|mensaje
+------|-------
+N1|The INSERT statement conflicted with the FOREIGN KEY constraint "fk_solicitud_representante". The conflict occurred in database "BD_Keel", table "dbo.representante".
+N2|The INSERT statement conflicted with the FOREIGN KEY constraint "fk_solicitud_embarcacion". The conflict occurred in database "BD_Keel", table "dbo.embarcacion".
+N3|The INSERT statement conflicted with the CHECK constraint "chk_evid_origen". The conflict occurred in database "BD_Keel", table "dbo.evidencia".
+N4|The INSERT statement conflicted with the CHECK constraint "chk_mov_entrega_recibe". The conflict occurred in database "BD_Keel", table "dbo.movimiento_almacen".
+N5|The INSERT statement conflicted with the CHECK constraint "chk_mov_entrega_recibe". The conflict occurred in database "BD_Keel", table "dbo.movimiento_almacen".
+N6|The UPDATE statement conflicted with the CHECK constraint "chk_det_comp_cant_recibida". The conflict occurred in database "BD_Keel", table "dbo.detalle_compra".
+N7|detalle_compra.cantidad_recibida debe ser igual a la suma de los movimientos Ingreso de la linea; registre la recepcion en movimiento_almacen.
+N8|The INSERT statement conflicted with the FOREIGN KEY constraint "fk_mov_det_compra". The conflict occurred in database "BD_Keel", table "dbo.detalle_compra".
+N9|The UPDATE statement conflicted with the CHECK constraint "chk_articulo_stock_actual". The conflict occurred in database "BD_Keel", table "dbo.articulo", column 'stock_actual'.
+N10|The INSERT statement conflicted with the CHECK constraint "chk_mov_prestamo_fecha". The conflict occurred in database "BD_Keel", table "dbo.movimiento_almacen".
+N11|No se puede cerrar la orden: los pagos verificados no cubren el total aprobado.
+N12|The INSERT statement conflicted with the FOREIGN KEY constraint "fk_solicitud_cliente". The conflict occurred in database "BD_Keel", table "dbo.cliente".
+N13|The attempted operation failed because the target object 'BD_Keel.dbo.empleado' has a block predicate that conflicts with this operation. If the operation is performed on a view, the block predicate might be enforced on the underlying table. Modify the operation to target only the rows that are allowed by the block predicate.
+codigo|caso|esperado|obtenido|verificacion|error|regla_que_actuo
+------|----|--------|--------|------------|-----|---------------
+P1|Solicitud coherente (cliente, representante y embarcación del mismo cliente)|ACEPTADA|ACEPTADA|OK|NULL|-
+P2|Evidencia ligada a una prueba|ACEPTADA|ACEPTADA|OK|NULL|-
+N1|Solicitud con representante de otro cliente (caso de la EP)|RECHAZADA|RECHAZADA|OK|547|fk_solicitud_representante
+N2|Solicitud con embarcación de otro cliente|RECHAZADA|RECHAZADA|OK|547|fk_solicitud_embarcacion
+N3|Evidencia sin inspección, avance, prueba ni observación (caso de la EP)|RECHAZADA|RECHAZADA|OK|547|chk_evid_origen
+N4|Salida con la misma persona entregando y recibiendo|RECHAZADA|RECHAZADA|OK|547|chk_mov_entrega_recibe
+N5|Salida sin persona que recibe|RECHAZADA|RECHAZADA|OK|547|chk_mov_entrega_recibe
+N6|Ingreso que haría la cantidad recibida mayor que la pedida|RECHAZADA|RECHAZADA|OK|547|chk_det_comp_cant_recibida
+N7|Cambiar a mano la cantidad recibida (4 en kardex, se intenta 3)|RECHAZADA|RECHAZADA|OK|50000|trigger (RAISERROR)
+N8|Ingreso de un artículo que no es el de la línea de compra|RECHAZADA|RECHAZADA|OK|547|fk_mov_det_compra
+N9|Salida de 5 válvulas con stock de 1|RECHAZADA|RECHAZADA|OK|547|chk_articulo_stock_actual
+N10|Préstamo sin fecha prevista de devolución|RECHAZADA|RECHAZADA|OK|547|chk_mov_prestamo_fecha
+N11|Cerrar una orden sin pagos verificados|RECHAZADA|RECHAZADA|OK|50000|trigger (RAISERROR)
+N12|Solicitud del inquilino 2 con cliente, representante y nave del inquilino 1|RECHAZADA|RECHAZADA|OK|547|fk_solicitud_cliente
+N13|Sesión del inquilino 2 insertando un empleado del inquilino 1|RECHAZADA|RECHAZADA|OK|33504|RLS: predicado BLOCK

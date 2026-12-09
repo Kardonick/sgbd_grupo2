@@ -1,0 +1,4 @@
+﻿BD_Keel_NoSQL creada: bitacoras_campo, informes_tecnicos, inspecciones_tecnicas
+  bitacoras_campo: validacion strict/error, indices: _id_, uq_bitacora_tenant_orden_trabajo, ix_bitacora_tenant_num_estado, ix_bitacora_tenant_ssoma
+  informes_tecnicos: validacion strict/error, indices: _id_, uq_informe_tenant_sql, ix_informe_tenant_cliente_fecha, ix_informe_tenant_conformidad
+  inspecciones_tecnicas: validacion strict/error, indices: _id_, uq_insp_tenant_sql, ix_insp_tenant_embarcacion_fecha, ix_insp_tenant_estado_hallazgo

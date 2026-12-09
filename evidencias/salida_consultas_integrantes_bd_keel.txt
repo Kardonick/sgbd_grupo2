@@ -1,0 +1,128 @@
+﻿Changed database context to 'BD_Keel'.
+== Q01. Embudo comercial por cliente (Castro)
+cliente|solicitudes|con_cotizacion_aprobada|ordenes|conversion_pct|monto_aprobado
+-------|-----------|-----------------------|-------|--------------|--------------
+Pesquera Diamante S.A.|1|1|1|100.0|5770.20
+Pesquera Bahía Azul S.A.C.|1|1|1|100.0|2666.80
+== Q02. Variacion entre versiones de cotizacion (Castro)
+numero|version|fecha_emision|estado|total|total_version_anterior|variacion|variacion_pct
+------|-------|-------------|------|-----|----------------------|---------|-------------
+COT-2026-0041|1|2026-11-05|Rechazada|5074.00|NULL|NULL|NULL
+COT-2026-0041|2|2026-11-06|Aprobada|5121.20|5074.00|47.20|.93
+COT-2026-0052|1|2026-11-22|Aprobada|2666.80|NULL|NULL|NULL
+== Q03. Tiempo de respuesta comercial (Castro)
+id_solicitud|cliente|recibida|dias_a_inspeccion|dias_a_primera_cotizacion|dias_a_aprobacion|dias_a_orden|orden
+------------|-------|--------|-----------------|-------------------------|-----------------|------------|-----
+1|Pesquera Diamante S.A.|2026-11-03|1|2|3|4|OS-2026-0018
+2|Pesquera Bahía Azul S.A.C.|2026-11-20|1|2|3|4|OS-2026-0021
+== Q04. sp_registrar_solicitud (Castro)
+llamada|resultado|detalle
+-------|---------|-------
+Diamante + su representante + Polar IV|REGISTRADA|solicitud en estado Recibida
+Diamante + representante de Bahía Azul|RECHAZADA|El representante no pertenece al cliente o ya no está vigente.
+== Q05. fn_historial_embarcacion (Castro)
+id_solicitud|fecha_solicitud|urgencia|problema_reportado|cotizacion|version_aprobada|total_aprobado|orden|estado_orden|fecha_cierre
+------------|---------------|--------|------------------|----------|----------------|--------------|-----|------------|------------
+1|2026-11-03|Alta|La bodega de proa no baja de 2 °C; se necesita -1 °C para conservar la pesca.|COT-2026-0041|2|5121.20|OS-2026-0018|Cerrada|2026-11-16
+== Q06. Avance por orden (Nunez)
+numero|estado|trabajos|terminados|en_espera|avance_pct
+------|------|--------|----------|---------|----------
+OS-2026-0018|Cerrada|2|2|0|100.00
+OS-2026-0021|En ejecucion|2|1|1|65.00
+== Q07. Horas-hombre por tecnico (Nunez)
+ranking|tecnico|especialidad|como_responsable|como_apoyo|horas
+-------|-------|------------|----------------|----------|-----
+1|Luis Huamán Torres|Refrigeración|2|1|25.00
+2|Miguel Paredes León|Electricidad y control|2|2|22.00
+== Q08. Trabajos atrasados o en espera (Nunez)
+numero|id_trabajo|descripcion|estado|fecha_fin_prevista|dias_atraso|responsable|depende_de|motivo_espera
+------|----------|-----------|------|------------------|-----------|-----------|----------|-------------
+OS-2026-0021|4|Cambio de válvula de expansión del circuito de RSW|En espera|2026-11-28|0|Miguel Paredes León|Limpieza química del intercambiador de RSW y cambio de empaquetaduras|Falta la válvula de expansión: el stock está comprometido y la compra al proveedor sigue pendiente.
+== Q09. sp_registrar_avance (Nunez)
+llamada|resultado|detalle
+-------|---------|-------
+Miguel Paredes, 60 %|REGISTRADO|trabajo en estado En ejecucion
+Luis Huamán, 70 %|RECHAZADO|El empleado no participa en este trabajo.
+Miguel Paredes, 20 %|RECHAZADO|El porcentaje de avance no puede ser menor que el último reportado.
+== Q10. fn_porcentaje_avance_orden (Nunez)
+numero|id_trabajo|estado|ultimo_avance|avance_orden
+------|----------|------|-------------|------------
+OS-2026-0021|3|Terminado|100.00|65.00
+OS-2026-0021|4|En espera|30.00|65.00
+== Q11. Reposicion de inventario (Puris)
+codigo|descripcion|tipo|stock_actual|stock_minimo|en_camino|sugerido_comprar
+------|-----------|----|------------|------------|---------|----------------
+HER-BVA-01|Bomba de vacío de 2 etapas|Herramienta|1.00|1.00|.00|1.00
+REP-VET-01|Válvula de expansión termostática Danfoss TES5|Repuesto|1.00|1.00|1.00|.00
+== Q12. Valorizacion del inventario (Puris)
+tipo|codigo|unidades|valor_soles
+----|------|--------|-----------
+Gas|GAS-507-01|38.00|1824.00
+Gas|(subtotal)|38.00|1824.00
+Herramienta|HER-BVA-01|1.00|2300.00
+Herramienta|HER-MAN-01|2.00|3700.00
+Herramienta|(subtotal)|3.00|6000.00
+Material|MAT-ACE-01|4.00|640.00
+Material|(subtotal)|4.00|640.00
+Repuesto|REP-FSD-02|3.00|285.00
+Repuesto|REP-VET-01|1.00|420.00
+Repuesto|(subtotal)|4.00|705.00
+TOTAL|(subtotal)|49.00|9169.00
+== Q13. Cotizado contra consumido (Puris)
+numero|codigo|tipo|cotizado|consumido|diferencia|venta|costo|margen
+------|------|----|--------|---------|----------|-----|-----|------
+OS-2026-0018|GAS-507-01|Gas|25.00|22.00|3.00|1500.00|1056.00|444.00
+OS-2026-0018|MAT-ACE-01|Material|2.00|2.00|.00|380.00|320.00|60.00
+OS-2026-0018|REP-FSD-02|Repuesto|2.00|2.00|.00|240.00|190.00|50.00
+OS-2026-0018|REP-VET-01|Repuesto|1.00|1.00|.00|520.00|420.00|100.00
+OS-2026-0021|REP-VET-01|Repuesto|1.00|.00|1.00|520.00|.00|520.00
+== Q14. sp_registrar_salida (Puris)
+llamada|resultado|detalle
+-------|---------|-------
+5 kg de R-507 al trabajo en espera|REGISTRADA|stock R-507 ahora 33.00
+5 válvulas con stock 1|RECHAZADA|Stock insuficiente: se piden 5.00 y hay 1.00.
+Salida a un trabajo terminado|RECHAZADA|El trabajo no existe o ya está terminado.
+== Q15. fn_kardex_articulo (Puris)
+fecha|tipo|cantidad|efecto|saldo|observacion
+-----|----|--------|------|-----|-----------
+2026-11-02 08:00:00|Ajuste entrada|1.00|1.00|1.00|Inventario inicial
+2026-11-08 10:20:00|Ingreso|2.00|2.00|3.00|Recepción 1, guía 001-004512
+2026-11-08 11:00:00|Salida|3.00|-3.00|.00|Filtros secadores
+2026-11-09 09:40:00|Ingreso|2.00|2.00|2.00|Recepción 2, guía 001-004538
+2026-11-09 16:00:00|Devolucion|1.00|1.00|3.00|Sobrante sin usar, empaque cerrado
+== Q16. Conformidad al primer intento (Ramos)
+tipo_prueba|registros|pruebas|conformes_primer_intento|primer_intento_pct|max_intentos
+-----------|---------|-------|------------------------|------------------|------------
+Prueba de temperatura|2|1|0|.0|2
+Prueba de caudal|1|1|1|100.0|1
+Prueba de presión|1|1|1|100.0|1
+== Q17. Observaciones SSOMA abiertas (Ramos)
+numero|momento|tipo|riesgo|accion_requerida|dias_abierta|estado_trabajo|responsable_ssoma
+------|-------|----|------|----------------|------------|--------------|-----------------
+OS-2026-0021|Durante|Observacion|Caída a distinto nivel en la escotilla de la bodega|Instalar baranda provisional y señalizar antes de reanudar.|2|En espera|Elena Vargas Chávez
+== Q18. Cuentas por cobrar (Ramos)
+numero|cliente|estado|pagado_verificado|por_verificar|saldo
+------|-------|------|-----------------|-------------|-----
+OS-2026-0021|Pesquera Bahía Azul S.A.C.|En ejecucion|1333.40|.00|1333.40
+OS-2026-0018|Pesquera Diamante S.A.|Cerrada|5770.20|.00|.00
+== Q19. sp_cerrar_orden (Ramos)
+llamada|resultado|detalle
+-------|---------|-------
+Cerrar OS-2026-0021|RECHAZADA|No se puede cerrar la orden: trabajos sin terminar; informe sin conformidad del cliente; observaciones SSOMA abiertas; saldo pendiente de 1333.40;
+== Q20. fn_saldo_orden (Ramos)
+momento|saldo
+-------|-----
+Antes del pago|1333.40
+Después del pago verificado|.00
+Después del ROLLBACK|1333.40
+== Objetos programables
+tipo|objeto
+----|------
+SQL_INLINE_TABLE_VALUED_FUNCTION|fn_historial_embarcacion
+SQL_INLINE_TABLE_VALUED_FUNCTION|fn_kardex_articulo
+SQL_SCALAR_FUNCTION|fn_porcentaje_avance_orden
+SQL_SCALAR_FUNCTION|fn_saldo_orden
+SQL_STORED_PROCEDURE|sp_cerrar_orden
+SQL_STORED_PROCEDURE|sp_registrar_avance
+SQL_STORED_PROCEDURE|sp_registrar_salida
+SQL_STORED_PROCEDURE|sp_registrar_solicitud

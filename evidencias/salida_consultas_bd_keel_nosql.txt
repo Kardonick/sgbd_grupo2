@@ -1,0 +1,97 @@
+﻿== N00. Equipo e instancia
+equipo|servidor_mongodb|base|inspecciones|bitacoras|informes|fecha_ejecucion
+------|----------------|----|------------|---------|--------|---------------
+Len|9.0.8|BD_Keel_NoSQL|2|5|1|2026-12-09 16:49
+
+== N01. Inspecciones por cliente y nave (Castro)
+fecha|cliente|nave|equipos|criticos|con_observaciones|costo
+-----|-------|----|-------|--------|-----------------|-----
+2026-11-04 10:00|Pesquera Diamante S.A.|E/P Polar IV|2|1|1|PEN 350
+2026-11-21 09:30|Pesquera Bahía Azul S.A.C.|E/P Don Lucho II|2|0|1|PEN 250
+
+== N02. Mediciones fuera de rango (Castro)
+tipo_equipo|parametro|veces|ultimo_valor|rango_normal|nave
+-----------|---------|-----|------------|------------|----
+Compresor de refrigeración|Presión de succión|1|1.8 bar|2.0 a 3.0 bar|E/P Polar IV
+Compresor de refrigeración|Sobrecalentamiento|1|14 K|5 a 8 K|E/P Polar IV
+Evaporador de bodega|Diferencia de temperatura del aire|1|9.5 K|6 a 8 K|E/P Polar IV
+Evaporador de bodega|Temperatura de bodega|1|2.3 °C|-2.0 a -0.5 °C|E/P Polar IV
+Intercambiador de calor RSW|Caudal de RSW|1|38 m3/h|48 a 60 m3/h|E/P Don Lucho II
+Intercambiador de calor RSW|Salto térmico del agua|1|2.1 K|3 a 5 K|E/P Don Lucho II
+
+== N03. Historial de inspecciones de la E/P Polar IV (Castro)
+fecha|inspector|observaciones|alcance
+-----|---------|-------------|-------
+2026-11-04 10:00|Carlos Mendoza Quispe|Válvula de expansión con sobrecalentamiento inestable; filtro secador saturado; carga de refrigerante baja.|Cambio de válvula de expansión y filtro secador, Vacío y recarga de R-507, Pruebas de presión y temperatura
+
+== N03. Plan de ejecución (Castro)
+plan_ganador|documentos_examinados|claves_examinadas|devueltos
+------------|---------------------|-----------------|---------
+PROJECTION_DEFAULT <- FETCH <- IXSCAN(ix_insp_tenant_embarcacion_fecha)|1|1|1
+
+== N04. Avance por orden (Nunez)
+orden|trabajos|terminados|en_espera|avance_pct|ultima_actualizacion
+-----|--------|----------|---------|----------|--------------------
+OS-2026-0018|2|2|0|100|2026-11-12 18:00
+OS-2026-0021|2|1|1|65|2026-11-26 11:00
+
+== N05. Ultimo reporte por trabajo (Nunez)
+orden|trabajo|estado|fecha|tecnico|avance|reporte
+-----|-------|------|-----|-------|------|-------
+OS-2026-0018|1|Terminado|2026-11-09 17:00|Luis Huamán Torres|100|Válvula y filtros instalados; uniones soldadas y aisladas.
+OS-2026-0018|2|Terminado|2026-11-12 18:00|Miguel Paredes León|100|Vacío, recarga de 22 kg de R-507 y cambio de aceite; pruebas conformes en el segundo intento.
+OS-2026-0021|3|Terminado|2026-11-25 16:30|Luis Huamán Torres|100|Intercambiador limpio y empaquetaduras nuevas; sin fugas.
+OS-2026-0021|4|En espera|2026-11-26 11:00|Miguel Paredes León|30|Línea aislada y válvula antigua retirada; se espera el repuesto.
+
+== N06. Registro de avance con $push (Nunez)
+operacion|resultado|estado|avance|reportes
+---------|---------|------|------|--------
+Agregar reporte al 60 %|modificados 1|En ejecucion|60|2
+Fijar avance en 130 %|RECHAZADA: Document failed validation|-|-|-
+Deshacer ($pop y $set)|restaurado|En espera|30|1
+
+== N07. Materiales por informe (Puris)
+orden|nave|codigo|descripcion|cantidad|unidad
+-----|----|------|-----------|--------|------
+OS-2026-0018|E/P Polar IV|GAS-507-01|Refrigerante R-507|22|kg
+OS-2026-0018|E/P Polar IV|MAT-ACE-01|Aceite POE para refrigeración|2|galón
+OS-2026-0018|E/P Polar IV|REP-FSD-02|Filtro secador DML 165|2|unidad
+OS-2026-0018|E/P Polar IV|REP-VET-01|Válvula de expansión termostática Danfoss TES5|1|unidad
+
+== N08. Archivos de evidencia por origen (Puris)
+origen|fecha|archivo
+------|-----|-------
+Inspección 1|2026-11-04 10:30|https://files.keel.pe/friomarino/os18/insp-valvula.jpg
+Bitácora OS-2026-0018 / trabajo 1|2026-11-09 17:00|https://files.keel.pe/friomarino/os18/avance-100.jpg
+Inspección 2|2026-11-21 09:45|https://files.keel.pe/friomarino/os21/insp-intercambiador.jpg
+Bitácora OS-2026-0021 / trabajo 4|2026-11-26 11:00|https://files.keel.pe/friomarino/os21/avance-30.jpg
+
+== N09. Validacion de esquema e indices unicos (Puris)
+caso|esperado|obtenido|verificacion|codigo|regla
+----|--------|--------|------------|------|-----
+Bitácora sin id_tenant|RECHAZADA|RECHAZADA|OK|121|required
+Bitácora con estado 'Cancelado'|RECHAZADA|RECHAZADA|OK|121|enum de estado_actual
+Número de orden con formato inválido|RECHAZADA|RECHAZADA|OK|121|pattern de numero_orden
+Inspección con RUC de 10 dígitos y sin equipos|RECHAZADA|RECHAZADA|OK|121|pattern de ruc, minItems
+Segunda bitácora para el mismo trabajo|RECHAZADA|RECHAZADA|OK|11000|índice único uq_bitacora_tenant_orden_trabajo
+
+== N10. Controles SSOMA abiertos (Ramos)
+orden|trabajo|estado_trabajo|riesgo|dias_abierto|responsable|accion
+-----|-------|--------------|------|------------|-----------|------
+OS-2026-0021|4|En espera|Caída a distinto nivel en la escotilla de la bodega|2|Elena Vargas Chávez|Instalar baranda provisional y señalizar antes de reanudar.
+
+== N11. Pruebas conformes al primer intento (Ramos)
+tipo_prueba|pruebas|conformes_primer_intento|primer_intento_pct|max_intentos
+-----------|-------|------------------------|------------------|------------
+Prueba de temperatura|1|0|0|2
+Prueba de caudal|1|1|100|1
+Prueba de presión|1|1|100|1
+
+== N12. Items incumplidos del checklist SSOMA (Ramos)
+orden|riesgo|item_incumplido|estado_control
+-----|------|---------------|--------------
+OS-2026-0018|Quemaduras por contacto con gas a baja temperatura|guantes_criogenicos|Cerrada
+OS-2026-0021|Caída a distinto nivel en la escotilla de la bodega|baranda_instalada|Abierta
+OS-2026-0021|Caída a distinto nivel en la escotilla de la bodega|senalizacion_colocada|Abierta
+
+Consultas de BD_Keel_NoSQL completadas.
