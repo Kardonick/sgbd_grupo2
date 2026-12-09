@@ -9,7 +9,7 @@ Keel es una plataforma SaaS multi-inquilino para talleres que reparan y mantiene
 
 ## Informe
 
-El informe completo del trabajo final (TF1) está en [`Informe TP1 - SW609 Sistemas de Gestión de Base de Datos.md`](Informe%20TP1%20-%20SW609%20Sistemas%20de%20Gesti%C3%B3n%20de%20Base%20de%20Datos.md).
+El informe completo del trabajo final (TF1) está en [`Informe TP1 - SW609 Sistemas de Gestión de Base de Datos.md`](Informe%20TP1%20-%20SW609%20Sistemas%20de%20Gesti%C3%B3n%20de%20Base%20de%20Datos.md). Las versiones en Word y PDF están en [`informe/`](informe/).
 
 ## Estructura del repositorio
 
@@ -23,6 +23,7 @@ El informe completo del trabajo final (TF1) está en [`Informe TP1 - SW609 Siste
 | `carga_datos_bd_keel_nosql.js` | Carga de los documentos del mismo escenario |
 | `consultas_bd_keel_nosql.js` | N00–N12: consultas MongoDB por integrante |
 | `images/` | Diagramas lógico, físico y de documentos, y figuras del informe |
+| `informe/` | Informe del trabajo final (TF1) en Word y PDF, generado a partir del Markdown |
 | `presentacion/` | Presentación de la exposición final (TF1) en PowerPoint y PDF, con notas del orador |
 | `evidencias/` | Salidas reales de ejecución, capturas, Excel con tabla dinámica y documento Word de evidencias |
 
