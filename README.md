@@ -23,6 +23,7 @@ El informe completo del trabajo final (TF1) está en [`Informe TP1 - SW609 Siste
 | `carga_datos_bd_keel_nosql.js` | Carga de los documentos del mismo escenario |
 | `consultas_bd_keel_nosql.js` | N00–N12: consultas MongoDB por integrante |
 | `images/` | Diagramas lógico, físico y de documentos, y figuras del informe |
+| `diagramas/` | `bd_keel.erd.json`: diagrama físico para la extensión ERD Editor de Visual Studio Code |
 | `entrega/` | Archivo .zip de artefactos del TF1 y plantilla del informe de participación (la llena el Team Leader) |
 | `informe/` | Informe del trabajo final (TF1) en Word y PDF, generado a partir del Markdown |
 | `presentacion/` | Presentación de la exposición final (TF1) en PowerPoint y PDF, con notas del orador |
