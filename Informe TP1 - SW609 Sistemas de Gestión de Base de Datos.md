@@ -38,7 +38,7 @@ Lima, diciembre de 2026
 | 1.7 | 09/12/2026 | Roy Farid Puris Ricaldi | Segunda reparación en curso en la carga relacional; separación de los scripts NoSQL en creación, carga y consultas con datos coherentes con SQL Server; diagramas físico y de documentos generados desde el catálogo del motor y desde los `$jsonSchema`; scripts de 4.3.2. |
 | 1.8 | 09/12/2026 | Roy Farid Puris Ricaldi | Consultas del TF1: 20 consultas relacionales con 4 procedimientos almacenados y 4 funciones (4.4.1) y 12 consultas MongoDB (4.4.2), cinco y tres por integrante, con evidencia de ejecución. |
 | 1.9 | 09/12/2026 | Roy Farid Puris Ricaldi | Student Outcome, conclusiones y recomendaciones, bibliografía académica y anexos de la entrega final. |
-| 1.10 | 09/12/2026 | Roy Farid Puris Ricaldi | Rediseño del diagrama entidad-relación físico (4.2.1) y del diagrama de documentos (4.2.2) con Archify a partir del catálogo de SQL Server y de los `$jsonSchema` de MongoDB. |
+| 1.10 | 09/12/2026 | Roy Farid Puris Ricaldi | Rediseño del diagrama entidad-relación lógico (3.3.1), del físico (4.2.1) y del diagrama de documentos (4.2.2) con Archify a partir del catálogo de SQL Server y de los `$jsonSchema` de MongoDB. |
 
 *Cada fila lleva un solo autor. Agregar una fila por cada versión relevante (secciones nuevas, correcciones por retroalimentación del docente, etc.).*
 
@@ -855,7 +855,21 @@ Para cada entidad se listan sus atributos principales. PK indica la clave primar
 
 ### 3.3.1. Diagrama entidad-relación lógico
 
-El diagrama muestra las **25 entidades** (la entidad raíz `Tenant` y las 24 entidades operativas de los cinco módulos) con sus atributos y las relaciones entre ellas. Las cardinalidades se indican con 1 y N en cada extremo de la relación.
+El diagrama muestra las **25 entidades** (la entidad raíz `Tenant` y las 24 entidades operativas de los cinco módulos) con sus atributos y las relaciones entre ellas. Se dibujó con **Archify**, con la misma notación que el diagrama físico de la sección 4.2.1, a partir de la especificación del modelo lógico en Mermaid (incluida en la versión Markdown del informe del repositorio), de modo que entidades, atributos, verbos y cardinalidades son los mismos.
+
+<p align="center"><img src="images/diagrama-er-logico.png" alt="Diagrama entidad-relación lógico de Keel dibujado con Archify" width="100%"></p>
+
+*Figura: diagrama entidad-relación lógico de Keel. La versión vectorial está en `images/diagrama-er-logico.svg` y la interactiva en `images/diagrama-er-logico.html`.*
+
+Lectura del diagrama:
+
+- **Bandas de color:** agrupan las entidades por módulo: Núcleo SaaS, M1 Clientes y solicitudes, M2 Cotizaciones, M3 Operación técnica, M4 Almacén y compras y M5 Calidad, cierre y pagos.
+- **Atributos:** cada entidad lista sus atributos con su tipo lógico (`int`, `string`, `decimal`, `date`, `bool`); `PK` marca el identificador y `FK` el atributo que referencia a otra entidad.
+- **Relaciones:** se dibujan en notación pata de gallo con el verbo que las nombra (por ejemplo, *Cliente posee Embarcacion*). La barra indica «uno», la pata de gallo «muchos» y el círculo que ese extremo es opcional (cero).
+- **Relaciones no dibujadas:** `Tenant` se relaciona 1:N con las otras 24 entidades (todas tienen `id_tenant`), y `Trabajo` precede a otro `Trabajo` (atributo `id_trabajo_previo`). Esas 25 relaciones están en la especificación, pero no se dibujan como línea para no saturar el diagrama.
+
+<details>
+<summary>Ver la especificación del diagrama en Mermaid</summary>
 
 ```mermaid
 erDiagram
@@ -1231,11 +1245,6 @@ erDiagram
         string numero_comprobante
     }
 ```
-
-<details>
-<summary>Ver el diagrama como imagen</summary>
-
-<p align="center"><img src="images/diagrama-er-logico.png" alt="Diagrama entidad-relación lógico de Keel" width="624"></p>
 
 </details>
 
