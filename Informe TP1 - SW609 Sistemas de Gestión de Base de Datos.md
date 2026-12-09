@@ -38,7 +38,7 @@ Lima, diciembre de 2026
 | 1.7 | 09/12/2026 | Roy Farid Puris Ricaldi | Segunda reparación en curso en la carga relacional; separación de los scripts NoSQL en creación, carga y consultas con datos coherentes con SQL Server; diagramas físico y de documentos generados desde el catálogo del motor y desde los `$jsonSchema`; scripts de 4.3.2. |
 | 1.8 | 09/12/2026 | Roy Farid Puris Ricaldi | Consultas del TF1: 20 consultas relacionales con 4 procedimientos almacenados y 4 funciones (4.4.1) y 12 consultas MongoDB (4.4.2), cinco y tres por integrante, con evidencia de ejecución. |
 | 1.9 | 09/12/2026 | Roy Farid Puris Ricaldi | Student Outcome, conclusiones y recomendaciones, bibliografía académica y anexos de la entrega final. |
-| 1.10 | 09/12/2026 | Roy Farid Puris Ricaldi | Rediseño del diagrama entidad-relación físico (4.2.1) con Archify a partir del catálogo de SQL Server. |
+| 1.10 | 09/12/2026 | Roy Farid Puris Ricaldi | Rediseño del diagrama entidad-relación físico (4.2.1) y del diagrama de documentos (4.2.2) con Archify a partir del catálogo de SQL Server y de los `$jsonSchema` de MongoDB. |
 
 *Cada fila lleva un solo autor. Agregar una fila por cada versión relevante (secciones nuevas, correcciones por retroalimentación del docente, etc.).*
 
@@ -2396,18 +2396,19 @@ El **diagrama de documentos** representa la estructura jerárquica en formato BS
 
 #### Estructura jerárquica de las colecciones
 
-El diagrama se generó por ingeniería inversa de la base `BD_Keel_NoSQL` ya creada: se leyeron los validadores `$jsonSchema` y los índices de cada colección con `db.getCollectionInfos()` y `getIndexes()`, igual que lo hace la ingeniería inversa de Hackolade, y se dibujaron con Graphviz. Por eso cada campo, tipo BSON y enumeración coincide con lo que el servidor valida.
+El diagrama se generó por ingeniería inversa de la base `BD_Keel_NoSQL` ya creada: se leyeron los validadores `$jsonSchema` y los índices de cada colección con `db.getCollectionInfos()` y `getIndexes()`, igual que lo hace la ingeniería inversa de Hackolade. Con esos metadatos se armó la especificación del diagrama y se dibujó con **Archify** (v3.3.5), la misma herramienta del diagrama físico de la sección 4.2.1, para que ambos diagramas compartan notación y estilo. Por eso cada campo, tipo BSON y enumeración coincide con lo que el servidor valida.
 
 <p align="center"><img src="images/diagrama-documentos.png" alt="Diagrama de documentos de BD_Keel_NoSQL" width="100%"></p>
 
-*Figura: diagrama de documentos de `BD_Keel_NoSQL` (MongoDB 9.0.8). La versión vectorial está en `images/diagrama-documentos.svg`.*
+*Figura: diagrama de documentos de `BD_Keel_NoSQL` (MongoDB 9.0.8). La versión vectorial está en `images/diagrama-documentos.svg` y la interactiva en `images/diagrama-documentos.html`.*
 
 Lectura del diagrama:
 
-- **Una tabla por colección:** `inspecciones_tecnicas` (azul), `bitacoras_campo` (verde) e `informes_tecnicos` (rojo). Los subdocumentos y arreglos aparecen sangrados bajo su campo padre; `[ ]` marca un arreglo de objetos.
-- **Obligatoriedad:** `●` campo requerido por el `$jsonSchema`; `○` campo opcional. Junto a cada campo se indica su tipo BSON (`int`, `string`, `date`, `double`, `bool`, `object`, `array`) y, cuando existe, su enumeración o rango.
-- **Índices:** el pie de cada colección lista sus índices; los marcados como únicos impiden duplicar el documento de una misma fila SQL dentro de un inquilino.
-- **Referencias a SQL Server:** las flechas punteadas van de los campos `*_sql` a la tabla relacional de la que provienen (`inspeccion`, `solicitud`, `embarcacion`, `equipo`, `cliente`, `empleado`, `orden_servicio`, `trabajo`, `informe_tecnico`). No son claves foráneas, porque MongoDB no las tiene: son referencias que la aplicación resuelve, y las consultas de la sección 4.4.2 las usan para cruzar ambas bases.
+- **Bandas:** la banda inferior, `BD_Keel_NoSQL (MongoDB)`, contiene una tabla por colección: `inspecciones_tecnicas`, `bitacoras_campo` e `informes_tecnicos`. La banda superior, `BD_Keel (SQL Server)`, muestra solo la clave primaria de las nueve tablas relacionales a las que apuntan los documentos.
+- **Campos anidados:** se escriben con la notación de punto de MongoDB, la misma que usan los índices y las consultas: `cliente_resumen.id_cliente_sql` es un campo del subdocumento `cliente_resumen`, y `registros_avance.fecha_hora` es un campo de cada elemento del arreglo `registros_avance[ ]`.
+- **Tipos y obligatoriedad:** junto a cada campo va su tipo BSON (`objectId`, `int`, `string`, `date`, `number`, `bool`, `object`, `array<…>`) con su rango, patrón o enumeración cuando existe. La marca `opc` indica que el campo no está en `required`; los demás son obligatorios.
+- **Marcas de clave:** `PK` es el `_id` del documento, `FK` un campo `*_sql` que guarda el identificador de una fila de SQL Server y `UK` un campo que forma parte de un índice único (los índices completos se detallan en la tabla siguiente). `id_tenant` se marca `→ tenant` y aísla a cada inquilino; esas tres referencias no se dibujan para no saturar el diagrama.
+- **Referencias a SQL Server:** las líneas punteadas van de cada colección a la tabla relacional de la que provienen sus campos `*_sql`. Son líneas punteadas porque no son claves foráneas: MongoDB no las tiene, así que son referencias que la aplicación resuelve, y las consultas de la sección 4.4.2 las usan para cruzar ambas bases.
 
 #### Estrategia de indexación documental multi-tenant
 
