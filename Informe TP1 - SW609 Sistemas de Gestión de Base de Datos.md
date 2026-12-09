@@ -125,7 +125,7 @@ Su primer producto es Keel, una plataforma para la gestión de reparaciones y ma
 - **Cercanía con el cliente:** partimos de entender cómo trabaja realmente cada empresa antes de proponer una solución.
 - **Mejora continua:** aprendemos de cada entrevista, de cada prueba y de cada error.
 
-**Contexto.** DALERST se desarrolla como proyecto del curso Sistemas de Gestión de Base de Datos (SW609), del periodo 2026-2, a cargo del docente Mg. Richard Leonardo Berrocal Navarro. En este informe se presenta la primera entrega, que corresponde a la presentación del startup, la problemática y los segmentos objetivo.
+**Contexto.** DALERST se desarrolla como proyecto del curso Sistemas de Gestión de Base de Datos (SW609), del periodo 2026-2, a cargo del docente Mg. Richard Leonardo Berrocal Navarro. Este informe corresponde al trabajo final (TF1): reúne el diseño y la implementación de la base de datos de Keel con los enfoques relacional (SQL Server) y no relacional (MongoDB), desde la presentación del startup y la entrevista hasta los scripts, las consultas y las conclusiones.
 
 ### 1.1.2. Perfiles de integrantes del equipo
 
