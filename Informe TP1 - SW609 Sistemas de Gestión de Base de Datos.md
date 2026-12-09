@@ -8,7 +8,7 @@
 **Código:** SW609  
 **NRC:** [completar]  
 **Docente:** Mg. Richard Leonardo Berrocal Navarro  
-**INFORME DE TRABAJO PARCIAL (TP1)**  
+**INFORME DE TRABAJO FINAL (TF1)**  
 **Nombre del startup:** DALERST  
 **Nombre del producto:** Keel  
 **Relación de integrantes**
@@ -20,7 +20,7 @@
 | 20240243J | Castro Aguirre Lenin Giomar |
 | 20232156D | Ramos Jacay Dair David |
 
-Lima, octubre de 2026
+Lima, diciembre de 2026
 
 </div>
 
@@ -34,6 +34,10 @@ Lima, octubre de 2026
 | 1.3 | 12/11/2026 | Dair David Ramos Jacay | Redacción del Capítulo IV: evaluación y elección del SGBD relacional (4.1.1) y especificación e implementación del diagrama entidad-relación físico (4.2.1). |
 | 1.4 | 06/12/2026 | Dair David Ramos Jacay | Refactorización de la arquitectura de datos a modelo multi-tenant (entidad `Tenant`, propagación de `id_tenant`, unicidad compuesta por inquilino, índices compuestos y seguridad a nivel de filas RLS en SQL Server). |
 | 1.5 | 07/12/2026 | Dair David Ramos Jacay | Redacción del enfoque no relacional (3.4.1–3.4.3), evaluación y elección de MongoDB Server / MongoDB Compass (4.1.2) y diagrama de documentos (4.2.2). |
+| 1.6 | 07/12/2026 | Roy Farid Puris Ricaldi | Correcciones de la retroalimentación de la EP: coherencia cliente–representante–embarcación en `solicitud`, origen obligatorio en `evidencia`, entrega y recepción separadas en `movimiento_almacen`, contraste de recepciones con el kardex, script de carga y consultas (4.3.1 y 4.4.1), evidencia de ejecución con el nombre del equipo. |
+| 1.7 | 09/12/2026 | Roy Farid Puris Ricaldi | Segunda reparación en curso en la carga relacional; separación de los scripts NoSQL en creación, carga y consultas con datos coherentes con SQL Server; diagramas físico y de documentos generados desde el catálogo del motor y desde los `$jsonSchema`; scripts de 4.3.2. |
+| 1.8 | 09/12/2026 | Roy Farid Puris Ricaldi | Consultas del TF1: 20 consultas relacionales con 4 procedimientos almacenados y 4 funciones (4.4.1) y 12 consultas MongoDB (4.4.2), cinco y tres por integrante, con evidencia de ejecución. |
+| 1.9 | 09/12/2026 | Roy Farid Puris Ricaldi | Student Outcome, conclusiones y recomendaciones, bibliografía académica y anexos de la entrega final. |
 
 *Cada fila lleva un solo autor. Agregar una fila por cada versión relevante (secciones nuevas, correcciones por retroalimentación del docente, etc.).*
 
@@ -60,21 +64,21 @@ Lima, octubre de 2026
   - [3.2. Atributos](#32-atributos)
   - [3.3. Enfoque relacional](#33-enfoque-relacional)
     - [3.3.1. Diagrama entidad-relación lógico](#331-diagrama-entidad-relación-lógico)
-  - [3.4. Enfoque no relacional (TF1)](#34-enfoque-no-relacional-tf1)
+  - [3.4. Enfoque no relacional](#34-enfoque-no-relacional)
     - [3.4.1. Colecciones](#341-colecciones)
     - [3.4.2. Validación de esquema](#342-validación-de-esquema)
     - [3.4.3. Patrones de modelo de datos](#343-patrones-de-modelo-de-datos)
 - [Capítulo IV: Implementación de base de datos](#capítulo-iv-implementación-de-base-de-datos)
   - [4.1. Sistema de gestión de base de datos](#41-sistema-de-gestión-de-base-de-datos)
     - [4.1.1. Evaluación y elección del sistema de gestión de base de datos relacional](#411-evaluación-y-elección-del-sistema-de-gestión-de-base-de-datos-relacional)
-    - [4.1.2. Evaluación y elección del sistema de gestión de base de datos no relacional (TF1)](#412-evaluación-y-elección-del-sistema-de-gestión-de-base-de-datos-no-relacional-tf1)
+    - [4.1.2. Evaluación y elección del sistema de gestión de base de datos no relacional](#412-evaluación-y-elección-del-sistema-de-gestión-de-base-de-datos-no-relacional)
   - [4.2. Diagramas de datos](#42-diagramas-de-datos)
     - [4.2.1. Diagrama entidad-relación físico](#421-diagrama-entidad-relación-físico)
-    - [4.2.2. Diagrama de documentos (TF1)](#422-diagrama-de-documentos-tf1)
-  - [4.3. Scripts de creación de la base de datos (TF1)](#43-scripts-de-creación-de-la-base-de-datos-tf1)
+    - [4.2.2. Diagrama de documentos](#422-diagrama-de-documentos)
+  - [4.3. Scripts de creación de la base de datos](#43-scripts-de-creación-de-la-base-de-datos)
     - [4.3.1. Scripts de creación y carga de datos de la base de datos relacional](#431-scripts-de-creación-y-carga-de-datos-de-la-base-de-datos-relacional)
     - [4.3.2. Scripts de creación y carga de datos de la base de datos no relacional](#432-scripts-de-creación-y-carga-de-datos-de-la-base-de-datos-no-relacional)
-  - [4.4. Consultas (TF1)](#44-consultas-tf1)
+  - [4.4. Consultas](#44-consultas)
     - [4.4.1. Consultas para la base de datos relacional](#441-consultas-para-la-base-de-datos-relacional)
     - [4.4.2. Consultas para la base de datos no relacional](#442-consultas-para-la-base-de-datos-no-relacional)
 - [Conclusiones](#conclusiones)
@@ -83,6 +87,9 @@ Lima, octubre de 2026
 - [Bibliografía](#bibliografía)
 - [Anexos](#anexos)
   - [Anexo A. Videos de exposiciones](#anexo-a-videos-de-exposiciones)
+  - [Anexo B. Scripts del repositorio](#anexo-b-scripts-del-repositorio)
+  - [Anexo C. Evidencias de ejecución](#anexo-c-evidencias-de-ejecución)
+  - [Anexo D. Correspondencia entre las observaciones de la evaluación parcial y sus correcciones](#anexo-d-correspondencia-entre-las-observaciones-de-la-evaluación-parcial-y-sus-correcciones)
 
 # Student Outcome
 
@@ -90,8 +97,8 @@ ABET - EAC - Student Outcome 7: la capacidad de adquirir y aplicar nuevos conoci
 
 | Criterio específico | Acciones realizadas | Conclusiones |
 | :---- | :---- | :---- |
-| 7.c1. Actualiza conceptos y conocimientos necesarios para su desarrollo profesional y, en especial, para su proyecto en soluciones de ingeniería de software. | [Por integrante: nombres y apellidos, y las acciones realizadas en cada entrega relacionadas con el criterio.] | [Conclusión grupal, acumulable en cada entrega.] |
-| 7.c2. Reconoce la necesidad del aprendizaje permanente para el desempeño profesional y el desarrollo de proyectos en soluciones de ingeniería de software. | [Por integrante: nombres y apellidos, y las acciones realizadas en cada entrega relacionadas con el criterio.] | [Conclusión grupal, acumulable en cada entrega.] |
+| 7.c1. Actualiza conceptos y conocimientos necesarios para su desarrollo profesional y, en especial, para su proyecto en soluciones de ingeniería de software. | **Lenin Giomar Castro Aguirre.** TF1: diseñó las consultas del módulo comercial (embudo por cliente, versiones de cotización con `LAG`, tiempos de respuesta), el procedimiento `sp_registrar_solicitud` y la función `fn_historial_embarcacion`; en MongoDB aprendió `$unwind`/`$group` y la lectura de `explain()` para comprobar el uso de índices.<br><br>**Franz Pool Nuñez Villazana.** TP1: perfil del startup y primera versión del informe. TF1: consultas de avance y horas-hombre, el procedimiento `sp_registrar_avance` con validaciones de negocio y la función `fn_porcentaje_avance_orden`; en MongoDB, actualizaciones atómicas (`$push`, `$set`) y su interacción con la validación `$jsonSchema`.<br><br>**Roy Farid Puris Ricaldi.** TP1: capítulos I a III. EP y TF1: correcciones de integridad con FK compuestas, triggers de kardex y recepción parcial; scripts de carga coherentes entre ambas bases; consultas de inventario con funciones de ventana, `sp_registrar_salida` y `fn_kardex_articulo`; en MongoDB, `$unionWith` y pruebas del validador.<br><br>**Dair David Ramos Jacay.** TP1: evaluación del SGBD relacional y diagrama físico. TF1: arquitectura multi-inquilino con RLS, enfoque no relacional (colecciones, `$jsonSchema`, patrones), consultas de calidad, SSOMA y cobranza, `sp_cerrar_orden` y `fn_saldo_orden`; en MongoDB, `$objectToArray` y `$dateDiff`. | TP1: el equipo pasó de la entrevista a un modelo relacional normalizado. EP: la retroalimentación mostró que un modelo que se ve correcto puede aceptar datos incoherentes. TF1: el equipo aprendió a llevar las reglas de negocio al motor (FK compuestas, `CHECK`, triggers, RLS, `$jsonSchema`) y a demostrarlas con pruebas negativas, y a elegir para cada dato el modelo que mejor lo representa. |
+| 7.c2. Reconoce la necesidad del aprendizaje permanente para el desempeño profesional y el desarrollo de proyectos en soluciones de ingeniería de software. | **Lenin Giomar Castro Aguirre.** Como líder técnico revisó la retroalimentación de la evaluación parcial y coordinó el reclamo y la distribución del trabajo; reconoce que el diseño debe validarse con datos reales y no solo con el modelo.<br><br>**Franz Pool Nuñez Villazana.** Incorporó `THROW`, `XACT_ABORT` y transacciones explícitas, temas nuevos para el equipo, para que su procedimiento deje la base consistente ante un error.<br><br>**Roy Farid Puris Ricaldi.** Estudió la documentación oficial de Row-Level Security, triggers y del validador de MongoDB 9 para corregir las observaciones de la EP con pruebas reproducibles.<br><br>**Dair David Ramos Jacay.** Contrastó la elección de MongoDB con literatura académica reciente sobre SQL y NoSQL (Khan et al., 2023; Bernal y Molina, 2022) para justificar el enfoque híbrido. | Cada entrega exigió herramientas que el equipo no dominaba al inicio (RLS, funciones de ventana, *Aggregation Framework*, validación de esquemas). El equipo concluye que el aprendizaje permanente, apoyado en documentación oficial y literatura revisada por pares, es parte del trabajo del ingeniero de software y no una etapa previa a él. |
 
 # Capítulo I: Introducción
 
@@ -698,9 +705,10 @@ Para cada entidad se listan sus atributos principales. PK indica la clave primar
 | `id_tenant` (FK) | Tenant en cuyo almacén ocurre el movimiento. |
 | `id_articulo` (FK) | Artículo que se mueve. |
 | `id_trabajo` (FK) | Trabajo para el que sale o del que vuelve, si aplica. |
-| `id_empleado` (FK) | Persona que recibe o entrega. |
-| `id_detalle_compra` (FK) | Línea de compra, si es un ingreso por compra. |
-| `tipo` | Salida, devolución, préstamo, ingreso o ajuste. |
+| `id_empleado_entrega` (FK) | Persona que entrega el artículo: almacén en una salida o préstamo, el técnico en una devolución. |
+| `id_empleado_recibe` (FK) | Persona que recibe el artículo: el técnico en una salida o préstamo, almacén en una devolución o ingreso. |
+| `id_detalle_compra` (FK) | Línea de compra, si es un ingreso por compra (el proveedor es quien entrega). |
+| `tipo` | Salida, devolución, préstamo, ingreso, ajuste de entrada o ajuste de salida. |
 | `cantidad` | Cantidad movida. |
 | `fecha` | Fecha del movimiento. |
 | `fecha_devolucion_prevista` | Para préstamos de herramientas. |
@@ -899,7 +907,8 @@ erDiagram
     Empleado ||--o{ Inspeccion : "realiza"
     Articulo ||--o{ MovimientoAlmacen : "se mueve"
     Trabajo |o--o{ MovimientoAlmacen : "consume"
-    Empleado ||--o{ MovimientoAlmacen : "recibe"
+    Empleado |o--o{ MovimientoAlmacen : "entrega"
+    Empleado |o--o{ MovimientoAlmacen : "recibe"
     DetalleCompra |o--o{ MovimientoAlmacen : "ingresa"
     Proveedor ||--o{ OrdenCompra : "atiende"
     Trabajo |o--o{ OrdenCompra : "espera"
@@ -1102,7 +1111,8 @@ erDiagram
         int id_tenant FK
         int id_articulo FK
         int id_trabajo FK
-        int id_empleado FK
+        int id_empleado_entrega FK
+        int id_empleado_recibe FK
         int id_detalle_compra FK
         string tipo
         decimal cantidad
@@ -1228,7 +1238,7 @@ erDiagram
 
 </details>
 
-## 3.4. Enfoque no relacional (TF1)
+## 3.4. Enfoque no relacional
 
 Keel adopta una **arquitectura de persistencia políglota**: el núcleo transaccional, comercial, logístico y financiero reside en Microsoft SQL Server (`BD_Keel`) por sus garantías ACID y control estricto de integridad referencial, mientras que la información de campo con **estructura dinámica, polimórfica y anidada** —inspecciones a bordo sobre equipos heterogéneos, bitácoras móviles con controles SSOMA variables y expedientes digitales de entrega— se modela bajo un enfoque documental en **MongoDB** (`BD_Keel_NoSQL`). Al igual que en el modelo relacional, toda colección incorpora el atributo obligatorio `id_tenant` para garantizar el aislamiento multi-inquilino entre astilleros y talleres suscritos.
 
@@ -1698,21 +1708,24 @@ A partir de la evaluación multicriterio, se determinó de manera unánime la el
 
 Como evidencia de la implementación del SGBD relacional elegido, se verificó la disponibilidad operativa de la instancia instalada en el entorno local de desarrollo de DALERST. La base de datos física de Keel fue compilada bajo el identificador **`BD_Keel`**, empleando el juego de caracteres e intercalación **`Modern_Spanish_CI_AS`** (intercalación en español moderno, insensible a mayúsculas y minúsculas, sensible a acentos), adecuada para la nomenclatura técnica naval y la gestión documental del mercado peruano.
 
-A continuación, se detalla la ficha técnica del entorno de base de datos relacional verificado:
+La ficha técnica corresponde a la ejecución que respalda este informe. Los valores se obtuvieron del propio motor con `SERVERPROPERTY`, `@@SERVERNAME`, `HOST_NAME()` y `SUSER_SNAME()` (bloque C0 de `consultas_bd_keel.sql`), no se escribieron a mano:
 
 | Parámetro técnico | Valor verificado en el entorno |
 | :--- | :--- |
+| **Equipo (MachineName)** | `Len` |
+| **Servidor / instancia (`@@SERVERNAME`)** | `Len\SQLEXPRESS` |
+| **Usuario de la sesión (`SUSER_SNAME()`)** | `LEN\LENOVO` (autenticación integrada de Windows) |
 | **Motor de base de datos** | Microsoft SQL Server 2025 (RTM) - 17.0.1000.7 (X64) |
-| **Edición del motor** | Standard Developer Edition (64-bit) |
-| **Sistema operativo anfitrión** | Windows 10/11 Home Single Language (Build 26300, 64-bit) |
-| **Nombre del servidor / instancia** | `localhost` / `MSSQLSERVER` |
+| **Edición del motor** | Express Edition (64-bit) |
+| **Sistema operativo anfitrión** | Windows 10 Pro 10.0, build 19045 |
 | **Nombre de la base de datos** | `BD_Keel` |
 | **Intercalación (Collation)** | `Modern_Spanish_CI_AS` |
-| **Herramienta cliente de administración** | Microsoft SQL Server Management Studio (SSMS) v22.0 |
-| **Mecanismo de autenticación** | Windows Integrated Authentication (Seguridad integrada) |
-| **Estado del servicio** | En ejecución activa (Running) |
+| **Herramientas cliente** | `sqlcmd` (ODBC 17) y Microsoft SQL Server Management Studio (SSMS) |
+| **Fecha de la ejecución** | 07/12/2026 |
 
-La verificación de la versión del motor y del estado de la instancia se ejecutó mediante la utilidad de línea de comandos `sqlcmd`, confirmando la operatividad del servicio:
+La edición Express es gratuita, igual que Developer, y admite todo lo que usa el script (restricciones, triggers y Row-Level Security), por lo que `create_bd_keel.sql` se ejecuta sin cambios en cualquiera de las dos.
+
+La versión del motor se obtuvo con `sqlcmd`:
 
 ```sql
 SELECT @@VERSION AS [Version_Instancia];
@@ -1720,41 +1733,43 @@ SELECT @@VERSION AS [Version_Instancia];
 
 **Salida obtenida del motor:**
 ```text
-Microsoft SQL Server 2025 (RTM) - 17.0.1000.7 (X64) 
-	Oct 21 2025 12:05:57 
+Microsoft SQL Server 2025 (RTM) - 17.0.1000.7 (X64)
+	Oct 21 2025 12:05:57
 	Copyright (C) 2025 Microsoft Corporation
-	Standard Developer Edition (64-bit) on Windows 10 Home Single Language 10.0 <X64>
+	Express Edition (64-bit) on Windows 10 Pro 10.0 <X64> (Build 19045: ) (Hypervisor)
 ```
 
-Asimismo, se ejecutó el script de creación y definición del esquema físico (`create_bd_keel.sql`), procediendo a auditar la existencia de los objetos relacionales creados mediante consultas directas sobre las vistas de catálogo del sistema de SQL Server:
+Luego se ejecutó `create_bd_keel.sql` y se auditaron los objetos creados en las vistas de catálogo (bloque C1 de `consultas_bd_keel.sql`):
 
 ```sql
-USE BD_Keel;
-GO
+SELECT CAST(SERVERPROPERTY('MachineName') AS VARCHAR(50)) AS equipo,
+       @@SERVERNAME AS servidor_instancia, SUSER_SNAME() AS usuario;
 
--- 1. Verificación del número de tablas de usuario creadas
-SELECT COUNT(*) AS [Total_Tablas_Fisicas] 
-FROM sys.tables 
-WHERE is_ms_shipped = 0;
-
--- 2. Verificación del número de restricciones de clave foránea activas
-SELECT COUNT(*) AS [Total_Claves_Foraneas] 
-FROM sys.foreign_keys;
-
--- 3. Verificación de la política de seguridad a nivel de filas (RLS)
-SELECT COUNT(*) AS [Total_Politicas_RLS]
-FROM sys.security_policies;
+SELECT (SELECT COUNT(*) FROM sys.tables WHERE is_ms_shipped = 0)    AS tablas,
+       (SELECT COUNT(*) FROM sys.foreign_keys)                      AS claves_foraneas,
+       (SELECT COUNT(*) FROM sys.check_constraints)                 AS restricciones_check,
+       (SELECT COUNT(*) FROM sys.key_constraints WHERE type = 'UQ') AS restricciones_unique,
+       (SELECT COUNT(*) FROM sys.triggers WHERE parent_class = 1)   AS triggers,
+       (SELECT COUNT(*) FROM sys.security_policies)                 AS politicas_rls;
 ```
 
 **Resultado de la consulta en el motor:**
 
-| Total_Tablas_Fisicas | Total_Claves_Foraneas | Total_Politicas_RLS |
+| equipo | servidor_instancia | usuario |
 | :---: | :---: | :---: |
-| 25 | 69 | 1 |
+| Len | Len\SQLEXPRESS | LEN\LENOVO |
 
-Los resultados confirman que las **25 tablas físicas** (`tenant` más las 24 tablas operativas de los cinco módulos), las **69 restricciones de clave foránea** (45 relaciones del dominio naval y 24 vínculos de aislamiento hacia `tenant`) y la política de **seguridad a nivel de filas (`seguridad.politica_aislamiento_tenant`)** se encuentran plenamente compiladas, configuradas y operativas en el motor relacional Microsoft SQL Server.
+| tablas | claves_foraneas | restricciones_check | restricciones_unique | indices_no_agrupados | triggers | politicas_rls |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| 25 | 70 | 61 | 13 | 26 | 3 | 1 |
 
-### 4.1.2. Evaluación y elección del sistema de gestión de base de datos no relacional (TF1)
+<p align="center"><img src="evidencias/captura_01_creacion_carga_equipo.png" alt="Ejecución de hostname, whoami, create_bd_keel.sql, carga_datos_bd_keel.sql y de la consulta de identificación en el equipo Len" width="100%"></p>
+
+*Figura: salida de consola de la ejecución en el equipo `Len` (`hostname`, `whoami`, creación, carga e identificación de la instancia). La imagen se generó a partir de la salida real de `sqlcmd`; el texto completo está en `evidencias/salida_*.txt`.*
+
+Los resultados confirman las **25 tablas físicas** (`tenant` más las 24 tablas operativas), las **70 restricciones de clave foránea** (46 relaciones del dominio naval y 24 vínculos de aislamiento hacia `tenant`), los **3 triggers** de consistencia y la política **`seguridad.politica_aislamiento_tenant`** de seguridad a nivel de filas.
+
+### 4.1.2. Evaluación y elección del sistema de gestión de base de datos no relacional
 
 Para complementar el motor relacional Microsoft SQL Server con un repositorio documental capaz de gestionar fichas técnicas polimórficas, bitácoras móviles de campo y expedientes digitales de entrega en formato JSON/BSON, el equipo técnico de DALERST evaluó tres sistemas de gestión de bases de datos no relacionales ampliamente utilizados en la industria: **MongoDB (MongoDB Server)**, **Apache CouchDB** y **Amazon DynamoDB**.
 
@@ -1817,19 +1832,38 @@ Se seleccionó formalmente a **MongoDB (MongoDB Community Server)** como el SGBD
 3. **Integración directa con las herramientas del proyecto:** **MongoDB Compass** ofrece inspección visual inmediata de esquemas, documentos e índices en local (`mongodb://localhost:27017/BD_Keel_NoSQL`), y **Hackolade** permite diseñar e importar/exportar el diagrama de documentos de manera nativa.
 4. **Cero costo de licenciamiento en desarrollo y despliegue local:** Tanto MongoDB Community Server como MongoDB Compass son gratuitos y portables entre Windows, Linux y contenedores Docker.
 
-#### Especificación del entorno NoSQL previsto
+#### Especificación del entorno NoSQL implementado
 
 | Parámetro técnico | Configuración definida para Keel |
 | :--- | :--- |
-| **Motor de base de datos NoSQL** | MongoDB Community Server (v8.0+) |
+| **Motor de base de datos NoSQL** | MongoDB Server 9.0.8 (servicio de Windows en el equipo `Len`) |
 | **Herramienta gráfica de administración (GUI)** | MongoDB Compass |
-| **Intérprete de línea de comandos** | MongoDB Shell (`mongosh`) |
+| **Intérprete de línea de comandos** | MongoDB Shell (`mongosh`) 2.14.3 |
 | **Cadena de conexión local** | `mongodb://localhost:27017` |
 | **Nombre de la base de datos** | `BD_Keel_NoSQL` |
 | **Colecciones configuradas** | `inspecciones_tecnicas`, `bitacoras_campo`, `informes_tecnicos` |
-| **Script de creación y carga** | `create_bd_keel_nosql.js` |
+| **Scripts** | `create_bd_keel_nosql.js`, `carga_datos_bd_keel_nosql.js` y `consultas_bd_keel_nosql.js` |
 
-*(Nota de entrega: al ejecutar `create_bd_keel_nosql.js` en `mongosh` o desde la consola integrada de MongoDB Compass, adjuntar en esta subsección la captura de pantalla de MongoDB Compass mostrando la base de datos `BD_Keel_NoSQL` con las tres colecciones y sus documentos de prueba cargados.)*
+#### Evidencia de la implementación del sistema elegido
+
+Los scripts de la sección 4.3.2 se ejecutaron en el mismo equipo que la base relacional. El bloque N00 de `consultas_bd_keel_nosql.js` obtiene del propio servidor la versión, la base y el número de documentos de cada colección:
+
+| `equipo` | `servidor_mongodb` | `base` | `inspecciones` | `bitacoras` | `informes` |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Len | 9.0.8 | BD_Keel_NoSQL | 2 | 5 | 1 |
+
+La creación confirma las tres colecciones con validación `strict`/`error` y sus índices:
+
+```text
+BD_Keel_NoSQL creada: bitacoras_campo, informes_tecnicos, inspecciones_tecnicas
+  bitacoras_campo: validacion strict/error, indices: _id_, uq_bitacora_tenant_orden_trabajo, ix_bitacora_tenant_num_estado, ix_bitacora_tenant_ssoma
+  informes_tecnicos: validacion strict/error, indices: _id_, uq_informe_tenant_sql, ix_informe_tenant_cliente_fecha, ix_informe_tenant_conformidad
+  inspecciones_tecnicas: validacion strict/error, indices: _id_, uq_insp_tenant_sql, ix_insp_tenant_embarcacion_fecha, ix_insp_tenant_estado_hallazgo
+```
+
+<p align="center"><img src="evidencias/captura_10_creacion_carga_mongodb.png" alt="Creación y carga de BD_Keel_NoSQL en el equipo Len" width="100%"></p>
+
+*Figura: ejecución de `create_bd_keel_nosql.js` y `carga_datos_bd_keel_nosql.js` en el equipo `Len`, dibujada a partir de la salida real de `mongosh`.*
 
 ## 4.2. Diagramas de datos
 
@@ -1852,6 +1886,11 @@ El **diagrama entidad-relación físico** materializa el modelo lógico desarrol
    - **Indicadores booleanos:** Representados mediante el tipo nativo `BIT` (1 para verdadero, 0 para falso), optimizado internamente por SQL Server agrupando hasta 8 columnas `BIT` en un solo byte físico de página.
 4. **Política de nulabilidad estricta:** Todas las columnas indispensables para la existencia lógica de un registro fueron catalogadas como `NOT NULL`. La presencia de valores `NULL` quedó estrictamente restringida a estados temporales naturales del ciclo de vida del negocio: fechas de cierre de órdenes en curso, cotizaciones aún no aprobadas, trabajos sin dependencias previas o evidencias pendientes de resolución.
 5. **Estrategia multi-inquilino (*Shared Database, Shared Schema*) y aislamiento con Row-Level Security (RLS):** Con el fin de soportar múltiples astilleros y talleres suscritos dentro de `BD_Keel` conservando intactos los cinco módulos funcionales, se adoptó un esquema compartido con columna discriminadora `id_tenant INT NOT NULL` en las 24 tablas operativas, referenciando a la tabla maestra `tenant`. Las unicidades de negocio (`ruc`, `matricula`, `dni`, `codigo`, `numero` de orden y `(numero, version)` de cotización) se definieron como restricciones `UNIQUE` compuestas junto con `id_tenant`, permitiendo que cada inquilino gestione sus propios códigos y correlativos sin colisiones. Adicionalmente, se implementó el esquema `seguridad` con la función de predicado `seguridad.fn_filtro_tenant` y la política `seguridad.politica_aislamiento_tenant` (con predicados `FILTER` y `BLOCK` basados en `SESSION_CONTEXT(N'id_tenant')`), garantizando a nivel de motor que ninguna consulta o escritura pueda leer ni modificar registros de otro inquilino.
+6. **Coherencia entre tablas con claves foráneas compuestas:** Una clave foránea simple solo verifica que el valor exista, no que pertenezca al mismo padre. Por eso, donde dos columnas de una fila deben referirse a la misma entidad, la foránea es compuesta y apunta a una clave candidata `UNIQUE` del padre:
+   - `solicitud`: `(id_tenant, id_cliente)` → `cliente`, `(id_cliente, id_representante)` → `representante` y `(id_cliente, id_embarcacion)` → `embarcacion`. Como las tres comparten `id_cliente`, el motor rechaza una solicitud con el representante o la embarcación de otro cliente.
+   - `representante` y `embarcacion`: `(id_tenant, id_cliente)` → `cliente`, de modo que no pueden colgar de un cliente de otro inquilino.
+   - `movimiento_almacen`: `(id_detalle_compra, id_articulo)` → `detalle_compra`, de modo que un ingreso siempre es del artículo de su línea de compra.
+7. **Valores derivados mantenidos por el motor:** `detalle_compra.cantidad_recibida`, `orden_compra.estado` y `articulo.stock_actual` no se escriben a mano: los recalcula el trigger `tr_movimiento_almacen_aplicar` a partir del kardex. Así, lo recibido siempre coincide con la suma de los movimientos `Ingreso` y el stock con la suma firmada de todos los movimientos.
 
 #### Diccionario de datos físico de las 25 tablas
 
@@ -1882,7 +1921,7 @@ Almacena las empresas navieras, pesqueras y armadores que contratan los servicio
 
 | Columna | Tipo de dato | Nulo | Clave | Restricciones / Valor por defecto | Descripción / Regla de negocio |
 | :--- | :--- | :---: | :---: | :--- | :--- |
-| `id_cliente` | `INT IDENTITY(1,1)` | No | PK | `PRIMARY KEY CLUSTERED` | Identificador único del cliente. |
+| `id_cliente` | `INT IDENTITY(1,1)` | No | PK, UQ | `PRIMARY KEY CLUSTERED`, `uq_cliente_tenant_id (id_tenant, id_cliente)` | Identificador único del cliente. La clave candidata `(id_tenant, id_cliente)` la usan las foráneas compuestas de las tablas hijas. |
 | `id_tenant` | `INT` | No | FK, UQ | `REFERENCES tenant(id_tenant)`, `UNIQUE (id_tenant, ruc)` | Empresa reparadora (inquilino) a la que pertenece el cliente. |
 | `razon_social` | `VARCHAR(150)` | No | | | Nombre legal o razón social de la empresa. |
 | `ruc` | `CHAR(11)` | No | UQ | `uq_cliente_tenant_ruc (id_tenant, ruc)`, `CHECK (LEN(ruc)=11 AND ruc NOT LIKE '%[^0-9]%')` | Número de RUC oficial de 11 dígitos numéricos, único por tenant. |
@@ -1895,9 +1934,9 @@ Registra a las personas autorizadas por el cliente para coordinar y aprobar deci
 
 | Columna | Tipo de dato | Nulo | Clave | Restricciones / Valor por defecto | Descripción / Regla de negocio |
 | :--- | :--- | :---: | :---: | :--- | :--- |
-| `id_representante` | `INT IDENTITY(1,1)` | No | PK | `PRIMARY KEY CLUSTERED` | Identificador único del representante. |
+| `id_representante` | `INT IDENTITY(1,1)` | No | PK, UQ | `PRIMARY KEY CLUSTERED`, `uq_representante_cliente (id_cliente, id_representante)` | Identificador único del representante. La clave candidata con `id_cliente` la usa `solicitud`. |
 | `id_tenant` | `INT` | No | FK | `REFERENCES tenant(id_tenant)` | Inquilino propietario del registro. |
-| `id_cliente` | `INT` | No | FK | `REFERENCES cliente(id_cliente)` | Empresa cliente a la que representa. |
+| `id_cliente` | `INT` | No | FK | `(id_tenant, id_cliente) REFERENCES cliente(id_tenant, id_cliente)` | Empresa cliente a la que representa; debe ser del mismo inquilino. |
 | `nombres` | `VARCHAR(100)` | No | | | Nombres del representante. |
 | `apellidos` | `VARCHAR(100)` | No | | | Apellidos del representante. |
 | `cargo` | `VARCHAR(100)` | No | | | Cargo ocupado en la empresa cliente. |
@@ -1911,9 +1950,9 @@ Contiene los datos técnicos de identificación de las naves que reciben servici
 
 | Columna | Tipo de dato | Nulo | Clave | Restricciones / Valor por defecto | Descripción / Regla de negocio |
 | :--- | :--- | :---: | :---: | :--- | :--- |
-| `id_embarcacion` | `INT IDENTITY(1,1)` | No | PK | `PRIMARY KEY CLUSTERED` | Identificador único de la embarcación. |
+| `id_embarcacion` | `INT IDENTITY(1,1)` | No | PK, UQ | `PRIMARY KEY CLUSTERED`, `uq_embarcacion_cliente (id_cliente, id_embarcacion)` | Identificador único de la embarcación. La clave candidata con `id_cliente` la usa `solicitud`. |
 | `id_tenant` | `INT` | No | FK, UQ | `REFERENCES tenant(id_tenant)`, `UNIQUE (id_tenant, matricula)` | Inquilino que registra la embarcación. |
-| `id_cliente` | `INT` | No | FK | `REFERENCES cliente(id_cliente)` | Propietario o empresa armadora contratante. |
+| `id_cliente` | `INT` | No | FK | `(id_tenant, id_cliente) REFERENCES cliente(id_tenant, id_cliente)` | Propietario o empresa armadora contratante; debe ser del mismo inquilino. |
 | `nombre` | `VARCHAR(100)` | No | | | Nombre comercial o de registro de la nave. |
 | `matricula` | `VARCHAR(30)` | No | UQ | `uq_embarcacion_tenant_matricula (id_tenant, matricula)` | Matrícula ante la Capitanía de Puerto, única por tenant. |
 | `tipo` | `VARCHAR(50)` | No | | | Tipo de embarcación (pesquera, remolcador, barcaza). |
@@ -1941,9 +1980,9 @@ Registra el requerimiento de servicio inicial emitido por el cliente ante una av
 | :--- | :--- | :---: | :---: | :--- | :--- |
 | `id_solicitud` | `INT IDENTITY(1,1)` | No | PK | `PRIMARY KEY CLUSTERED` | Identificador de la solicitud. |
 | `id_tenant` | `INT` | No | FK | `REFERENCES tenant(id_tenant)` | Inquilino que recibe la solicitud. |
-| `id_cliente` | `INT` | No | FK | `REFERENCES cliente(id_cliente)` | Empresa cliente que solicita el servicio. |
-| `id_representante` | `INT` | No | FK | `REFERENCES representante(id_representante)` | Representante que suscribe la solicitud. |
-| `id_embarcacion` | `INT` | No | FK | `REFERENCES embarcacion(id_embarcacion)` | Nave sobre la que se reporta el incidente. |
+| `id_cliente` | `INT` | No | FK | `fk_solicitud_cliente (id_tenant, id_cliente) REFERENCES cliente(id_tenant, id_cliente)` | Empresa cliente que solicita el servicio, del mismo inquilino. |
+| `id_representante` | `INT` | No | FK | `fk_solicitud_representante (id_cliente, id_representante) REFERENCES representante(id_cliente, id_representante)` | Representante que suscribe la solicitud; debe pertenecer al cliente de la solicitud. |
+| `id_embarcacion` | `INT` | No | FK | `fk_solicitud_embarcacion (id_cliente, id_embarcacion) REFERENCES embarcacion(id_cliente, id_embarcacion)` | Nave sobre la que se reporta el incidente; debe pertenecer al cliente de la solicitud. |
 | `fecha_recepcion` | `DATETIME2(0)` | No | | `DEFAULT SYSDATETIME()` | Momento exacto de recepción de la solicitud. |
 | `canal` | `VARCHAR(50)` | No | | `CHECK (canal IN ('Correo','Telefono','Presencial','WhatsApp','Plataforma Web'))` | Medio formal de ingreso del pedido. |
 | `problema_reportado`| `VARCHAR(MAX)` | No | | | Descripción del problema o falla según el cliente. |
@@ -2026,7 +2065,7 @@ Representa el contrato de ejecución técnica abierto en astillero o taller a pa
 | `numero` | `VARCHAR(30)` | No | UQ | `uq_orden_tenant_numero (id_tenant, numero)` | Código correlativo de la orden por tenant (ej. `OS-2026-0018`). |
 | `fecha_apertura` | `DATE` | No | | | Fecha de apertura e inicio de actividades. |
 | `fecha_cierre` | `DATE` | Sí | | `CHECK (fecha_cierre IS NULL OR fecha_cierre >= fecha_apertura)` | Fecha de cierre definitivo del servicio. |
-| `estado` | `VARCHAR(30)` | No | | `DEFAULT 'Abierta'`, `CHECK (estado IN ('Abierta','En ejecucion','En pruebas','Entregada','Pagada','Cerrada'))` | Estado del ciclo de vida del servicio naval. |
+| `estado` | `VARCHAR(30)` | No | | `DEFAULT 'Abierta'`, `CHECK (estado IN ('Abierta','En ejecucion','En pruebas','Entregada','Pagada','Cerrada'))`, `chk_orden_cierre (estado <> 'Cerrada' OR fecha_cierre IS NOT NULL)` | Estado del ciclo de vida del servicio naval. El trigger `tr_orden_servicio_cierre` solo permite `'Cerrada'` si los pagos verificados cubren el total de las cotizaciones aprobadas de la orden. |
 | `condiciones_garantia`| `VARCHAR(MAX)`| Sí | | | Términos y alcances de la garantía otorgada. |
 | `fecha_fin_garantia` | `DATE` | Sí | | | Fecha de vencimiento de la garantía técnica. |
 
@@ -2108,7 +2147,7 @@ Catálogo maestro de repuestos navales, consumibles, herramientas y gases refrig
 | `precio_unitario`| `DECIMAL(10,2)` | No | | `CHECK (precio_unitario >= 0)` | Costo unitario de reposición referencial. |
 
 ###### 15. Tabla: `movimiento_almacen`
-Kardex transaccional que registra las salidas a obra, devoluciones de sobrantes, préstamos de herramientas y ajustes de inventario.
+Kardex transaccional que registra los ingresos por compra, las salidas a obra, las devoluciones de sobrantes, los préstamos de herramientas y los ajustes de inventario. Cada movimiento registra por separado quién entrega y quién recibe.
 
 | Columna | Tipo de dato | Nulo | Clave | Restricciones / Valor por defecto | Descripción / Regla de negocio |
 | :--- | :--- | :---: | :---: | :--- | :--- |
@@ -2116,13 +2155,24 @@ Kardex transaccional que registra las salidas a obra, devoluciones de sobrantes,
 | `id_tenant` | `INT` | No | FK | `REFERENCES tenant(id_tenant)` | Inquilino cuyo almacén registra el movimiento. |
 | `id_articulo` | `INT` | No | FK | `REFERENCES articulo(id_articulo)` | Artículo movilizado. |
 | `id_trabajo` | `INT` | Sí | FK | `REFERENCES trabajo(id_trabajo)` | Trabajo destino del consumo o procedencia del sobrante. |
-| `id_empleado` | `INT` | No | FK | `REFERENCES empleado(id_empleado)` | Persona que despacha, recibe o custodia el insumo. |
-| `id_detalle_compra`| `INT` | Sí | FK | `REFERENCES detalle_compra(id_detalle_compra)` | Línea de compra de origen (si es un ingreso por compra). |
-| `tipo` | `VARCHAR(30)` | No | | `CHECK (tipo IN ('Salida','Devolucion','Prestamo','Ingreso','Ajuste'))` | Tipo de movimiento en el kardex físico. |
+| `id_empleado_entrega` | `INT` | Sí | FK | `REFERENCES empleado(id_empleado)` | Quien entrega: almacén en `Salida` y `Prestamo`, el técnico en `Devolucion`, el responsable en un ajuste. Nulo en `Ingreso`, donde entrega el proveedor de la línea de compra. |
+| `id_empleado_recibe` | `INT` | Sí | FK | `REFERENCES empleado(id_empleado)` | Quien recibe: el técnico en `Salida` y `Prestamo`, almacén en `Devolucion` e `Ingreso`. Nulo en ajustes. |
+| `id_detalle_compra`| `INT` | Sí | FK | `fk_mov_det_compra (id_detalle_compra, id_articulo) REFERENCES detalle_compra(id_detalle_compra, id_articulo)` | Línea de compra que se recibe. Obligatoria en `Ingreso` y prohibida en los demás tipos; el artículo debe ser el de la línea. |
+| `tipo` | `VARCHAR(30)` | No | | `CHECK (tipo IN ('Salida','Devolucion','Prestamo','Ingreso','Ajuste entrada','Ajuste salida'))` | Tipo de movimiento. El signo del ajuste queda explícito para poder calcular el stock. |
 | `cantidad` | `DECIMAL(10,2)` | No | | `CHECK (cantidad > 0)` | Volumen físico del movimiento. |
 | `fecha` | `DATETIME2(0)` | No | | `DEFAULT SYSDATETIME()` | Momento de la operación de almacén. |
 | `fecha_devolucion_prevista`| `DATE` | Sí | | | Fecha prevista de reintegro (para herramientas). |
-| `observacion` | `VARCHAR(MAX)` | Sí | | | Justificación técnica o notas de inspección física. |
+| `observacion` | `VARCHAR(MAX)` | Sí | | | Justificación técnica o notas de inspección física. Obligatoria en los ajustes. |
+
+Restricciones de fila de `movimiento_almacen`:
+
+| Restricción | Regla |
+| :--- | :--- |
+| `chk_mov_entrega_recibe` | `Salida`, `Prestamo` y `Devolucion` exigen quien entrega y quien recibe, y deben ser personas distintas. `Ingreso` exige solo quien recibe. Los ajustes exigen solo al responsable y una observación. |
+| `chk_mov_ingreso_compra` | Todo `Ingreso` tiene línea de compra y ningún otro tipo la tiene. |
+| `chk_mov_salida_trabajo` | Toda `Salida` indica el trabajo que consume el material. |
+| `chk_mov_prestamo_fecha` | Todo `Prestamo` fija la fecha prevista de devolución. |
+| `tr_movimiento_almacen_aplicar` (trigger) | Tras cada inserción, modificación o borrado recalcula `detalle_compra.cantidad_recibida` (suma de ingresos de la línea) y su `fecha_recepcion`, el estado de la orden de compra y `articulo.stock_actual`. Si un ingreso supera lo pedido o una salida deja stock negativo, la operación completa se revierte. |
 
 ###### 16. Tabla: `proveedor`
 Directorio de empresas comerciales proveedoras de repuestos marítimos, gases refrigerantes y servicios tercerizados.
@@ -2156,12 +2206,12 @@ Líneas de artículos solicitados en una orden de compra, controlando recepcione
 
 | Columna | Tipo de dato | Nulo | Clave | Restricciones / Valor por defecto | Descripción / Regla de negocio |
 | :--- | :--- | :---: | :---: | :--- | :--- |
-| `id_detalle_compra`| `INT IDENTITY(1,1)`| No | PK | `PRIMARY KEY CLUSTERED` | Identificador de la partida de compra. |
+| `id_detalle_compra`| `INT IDENTITY(1,1)`| No | PK, UQ | `PRIMARY KEY CLUSTERED`, `uq_det_comp_articulo (id_detalle_compra, id_articulo)` | Identificador de la partida de compra. La clave candidata con `id_articulo` la usa `movimiento_almacen`. |
 | `id_tenant` | `INT` | No | FK | `REFERENCES tenant(id_tenant)` | Inquilino propietario del registro. |
 | `id_compra` | `INT` | No | FK | `REFERENCES orden_compra(id_compra) ON DELETE CASCADE` | Orden de compra contenedora. |
 | `id_articulo` | `INT` | No | FK | `REFERENCES articulo(id_articulo)` | Artículo de almacén solicitado. |
 | `cantidad_pedida` | `DECIMAL(10,2)` | No | | `CHECK (cantidad_pedida > 0)` | Volumen de insumos solicitados. |
-| `cantidad_recibida`| `DECIMAL(10,2)` | No | | `DEFAULT 0.00`, `CHECK (cantidad_recibida >= 0)` | Volumen ingresado físicamente al almacén. |
+| `cantidad_recibida`| `DECIMAL(10,2)` | No | | `DEFAULT 0.00`, `CHECK (cantidad_recibida >= 0 AND cantidad_recibida <= cantidad_pedida)` | Valor derivado: suma de los movimientos `Ingreso` de la línea, mantenida por `tr_movimiento_almacen_aplicar`. El trigger `tr_detalle_compra_recibida` rechaza cualquier edición manual que no coincida con el kardex. |
 | `precio_unitario` | `DECIMAL(10,2)` | No | | `CHECK (precio_unitario >= 0)` | Precio unitario facturado por el proveedor. |
 | `fecha_recepcion` | `DATE` | Sí | | | Fecha de la última recepción física en almacén. |
 | `condicion_recepcion`| `VARCHAR(255)`| Sí | | | Estado del material (conforme, empaque dañado, etc.). |
@@ -2221,6 +2271,8 @@ Centraliza los enlaces a archivos digitales (fotografías, certificados de calib
 | `descripcion` | `VARCHAR(255)` | No | | | Leyenda explicativa de lo mostrado en la evidencia. |
 | `fecha` | `DATETIME2(0)` | No | | `DEFAULT SYSDATETIME()` | Fecha y hora de captura o subida del archivo. |
 
+La restricción `chk_evid_origen` (`id_inspeccion IS NOT NULL OR id_avance IS NOT NULL OR id_prueba IS NOT NULL OR id_observacion IS NOT NULL`) impide registrar una evidencia sin ningún vínculo: toda evidencia respalda al menos una inspección, un avance, una prueba o una observación SSOMA.
+
 ###### 22. Tabla: `informe_tecnico`
 Consolida el documento técnico oficial emitido por el jefe técnico a la conclusión de los trabajos para la entrega formal de la embarcación.
 
@@ -2267,7 +2319,7 @@ Registra las transacciones económicas de liquidación del servicio, garantizand
 | `medio_pago` | `VARCHAR(50)` | No | | `CHECK (medio_pago IN ('Transferencia','Cheque','Efectivo','Tarjeta de Credito','Deposito Bancario'))` | Canal de pago bancario verificado. |
 | `numero_operacion`| `VARCHAR(50)` | No | | | Código de transacción o número de operación bancaria. |
 | `verificado` | `BIT` | No | | `DEFAULT 0` | Confirmación bancaria efectuada por administración. |
-| `fecha_verificacion`| `DATE` | Sí | | | Fecha en que administración concilió el ingreso en cuenta. |
+| `fecha_verificacion`| `DATE` | Sí | | `chk_pago_verificacion (verificado = 0 OR fecha_verificacion IS NOT NULL)` | Fecha en que administración concilió el ingreso en cuenta; obligatoria si el pago está verificado. |
 | `tipo_comprobante`| `VARCHAR(30)` | No | | `CHECK (tipo_comprobante IN ('Factura','Boleta de Venta'))` | Tipo de comprobante de pago tributario emitido. |
 | `numero_comprobante`| `VARCHAR(30)` | No | | | Serie y número del comprobante tributario SUNAT. |
 
@@ -2284,114 +2336,74 @@ Para solventar esta restricción arquitectónica y asegurar una estabilidad tran
    - `observacion_cliente` respecto a `informe_tecnico`: Las observaciones de disconformidad se encuentran ligadas de forma unívoca a la emisión del informe técnico correspondiente.
 2. **Acción restrictiva (`ON DELETE NO ACTION`) en el núcleo multi-tenant y en entidades maestras/transaccionales:** Las **24 claves foráneas `fk_*_tenant`** que conectan cada tabla operativa con `tenant` se configuraron estrictamente con `ON DELETE NO ACTION ON UPDATE NO ACTION`, bloqueando la creación de rutas de cascada paralelas en SQL Server (error 1785) e impidiendo que la eliminación accidental de un inquilino destruya su historial operativo y tributario. De igual manera, las relaciones maestras (`cliente`, `embarcacion`, `solicitud`, `orden_servicio`, `empleado`, `articulo`, `proveedor` y `pago`) mantienen `ON DELETE NO ACTION`.
 3. **Resolución de la referencia circular entre `cotizacion` y `orden_servicio`:** Una cotización aprobada origina una orden de servicio (`fk_orden_cotizacion`), pero a su vez, los trabajos adicionales no contemplados inicialmente y surgidos durante la reparación generan nuevas cotizaciones vinculadas a dicha orden (`fk_cotizacion_orden`). Esta relación bidireccional fue resuelta en SQL Server mediante un desacoplamiento temporal durante la creación del esquema: la tabla `cotizacion` se crea con la columna `id_orden` como foránea diferida, y una vez compilada la tabla `orden_servicio`, se aplica la restricción mediante una sentencia `ALTER TABLE` configurada con `ON DELETE NO ACTION ON UPDATE NO ACTION`, impidiendo la creación de ciclos de cascada en tiempo de ejecución.
+4. **Foráneas compuestas sin cascada:** Las foráneas compuestas de la directriz 6 de los criterios de diseño (`solicitud`, `representante`, `embarcacion` y `movimiento_almacen`) se definieron con `ON DELETE NO ACTION ON UPDATE NO ACTION`: sus claves son `IDENTITY` y no cambian, y una cascada abriría caminos múltiples hacia `solicitud`.
+5. **Reglas que una restricción declarativa no puede expresar:** Tres triggers completan la integridad: `tr_movimiento_almacen_aplicar` (recepciones, estado de la compra y stock derivados del kardex), `tr_detalle_compra_recibida` (bloquea la edición manual de lo recibido) y `tr_orden_servicio_cierre` (no se cierra una orden sin pagos verificados que cubran lo aprobado).
 
 #### Estrategia de indexación física para optimización de consultas
 
 Con el propósito de mitigar escaneos completos de tabla (*Table Scans*), optimizar el predicado de seguridad **Row-Level Security (RLS)** y reducir el costo computacional de las consultas multi-tabla asociadas a las historias de usuario de Keel (como la consulta del historial de reparaciones de una nave en HU03, el seguimiento de avance en HU13 o el kardex de materiales en HU16), se diseñó e implementó un esquema de indexación física adaptado al patrón multi-tenant:
 
 1. **Índices agrupados primarios (*Clustered Indexes*):** Cada una de las **25 tablas** cuenta con un índice agrupado sobre su respectiva clave primaria (`pk_*`). Este índice define el orden físico de almacenamiento de las filas en las páginas de datos de 8 KB de SQL Server, permitiendo búsquedas directas por clave en tiempo constante o logarítmico $\mathcal{O}(\log N)$.
-2. **Índices de unicidad (*Unique Indexes*):** Se definieron **9 restricciones únicas**: dos globales en `tenant` (`uq_tenant_ruc`, `uq_tenant_subdominio`) y siete compuestas con `id_tenant` como columna líder para aislar los identificadores de negocio de cada empresa reparadora (`uq_cliente_tenant_ruc`, `uq_embarcacion_tenant_matricula`, `uq_empleado_tenant_dni`, `uq_articulo_tenant_codigo`, `uq_proveedor_tenant_ruc`, `uq_orden_tenant_numero` y `uq_cotizacion_tenant_num_ver`).
-3. **Índices no agrupados multi-tenant sobre claves foráneas (*Non-Clustered Indexes*):** SQL Server no crea índices automáticos sobre las claves foráneas. Por ello, se implementaron **25 índices no agrupados (`ix_*`)** anteponiendo siempre `id_tenant` como primera columna del índice (`(id_tenant, <fk_columna>)`), de modo que el optimizador ejecute `Index Seek` segmentado por inquilino al evaluar la política RLS junto con los `INNER JOIN` y `LEFT JOIN`:
+2. **Índices de unicidad (*Unique Indexes*):** Se definieron **13 restricciones únicas**: dos globales en `tenant` (`uq_tenant_ruc`, `uq_tenant_subdominio`); siete compuestas con `id_tenant` como columna líder para aislar los identificadores de negocio de cada empresa reparadora (`uq_cliente_tenant_ruc`, `uq_embarcacion_tenant_matricula`, `uq_empleado_tenant_dni`, `uq_articulo_tenant_codigo`, `uq_proveedor_tenant_ruc`, `uq_orden_tenant_numero` y `uq_cotizacion_tenant_num_ver`); y cuatro claves candidatas que sirven de destino a las foráneas compuestas (`uq_cliente_tenant_id`, `uq_representante_cliente`, `uq_embarcacion_cliente` y `uq_det_comp_articulo`).
+3. **Índices no agrupados multi-tenant sobre claves foráneas (*Non-Clustered Indexes*):** SQL Server no crea índices automáticos sobre las claves foráneas. Por ello, se implementaron **26 índices no agrupados (`ix_*`)** anteponiendo siempre `id_tenant` como primera columna del índice (`(id_tenant, <fk_columna>)`), de modo que el optimizador ejecute `Index Seek` segmentado por inquilino al evaluar la política RLS junto con los `INNER JOIN` y `LEFT JOIN`:
    - `ix_embarcacion_cliente` e `ix_equipo_embarcacion`: Acelera la navegación dentro del tenant desde el cliente hacia sus embarcaciones y sistemas.
    - `ix_solicitud_embarcacion` e `ix_orden_servicio_embarcacion`: Optimiza la consolidación del expediente histórico de servicios de cada nave del inquilino.
    - `ix_trabajo_orden` e `ix_avance_trabajo`: Permite que la pantalla del jefe técnico cargue en milisegundos el árbol de tareas y progresos de una orden abierta del tenant.
-   - `ix_movimiento_articulo` e `ix_movimiento_trabajo`: Acelera las auditorías de consumos de repuestos y devoluciones de herramientas en el almacén del tenant.
+   - `ix_movimiento_articulo`, `ix_movimiento_trabajo` e `ix_movimiento_det_compra`: Aceleran las auditorías de consumos y devoluciones del tenant y la suma de ingresos por línea de compra que calcula el trigger del kardex.
    - `ix_evidencia_tenant` e `ix_obs_cliente_informe`: Garantizan acceso indexado por inquilino en evidencias multimedia y observaciones de entrega.
 
 #### Visualización del diagrama entidad-relación físico
 
-A continuación, se presenta el **diagrama entidad-relación físico** de la base de datos `BD_Keel`, generado directamente a partir de la ingeniería de datos del motor Microsoft SQL Server:
+A continuación, se presenta el **diagrama entidad-relación físico** de la base de datos `BD_Keel`. Se generó leyendo el catálogo del motor (`sys.tables`, `sys.columns`, `sys.foreign_keys`, `sys.key_constraints`) de la base ya creada por `create_bd_keel.sql`, de modo que cada tabla, tipo de dato y relación dibujada existe tal cual en SQL Server:
 
 <p align="center"><img src="images/diagrama-er-fisico.png" alt="Diagrama entidad-relación físico de Keel generado en Microsoft SQL Server" width="100%"></p>
 
 #### Descripción y distribución visual de los módulos en el diagrama
 
-El diagrama visual generado por el subsistema de diagramación relacional de SQL Server Management Studio refleja con fidelidad la topología multi-inquilino del modelo de datos de Keel. Para facilitar su interpretación técnica, la tabla transversal **`tenant`** se articula con los **cinco conglomerados o clústeres funcionales interconectados** que agrupan las 24 tablas operativas:
+El diagrama refleja con fidelidad la topología multi-inquilino del modelo de datos de Keel. Para facilitar su interpretación técnica, la tabla transversal **`tenant`** se articula con los **cinco conglomerados o clústeres funcionales interconectados** que agrupan las 24 tablas operativas:
 
-1. **Clúster Comercial y de Clientes (Zona superior izquierda):** Compuesto por `cliente`, `representante`, `embarcacion`, `equipo` y `solicitud`. Este módulo modela el ingreso de las solicitudes comerciales de cada tenant y su vinculación con los activos navales a ser intervenidos. Cada cliente se conecta con cardinalidad 1 a N con sus representantes y sus embarcaciones, las cuales a su vez albergan sus equipos críticos de refrigeración y maquinaria.
-2. **Clúster de Presupuestos y Cotizaciones (Zona central superior):** Nucleado en `cotizacion` y `detalle_cotizacion`. Gobierna la estructura financiera previa al servicio. Se conecta con `solicitud` para reflejar la cotización inicial y con `orden_servicio` mediante una relación bidireccional que permite la facturación de adicionales imprevistos reportados por los técnicos.
-3. **Clúster Operativo y Gestión de Proyectos (Zona central y centro-derecha):** Integrado por `orden_servicio`, `trabajo`, `empleado`, `participacion_trabajo` y `avance_trabajo`. Es el núcleo operativo de Keel. La orden de servicio actúa como entidad ordenadora, dividiéndose en múltiples trabajos técnicos que cuentan con dependencias jerárquicas de precedencia (`id_trabajo_previo`), asignación de cuadrillas con horas trabajadas (`participacion_trabajo`) y reportes móviles de progreso físico con porcentaje de avance (`avance_trabajo`).
-4. **Clúster de Logística, Almacén y Adquisiciones (Zona inferior izquierda):** Conformado por `articulo`, `movimiento_almacen`, `proveedor`, `orden_compra` y `detalle_compra`. Modela el flujo físico y valorizado de materiales del tenant. La tabla `movimiento_almacen` enlaza el inventario directamente con los trabajos operativos en que son consumidos los repuestos, mientras que `orden_compra` y `detalle_compra` gestionan las reposiciones con proveedores externos ante roturas de stock mínimo.
-5. **Clúster de Calidad, SSOMA, Cierre y Cobranza (Zona inferior y lateral derecha):** Conformado por `inspeccion`, `prueba`, `observacion_ssoma`, `evidencia`, `informe_tecnico`, `observacion_cliente` y `pago`. Garantiza que ninguna reparación sea entregada o dada por cerrada sin antes contar con protocolos de prueba validados, controles de seguridad ambiental y laboral cerrados, evidencia fotográfica y documental vinculada, informe técnico de conformidad emitido y los pagos debidamente conciliados y verificados por el área administrativa.
+1. **Clúster Comercial y de Clientes:** Compuesto por `cliente`, `representante`, `embarcacion`, `equipo` y `solicitud`. Este módulo modela el ingreso de las solicitudes comerciales de cada tenant y su vinculación con los activos navales a ser intervenidos. Cada cliente se conecta con cardinalidad 1 a N con sus representantes y sus embarcaciones, las cuales a su vez albergan sus equipos críticos de refrigeración y maquinaria.
+2. **Clúster de Presupuestos y Cotizaciones:** Nucleado en `cotizacion` y `detalle_cotizacion`. Gobierna la estructura financiera previa al servicio. Se conecta con `solicitud` para reflejar la cotización inicial y con `orden_servicio` mediante una relación bidireccional que permite la facturación de adicionales imprevistos reportados por los técnicos.
+3. **Clúster Operativo y Gestión de Proyectos:** Integrado por `orden_servicio`, `trabajo`, `empleado`, `participacion_trabajo` y `avance_trabajo`. Es el núcleo operativo de Keel. La orden de servicio actúa como entidad ordenadora, dividiéndose en múltiples trabajos técnicos que cuentan con dependencias jerárquicas de precedencia (`id_trabajo_previo`), asignación de cuadrillas con horas trabajadas (`participacion_trabajo`) y reportes móviles de progreso físico con porcentaje de avance (`avance_trabajo`).
+4. **Clúster de Logística, Almacén y Adquisiciones:** Conformado por `articulo`, `movimiento_almacen`, `proveedor`, `orden_compra` y `detalle_compra`. Modela el flujo físico y valorizado de materiales del tenant. La tabla `movimiento_almacen` enlaza el inventario directamente con los trabajos operativos en que son consumidos los repuestos, mientras que `orden_compra` y `detalle_compra` gestionan las reposiciones con proveedores externos ante roturas de stock mínimo.
+5. **Clúster de Calidad, SSOMA, Cierre y Cobranza:** Conformado por `inspeccion`, `prueba`, `observacion_ssoma`, `evidencia`, `informe_tecnico`, `observacion_cliente` y `pago`. Garantiza que ninguna reparación sea entregada o dada por cerrada sin antes contar con protocolos de prueba validados, controles de seguridad ambiental y laboral cerrados, evidencia fotográfica y documental vinculada, informe técnico de conformidad emitido y los pagos debidamente conciliados y verificados por el área administrativa.
 
-##### Guía de simbología del motor en el diagrama visual
+##### Simbología del diagrama
 
-En el diagrama generado por Microsoft SQL Server Management Studio, la semántica de las relaciones físicas se interpreta mediante los siguientes elementos gráficos nativos:
-- **Icono de llave dorada:** Identifica visualmente las columnas que forman parte de la Clave Primaria (`PRIMARY KEY`) de la tabla.
-- **Líneas conectoras de relación:** Representan las restricciones de Clave Foránea (`FOREIGN KEY`). El extremo de la línea con el icono de la **llave** se ancla en la tabla padre (origen del valor unívoco referenciado), mientras que el extremo opuesto con el símbolo de **infinito ($\infty$)** o borde simple se conecta a la tabla hija que aloja la clave foránea, expresando físicamente la cardinalidad de uno a muchos ($1:N$).
-- **Tablas asociativas de cardinalidad compuesta:** Tablas como `participacion_trabajo` presentan llaves doradas en ambos campos (`id_trabajo` e `id_empleado`), denotando una clave primaria compuesta que a su vez se bifurca en dos líneas de relación hacia las tablas `trabajo` y `empleado`.
+- **Marcas de columna:** `PK` clave primaria, `FK` clave foránea, `UQ` parte de una restricción `UNIQUE` y `NN` columna `NOT NULL`, junto al tipo de dato físico (`INT`, `VARCHAR(n)`, `DECIMAL(p,s)`, `DATETIME2`, etc.).
+- **Flechas:** cada flecha es una restricción `FOREIGN KEY` y va de la tabla hija a la tabla padre, con cardinalidad 1:N. Las FK compuestas (`id_tenant` + identificador) se dibujan como una sola relación.
+- **Colores:** cada clúster funcional tiene su color, el mismo que se usa en la descripción anterior.
+- **Relaciones con `tenant`:** las 24 tablas de negocio tienen `FK id_tenant → tenant(id_tenant)`. Esas 24 flechas no se dibujan para no saturar el diagrama; la leyenda superior lo indica.
+- **Tablas asociativas:** `participacion_trabajo` muestra `PK` en `id_trabajo` e `id_empleado`, es decir, una clave primaria compuesta cuyas dos columnas son a la vez FK hacia `trabajo` y `empleado`.
 
-##### Procedimiento para visualizar y regenerar el diagrama en el entorno de desarrollo
+##### Procedimiento para visualizar el diagrama en SQL Server Management Studio
 
-Para interactuar con el diagrama físico en tiempo real o exportarlo en diferentes formatos vectoriales dentro de la infraestructura de DALERST, se sigue el procedimiento estandarizado en SQL Server Management Studio:
-1. Iniciar **SSMS** y autenticarse en la instancia local (`localhost` o `MSSQLSERVER`).
+El repositorio incluye también la versión vectorial `images/diagrama-er-fisico.svg`. Para revisar las mismas relaciones de forma interactiva en SQL Server Management Studio:
+1. Iniciar **SSMS** y autenticarse en la instancia local donde se ejecutó el script (en la verificación de este informe, `Len\SQLEXPRESS`).
 2. En el panel del Explorador de Objetos (*Object Explorer*), expandir el nodo `Databases` $\rightarrow$ `BD_Keel`.
 3. Desplegar la carpeta **Database Diagrams**. Al acceder por primera vez, aceptar el cuadro de diálogo del motor para crear los objetos de soporte del sistema (`dbo.sysdiagrams`).
 4. Hacer clic derecho sobre **Database Diagrams** y seleccionar **New Database Diagram**.
 5. En el cuadro emergente *Add Table*, seleccionar las **25 tablas** del esquema físico compilado y presionar **Add**.
-6. El motor dibujará automáticamente la totalidad de tablas y conectará las **69 relaciones de clave foránea**. Finalmente, el usuario puede organizar los clústeres funcionales y exportar el diagrama mediante *Copy Diagram to Clipboard* o guardarlo directamente en el catálogo del motor.
+6. El motor dibujará automáticamente la totalidad de tablas y conectará las **70 relaciones de clave foránea**. Finalmente, el usuario puede organizar los clústeres funcionales y exportar el diagrama mediante *Copy Diagram to Clipboard* o guardarlo directamente en el catálogo del motor.
 
-### 4.2.2. Diagrama de documentos (TF1)
+### 4.2.2. Diagrama de documentos
 
 El **diagrama de documentos** representa la estructura jerárquica en formato BSON de las tres colecciones implementadas en **MongoDB** (`BD_Keel_NoSQL`), detallando sus tipos de datos, subdocumentos embebidos, arreglos dinámicos y los vínculos lógicos multi-inquilino con la base de datos relacional `BD_Keel` (SQL Server).
 
 #### Estructura jerárquica de las colecciones
 
-```mermaid
-flowchart LR
-    SQL[("BD_Keel (SQL Server)\n tenant / orden_servicio / inspeccion / informe_tecnico")]
+El diagrama se generó por ingeniería inversa de la base `BD_Keel_NoSQL` ya creada: se leyeron los validadores `$jsonSchema` y los índices de cada colección con `db.getCollectionInfos()` y `getIndexes()`, igual que lo hace la ingeniería inversa de Hackolade, y se dibujaron con Graphviz. Por eso cada campo, tipo BSON y enumeración coincide con lo que el servidor valida.
 
-    subgraph C1["Colección: inspecciones_tecnicas"]
-        direction TB
-        I1["Raíz BSON:\n_id: ObjectId\nid_tenant: int32 (UQ)\nid_inspeccion_sql: int32 (UQ)\nid_solicitud_sql: int32\nfecha_inspeccion: date\nobservaciones_generales: string\nalcance_recomendado: string[]"]
-        I2["cliente_resumen (object)\n• id_cliente_sql, razon_social, ruc"]
-        I3["embarcacion_resumen (object)\n• id_embarcacion_sql, nombre, matricula, puerto_base"]
-        I4["inspector (object)\n• id_empleado_sql, nombre_completo, especialidad"]
-        I5["costo_inspeccion (object)\n• monto, moneda"]
-        I6["equipos_inspeccionados[] (object[])\n• id_equipo_sql, tipo_equipo, marca, modelo\n• ubicacion_a_bordo, estado_hallazgo\n• mediciones_tecnicas[] {parametro, valor, unidad, rango_normal, dentro_de_rango}"]
-        I7["evidencias[] (object[])\n• tipo, archivo_url, descripcion, fecha_captura"]
-        I1 --> I2
-        I1 --> I3
-        I1 --> I4
-        I1 --> I5
-        I1 --> I6
-        I1 --> I7
-    end
+<p align="center"><img src="images/diagrama-documentos.png" alt="Diagrama de documentos de BD_Keel_NoSQL" width="100%"></p>
 
-    subgraph C2["Colección: bitacoras_campo"]
-        direction TB
-        B1["Raíz BSON:\n_id: ObjectId\nid_tenant: int32 (UQ)\nid_orden_sql: int32 (UQ)\nnumero_orden: string\nid_trabajo_sql: int32 (UQ)\nespecialidad: string\nestado_actual: string\nporcentaje_avance_actual: double\nultima_actualizacion: date"]
-        B2["responsable (object)\n• id_empleado_sql, nombre_completo"]
-        B3["registros_avance[] (object[])\n• fecha_hora, id_empleado_sql, tecnico\n• descripcion, estado_reportado, porcentaje_avance\n• ubicacion_muelle, fotos_urls[]"]
-        B4["controles_ssoma[] (object[])\n• fecha, momento, tipo, riesgo\n• checklist_dinamico (object polimórfico)\n• accion_requerida, estado, responsable_ssoma"]
-        B5["pruebas_tecnicas[] (object[])\n• numero_intento, fecha, tipo_prueba, parametro\n• valor_medido, unidad, valor_minimo, valor_maximo\n• resultado, tecnico_prueba"]
-        B1 --> B2
-        B1 --> B3
-        B1 --> B4
-        B1 --> B5
-    end
+*Figura: diagrama de documentos de `BD_Keel_NoSQL` (MongoDB 9.0.8). La versión vectorial está en `images/diagrama-documentos.svg`.*
 
-    subgraph C3["Colección: informes_tecnicos"]
-        direction TB
-        F1["Raíz BSON:\n_id: ObjectId\nid_tenant: int32 (UQ)\nid_informe_sql: int32 (UQ)\nid_orden_sql: int32\nnumero_orden: string\nfecha_emision: date"]
-        F2["cliente_nave (object)\n• id_cliente_sql, razon_social, embarcacion, matricula"]
-        F3["jefe_tecnico (object)\n• id_empleado_sql, nombre_completo"]
-        F4["resumen_ejecutivo (object)\n• problema_inicial, diagnostico\n• recomendaciones_preventivas[]"]
-        F5["Subsets de lectura rápida:\n• subset_trabajos_resumen[]\n• subset_materiales_principales[]\n• subset_pruebas_validadas[]"]
-        F6["observaciones_cliente[] (object[])\n• fecha, descripcion, dentro_del_alcance, estado, fecha_atencion"]
-        F7["conformidad (object)\n• estado, fecha_conformidad, medio, representante_aprueba"]
-        F1 --> F2
-        F1 --> F3
-        F1 --> F4
-        F1 --> F5
-        F1 --> F6
-        F1 --> F7
-    end
+Lectura del diagrama:
 
-    SQL -. "id_tenant + id_inspeccion_sql" .-> I1
-    SQL -. "id_tenant + id_orden_sql + id_trabajo_sql" .-> B1
-    SQL -. "id_tenant + id_informe_sql" .-> F1
-```
+- **Una tabla por colección:** `inspecciones_tecnicas` (azul), `bitacoras_campo` (verde) e `informes_tecnicos` (rojo). Los subdocumentos y arreglos aparecen sangrados bajo su campo padre; `[ ]` marca un arreglo de objetos.
+- **Obligatoriedad:** `●` campo requerido por el `$jsonSchema`; `○` campo opcional. Junto a cada campo se indica su tipo BSON (`int`, `string`, `date`, `double`, `bool`, `object`, `array`) y, cuando existe, su enumeración o rango.
+- **Índices:** el pie de cada colección lista sus índices; los marcados como únicos impiden duplicar el documento de una misma fila SQL dentro de un inquilino.
+- **Referencias a SQL Server:** las flechas punteadas van de los campos `*_sql` a la tabla relacional de la que provienen (`inspeccion`, `solicitud`, `embarcacion`, `equipo`, `cliente`, `empleado`, `orden_servicio`, `trabajo`, `informe_tecnico`). No son claves foráneas, porque MongoDB no las tiene: son referencias que la aplicación resuelve, y las consultas de la sección 4.4.2 las usan para cruzar ambas bases.
 
 #### Estrategia de indexación documental multi-tenant
 
@@ -2409,31 +2421,1638 @@ Para evitar escaneos completos de colección (*Collection Scans*) y garantizar e
 | `informes_tecnicos` | `{ id_tenant: 1, "cliente_nave.id_cliente_sql": 1, fecha_emision: -1 }` | Compuesto | Optimiza el portal de consulta histórica del cliente (HU22). |
 | `informes_tecnicos` | `{ id_tenant: 1, "conformidad.estado": 1 }` | Compuesto | Permite listar informes pendientes de conformidad o con observaciones (HU23). |
 
-*(Nota de modelado con Hackolade: conforme a las tecnologías indicadas para el curso, el equipo puede abrir **Hackolade**, seleccionar el target **MongoDB**, conectarse a la instancia local `BD_Keel_NoSQL` mediante ingeniería inversa una vez ejecutado `create_bd_keel_nosql.js` —o importar los `$jsonSchema` de la sección 3.4.2— y exportar la vista gráfica del diagrama de documentos como `images/diagrama-documentos.png` para adjuntarla aquí.)*
+## 4.3. Scripts de creación de la base de datos
 
-## 4.3. Scripts de creación de la base de datos (TF1)
+Los scripts de ambas bases están en la raíz del repositorio y se ejecutan en el orden indicado. Todos son reejecutables: los de creación recrean la base desde cero y los de consultas no dejan cambios en los datos. Las salidas completas de la ejecución que respalda este informe (equipo `Len`, 2026-12-09) están en `evidencias/salida_*.txt`.
 
 ### 4.3.1. Scripts de creación y carga de datos de la base de datos relacional
 
+| Orden | Script | Contenido |
+| :---: | :--- | :--- |
+| 1 | `create_bd_keel.sql` | DDL: base `BD_Keel`, 25 tablas, 70 claves foráneas, 61 restricciones `CHECK`, 13 `UNIQUE`, 26 índices no agrupados, 3 triggers y la política RLS. Recrea la base desde cero. |
+| 2 | `carga_datos_bd_keel.sql` | DML: dos reparaciones del inquilino 1 (una cerrada y otra en curso) y una orden abierta del inquilino 2. Se ejecuta en una sola transacción; si algo falla no queda nada a medias. |
+| 3 | `consultas_bd_keel.sql` | Consultas de verificación del escenario (C0–C12) y pruebas negativas de integridad. No modifica datos. |
+| 4 | `consultas_integrantes_bd_keel.sql` | Las 20 consultas de la sección 4.4.1: 12 consultas, 4 procedimientos almacenados y 4 funciones, cinco por integrante. Las demostraciones de los procedimientos se revierten. |
+
+```bat
+sqlcmd -S .\SQLEXPRESS -E -b -i create_bd_keel.sql
+sqlcmd -S .\SQLEXPRESS -E -b -i carga_datos_bd_keel.sql
+sqlcmd -S .\SQLEXPRESS -E -W -s "|" -i consultas_bd_keel.sql
+sqlcmd -S .\SQLEXPRESS -E -W -s "|" -i consultas_integrantes_bd_keel.sql
+```
+
+#### Escenario de la carga
+
+El inquilino 1 (*Frio Marino*) atiende a *Pesquera Diamante S.A.*, cuya E/P Polar IV no logra bajar la bodega de proa de 2 °C. La carga recorre todas las etapas del proceso descrito en la entrevista:
+
+| Paso | Qué se registra | Tablas |
+| :---: | :--- | :--- |
+| 1 | Solicitud por WhatsApp del representante del cliente e inspección con mediciones | `solicitud`, `inspeccion` |
+| 2 | Cotización COT-2026-0041 v1 (rechazada) y v2 (aprobada por el representante); totales calculados desde el detalle con IGV 18 % | `cotizacion`, `detalle_cotizacion` |
+| 3 | Orden OS-2026-0018 con dos trabajos encadenados (`id_trabajo_previo`), cuadrilla y avances | `orden_servicio`, `trabajo`, `participacion_trabajo`, `avance_trabajo` |
+| 4 | Orden de compra al proveedor: 2 válvulas y 4 filtros | `orden_compra`, `detalle_compra` |
+| 5 | **Recepción 1 (parcial)**: 2 válvulas y 2 filtros → la orden de compra pasa sola a *Recibida parcialmente* | `movimiento_almacen` (`Ingreso`) |
+| 6 | Salidas a obra (almacén entrega, técnico recibe) | `movimiento_almacen` (`Salida`) |
+| 7 | **Recepción 2 (final)**: 2 filtros → la orden de compra pasa sola a *Recibida* | `movimiento_almacen` (`Ingreso`) |
+| 8 | Devolución de sobrante, préstamo y devolución de herramientas, salida de gas y aceite | `movimiento_almacen` |
+| 9 | Adicional ADI-2026-0007 aprobado durante la ejecución y ligado a la orden | `cotizacion` (`tipo = 'Adicional'`, `id_orden`) |
+| 10 | **Prueba técnica**: temperatura no conforme en el intento 1 y conforme en el intento 2; prueba de presión conforme | `prueba` |
+| 11 | Controles SSOMA antes y durante el trabajo; evidencias ligadas a inspección, avance, pruebas y SSOMA | `observacion_ssoma`, `evidencia` |
+| 12 | Informe técnico, observación del cliente atendida y conformidad | `informe_tecnico`, `observacion_cliente` |
+| 13 | **Pago**: adelanto y saldo, ambos verificados | `pago` |
+| 14 | **Cierre**: la orden pasa a *Cerrada* (el trigger lo permite porque lo pagado cubre lo aprobado) | `orden_servicio` |
+| 15 | **Segunda reparación en curso** (*Pesquera Bahía Azul*, E/P Don Lucho II): inspección de dos equipos nuevos, COT-2026-0052 aprobada, OS-2026-0021 con un trabajo terminado y otro *En espera* de una válvula, compra *Solicitada* sin recibir, control SSOMA abierto y solo el adelanto pagado | todas las anteriores salvo `informe_tecnico` |
+
+La segunda reparación no mueve stock, así que el inventario del escenario 1 no cambia; existe para que las consultas de seguimiento (trabajos en espera, compras pendientes, SSOMA abierto, saldo por cobrar) tengan casos reales. El inquilino 2 (*Costa Norte*) registra al mismo cliente con el mismo RUC y una orden con el mismo número OS-2026-0018 sin conflicto, porque las unicidades son por inquilino; su orden queda abierta y sin pagos para la prueba de cierre.
+
+Las recepciones no actualizan `cantidad_recibida` a mano: solo insertan el movimiento, y el trigger `tr_movimiento_almacen_aplicar` recalcula la línea, el estado de la compra y el stock:
+
+```sql
+-- Recepción 1 (parcial): llegan 2 válvulas y 2 filtros -> OC 'Recibida parcialmente'
+INSERT INTO dbo.movimiento_almacen (id_tenant, id_articulo, id_empleado_recibe, id_detalle_compra, tipo, cantidad, fecha, observacion) VALUES
+(@t1, @a_valv, @e_alm, @dc_valv, 'Ingreso', 2, '2026-11-08 10:20', 'Recepción 1, guía 001-004512'),
+(@t1, @a_filt, @e_alm, @dc_filt, 'Ingreso', 2, '2026-11-08 10:20', 'Recepción 1, guía 001-004512');
+
+-- Salidas a obra: almacén entrega, técnico recibe
+INSERT INTO dbo.movimiento_almacen (id_tenant, id_articulo, id_trabajo, id_empleado_entrega, id_empleado_recibe, tipo, cantidad, fecha, observacion) VALUES
+(@t1, @a_valv, @tr1, @e_alm, @e_tec1, 'Salida', 1, '2026-11-08 11:00', 'Válvula para el circuito de proa'),
+(@t1, @a_filt, @tr1, @e_alm, @e_tec1, 'Salida', 3, '2026-11-08 11:00', 'Filtros secadores');
+
+-- Recepción 2 (final): llegan los 2 filtros pendientes -> OC 'Recibida'
+INSERT INTO dbo.movimiento_almacen (id_tenant, id_articulo, id_empleado_recibe, id_detalle_compra, tipo, cantidad, fecha, observacion) VALUES
+(@t1, @a_filt, @e_alm, @dc_filt, 'Ingreso', 2, '2026-11-09 09:40', 'Recepción 2, guía 001-004538');
+```
+
+Tras la carga, las 25 tablas tienen datos (bloque C2 de `consultas_bd_keel.sql`):
+
+| Tabla | Filas | Tabla | Filas | Tabla | Filas |
+| :--- | :---: | :--- | :---: | :--- | :---: |
+| `articulo` | 8 | `avance_trabajo` | 6 | `cliente` | 3 |
+| `cotizacion` | 5 | `detalle_compra` | 3 | `detalle_cotizacion` | 15 |
+| `embarcacion` | 3 | `empleado` | 11 | `equipo` | 4 |
+| `evidencia` | 7 | `informe_tecnico` | 1 | `inspeccion` | 2 |
+| `movimiento_almacen` | 21 | `observacion_cliente` | 1 | `observacion_ssoma` | 4 |
+| `orden_compra` | 2 | `orden_servicio` | 3 | `pago` | 3 |
+| `participacion_trabajo` | 8 | `proveedor` | 1 | `prueba` | 4 |
+| `representante` | 3 | `solicitud` | 3 | `tenant` | 2 |
+| `trabajo` | 5 |  |  |  |  |
+
+<p align="center"><img src="evidencias/captura_01_creacion_carga_equipo.png" alt="Creación y carga de BD_Keel en el equipo Len" width="100%"></p>
+
+*Figura: ejecución de `create_bd_keel.sql` y `carga_datos_bd_keel.sql` en el equipo `Len`, con la identificación de la instancia. La imagen se dibujó a partir de la salida real de `sqlcmd`.*
+
 ### 4.3.2. Scripts de creación y carga de datos de la base de datos no relacional
 
-## 4.4. Consultas (TF1)
+La base documental `BD_Keel_NoSQL` se construye con tres scripts de MongoDB Shell, simétricos a los relacionales:
+
+| Orden | Script | Contenido |
+| :---: | :--- | :--- |
+| 1 | `create_bd_keel_nosql.js` | Crea las colecciones `inspecciones_tecnicas`, `bitacoras_campo` e `informes_tecnicos` con su validador `$jsonSchema` (`validationLevel: "strict"`, `validationAction: "error"`) y sus 9 índices (3 únicos). Si las colecciones existen, las elimina y las recrea. |
+| 2 | `carga_datos_bd_keel_nosql.js` | Inserta 8 documentos que describen **el mismo escenario** que la carga relacional. Se niega a cargar sobre colecciones con datos. |
+| 3 | `consultas_bd_keel_nosql.js` | Las 12 consultas de la sección 4.4.2, tres por integrante. Las escrituras de prueba se deshacen al final de cada bloque. |
+
+```bat
+mongosh --quiet create_bd_keel_nosql.js
+mongosh --quiet carga_datos_bd_keel_nosql.js
+mongosh --quiet consultas_bd_keel_nosql.js
+```
+
+#### Correspondencia con la base relacional
+
+Cada documento guarda en sus campos `*_sql` el identificador de su fila maestra en `BD_Keel`, de modo que ambas bases cuentan la misma historia y la aplicación puede pasar de una a otra sin búsquedas por texto:
+
+| Colección | Documentos | Fila maestra en SQL Server | Contenido embebido |
+| :--- | :---: | :--- | :--- |
+| `inspecciones_tecnicas` | 2 | `inspeccion` 1 (E/P Polar IV) y 2 (E/P Don Lucho II) | 4 equipos con 10 mediciones técnicas y 2 fotografías |
+| `bitacoras_campo` | 5 | `trabajo` 1 a 4 del inquilino 1 y trabajo 5 del inquilino 2 | 6 reportes de avance, 5 controles SSOMA con su checklist y 4 intentos de prueba |
+| `informes_tecnicos` | 1 | `informe_tecnico` 1 (OS-2026-0018) | 2 trabajos, 4 materiales, 2 pruebas conformes, 1 observación del cliente y la conformidad |
+
+Fragmento de la carga: la bitácora del trabajo en espera reúne en un solo documento su reporte, el control SSOMA abierto con un checklist propio de su riesgo y la referencia extendida al técnico responsable.
+
+```javascript
+{
+  id_tenant: i(1),
+  id_orden_sql: i(2),
+  numero_orden: "OS-2026-0021",
+  id_trabajo_sql: i(4),
+  especialidad: "Refrigeración",
+  responsable: miguel,                       // { id_empleado_sql: 4, nombre_completo: "Miguel Paredes León" }
+  estado_actual: "En espera",
+  porcentaje_avance_actual: 30,
+  registros_avance: [ {
+    fecha_hora: F("2026-11-26T11:00"), id_empleado_sql: i(4), tecnico: "Miguel Paredes León",
+    descripcion: "Línea aislada y válvula antigua retirada; se espera el repuesto.",
+    estado_reportado: "En espera", porcentaje_avance: 30,
+    ubicacion_muelle: "Muelle de Chimbote, zona de reparaciones",
+    fotos_urls: ["https://files.keel.pe/friomarino/os21/avance-30.jpg"] } ],
+  controles_ssoma: [ {
+    fecha: F("2026-11-26T09:20"), momento: "Durante", tipo: "Observacion",
+    riesgo: "Caída a distinto nivel en la escotilla de la bodega",
+    checklist_dinamico: { baranda_instalada: false, senalizacion_colocada: false, arnes_disponible: true },
+    accion_requerida: "Instalar baranda provisional y señalizar antes de reanudar.",
+    estado: "Abierta", responsable_ssoma: elena } ],
+  pruebas_tecnicas: [],
+  ultima_actualizacion: F("2026-11-26T11:00")
+}
+```
+
+Las fechas se guardan con la zona horaria de Lima (`F(...)` agrega `-05:00`) y los enteros como `int` (`NumberInt`), porque el validador exige `bsonType: "int"` en los identificadores.
+
+<p align="center"><img src="evidencias/captura_10_creacion_carga_mongodb.png" alt="Creación y carga de BD_Keel_NoSQL en el equipo Len" width="100%"></p>
+
+*Figura: ejecución de los scripts de creación y carga en el equipo `Len` (MongoDB Server 9.0.8, `mongosh` 2.14.3). La imagen se dibujó a partir de la salida real de `mongosh`; el texto completo está en `evidencias/salida_create_bd_keel_nosql.txt` y `evidencias/salida_carga_datos_bd_keel_nosql.txt`.*
+
+## 4.4. Consultas
 
 ### 4.4.1. Consultas para la base de datos relacional
 
+Cada integrante implementó cinco elementos sobre el módulo que diseñó: tres consultas, un procedimiento almacenado y una función, todos en `consultas_integrantes_bd_keel.sql`. Las consultas usan las técnicas vistas en el curso sobre el escenario de la sección 4.3.1: agregaciones, `CASE`, subconsultas correlacionadas, `OUTER/CROSS APPLY`, expresiones de tabla comunes, funciones de ventana (`LAG`, `DENSE_RANK`, `SUM ... OVER`) y `GROUPING SETS`. Los procedimientos validan con mensajes claros lo que las restricciones rechazarían con un error técnico y usan transacciones con `XACT_ABORT`; las funciones encapsulan cálculos que reutilizan otras consultas.
+
+Todas se ejecutan como el inquilino 1, así que RLS filtra cada consulta. Las que dependen de "hoy" usan la fecha de corte 2026-11-28 para que el resultado sea reproducible. Los resultados son la salida real de la ejecución del 2026-12-09 en el equipo `Len` (instancia `Len\SQLEXPRESS`); el texto completo está en `evidencias/salida_consultas_integrantes_bd_keel.txt`.
+
+| Código | Integrante | Tipo | Propósito |
+| :---: | :--- | :--- | :--- |
+| Q01 | Lenin Castro | Consulta | Embudo comercial por cliente |
+| Q02 | Lenin Castro | Consulta | Negociación: variación entre versiones de una cotización |
+| Q03 | Lenin Castro | Consulta | Tiempo de respuesta comercial |
+| Q04 | Lenin Castro | Procedimiento almacenado | `sp_registrar_solicitud` |
+| Q05 | Lenin Castro | Función de tabla | `fn_historial_embarcacion` |
+| Q06 | Franz Nuñez | Consulta | Avance de cada orden de servicio |
+| Q07 | Franz Nuñez | Consulta | Horas-hombre por técnico |
+| Q08 | Franz Nuñez | Consulta | Trabajos atrasados o detenidos a la fecha de corte |
+| Q09 | Franz Nuñez | Procedimiento almacenado | `sp_registrar_avance` |
+| Q10 | Franz Nuñez | Función escalar | `fn_porcentaje_avance_orden` |
+| Q11 | Roy Puris | Consulta | Reposición: artículos en o bajo el stock mínimo |
+| Q12 | Roy Puris | Consulta | Valorización del inventario por tipo de artículo |
+| Q13 | Roy Puris | Consulta | Materiales: cotizado contra consumido por orden |
+| Q14 | Roy Puris | Procedimiento almacenado | `sp_registrar_salida` |
+| Q15 | Roy Puris | Función de tabla | `fn_kardex_articulo` |
+| Q16 | Dair Ramos | Consulta | Calidad: conformidad al primer intento por tipo de prueba |
+| Q17 | Dair Ramos | Consulta | SSOMA: observaciones abiertas por riesgo |
+| Q18 | Dair Ramos | Consulta | Cuentas por cobrar por orden |
+| Q19 | Dair Ramos | Procedimiento almacenado | `sp_cerrar_orden` |
+| Q20 | Dair Ramos | Función escalar | `fn_saldo_orden` |
+
+#### Consultas de Lenin Giomar Castro Aguirre (módulos 1 y 2: clientes, solicitudes y cotizaciones)
+
+##### Q01. Embudo comercial por cliente
+
+**Propósito.** Ver cuántas solicitudes de cada cliente llegaron a cotización aprobada y a orden, y cuánto se aprobó (versiones vigentes y adicionales). **Esperado:** Pesquera Diamante 1 solicitud, 1 aprobada, 1 orden, 5770.20; Pesquera Bahía Azul 1 solicitud, 1 aprobada, 1 orden, 2666.80.
+
+```sql
+SELECT cl.razon_social AS cliente,
+       COUNT(DISTINCT s.id_solicitud) AS solicitudes,
+       COUNT(DISTINCT CASE WHEN c.estado = 'Aprobada' AND c.tipo = 'Principal' THEN s.id_solicitud END) AS con_cotizacion_aprobada,
+       COUNT(DISTINCT os.id_orden) AS ordenes,
+       CAST(100.0 * COUNT(DISTINCT os.id_orden) / NULLIF(COUNT(DISTINCT s.id_solicitud), 0) AS DECIMAL(5,1)) AS conversion_pct,
+       ISNULL(SUM(CASE WHEN c.estado = 'Aprobada' THEN c.total END), 0) AS monto_aprobado
+FROM dbo.cliente cl
+LEFT JOIN dbo.solicitud s       ON s.id_cliente = cl.id_cliente
+LEFT JOIN dbo.cotizacion c      ON c.id_solicitud = s.id_solicitud
+LEFT JOIN dbo.orden_servicio os ON os.id_cotizacion = c.id_cotizacion
+GROUP BY cl.razon_social
+ORDER BY monto_aprobado DESC;
+```
+
+**Resultado obtenido:**
+
+| `cliente` | `solicitudes` | `con_cotizacion_aprobada` | `ordenes` | `conversion_pct` | `monto_aprobado` |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Pesquera Diamante S.A. | 1 | 1 | 1 | 100.0 | 5770.20 |
+| Pesquera Bahía Azul S.A.C. | 1 | 1 | 1 | 100.0 | 2666.80 |
+
+##### Q02. Negociación: variación entre versiones de una cotización
+
+**Propósito.** Mostrar cómo cambió el monto en cada nueva versión (LAG). **Esperado:** en COT-2026-0041 la v2 quita 4 horas de mano de obra pero añade el aceite: pasa de 5074.00 a 5121.20 (+47.20, +0.93 %). COT-2026-0052 tiene una sola versión.
+
+```sql
+SELECT c.numero, c.version, c.fecha_emision, c.estado, c.total,
+       LAG(c.total) OVER (PARTITION BY c.numero ORDER BY c.version) AS total_version_anterior,
+       c.total - LAG(c.total) OVER (PARTITION BY c.numero ORDER BY c.version) AS variacion,
+       CAST(100.0 * (c.total - LAG(c.total) OVER (PARTITION BY c.numero ORDER BY c.version))
+            / NULLIF(LAG(c.total) OVER (PARTITION BY c.numero ORDER BY c.version), 0) AS DECIMAL(6,2)) AS variacion_pct
+FROM dbo.cotizacion c
+WHERE c.tipo = 'Principal'
+ORDER BY c.numero, c.version;
+```
+
+**Resultado obtenido:**
+
+| `numero` | `version` | `fecha_emision` | `estado` | `total` | `total_version_anterior` | `variacion` | `variacion_pct` |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| COT-2026-0041 | 1 | 2026-11-05 | Rechazada | 5074.00 | NULL | NULL | NULL |
+| COT-2026-0041 | 2 | 2026-11-06 | Aprobada | 5121.20 | 5074.00 | 47.20 | 0.93 |
+| COT-2026-0052 | 1 | 2026-11-22 | Aprobada | 2666.80 | NULL | NULL | NULL |
+
+##### Q03. Tiempo de respuesta comercial
+
+**Propósito.** Medir los días entre la solicitud, la inspección, la primera cotización, la aprobación y la apertura de la orden (indicador de la problemática 1.2.1: demoras en cotizar). **Esperado:** OS-2026-0018 aprueba a los 3 días y abre a los 4; OS-2026-0021 aprueba a los 3 días y abre a los 4.
+
+```sql
+SELECT s.id_solicitud, cl.razon_social AS cliente,
+       CAST(s.fecha_recepcion AS DATE) AS recibida,
+       DATEDIFF(DAY, s.fecha_recepcion, i.fecha)            AS dias_a_inspeccion,
+       DATEDIFF(DAY, s.fecha_recepcion, c1.primera_emision) AS dias_a_primera_cotizacion,
+       DATEDIFF(DAY, s.fecha_recepcion, ca.fecha_aprobacion) AS dias_a_aprobacion,
+       DATEDIFF(DAY, s.fecha_recepcion, os.fecha_apertura)  AS dias_a_orden,
+       os.numero AS orden
+FROM dbo.solicitud s
+JOIN dbo.cliente cl ON cl.id_cliente = s.id_cliente
+LEFT JOIN dbo.inspeccion i ON i.id_solicitud = s.id_solicitud
+OUTER APPLY (SELECT MIN(fecha_emision) AS primera_emision FROM dbo.cotizacion WHERE id_solicitud = s.id_solicitud AND tipo = 'Principal') c1
+LEFT JOIN dbo.cotizacion ca ON ca.id_solicitud = s.id_solicitud AND ca.tipo = 'Principal' AND ca.estado = 'Aprobada'
+LEFT JOIN dbo.orden_servicio os ON os.id_cotizacion = ca.id_cotizacion
+ORDER BY s.id_solicitud;
+```
+
+**Resultado obtenido:**
+
+| `id_solicitud` | `cliente` | `recibida` | `dias_a_inspeccion` | `dias_a_primera_cotizacion` | `dias_a_aprobacion` | `dias_a_orden` | `orden` |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 1 | Pesquera Diamante S.A. | 2026-11-03 | 1 | 2 | 3 | 4 | OS-2026-0018 |
+| 2 | Pesquera Bahía Azul S.A.C. | 2026-11-20 | 1 | 2 | 3 | 4 | OS-2026-0021 |
+
+##### Q04. Procedimiento almacenado `sp_registrar_solicitud`
+
+**Propósito.** Registra el pedido de un cliente validando antes, con un mensaje claro, lo que las FK compuestas rechazarían con un error técnico: que el representante y la nave sean del cliente y que el representante siga vigente. El inquilino sale del contexto de sesión, nunca de un parámetro.
+
+```sql
+CREATE OR ALTER PROCEDURE dbo.sp_registrar_solicitud
+    @id_cliente INT,
+    @id_representante INT,
+    @id_embarcacion INT,
+    @canal VARCHAR(20),
+    @problema VARCHAR(500),
+    @urgencia VARCHAR(10),
+    @id_solicitud INT OUTPUT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+    DECLARE @tenant INT = TRY_CAST(SESSION_CONTEXT(N'id_tenant') AS INT);
+    IF @tenant IS NULL
+        THROW 50101, 'Defina el inquilino con sp_set_session_context antes de registrar.', 1;
+    IF NOT EXISTS (SELECT 1 FROM dbo.representante
+                   WHERE id_representante = @id_representante AND id_cliente = @id_cliente
+                     AND (fecha_fin IS NULL OR fecha_fin >= CAST(SYSDATETIME() AS DATE)))
+        THROW 50102, 'El representante no pertenece al cliente o ya no está vigente.', 1;
+    IF NOT EXISTS (SELECT 1 FROM dbo.embarcacion
+                   WHERE id_embarcacion = @id_embarcacion AND id_cliente = @id_cliente)
+        THROW 50103, 'La embarcación no pertenece al cliente.', 1;
+
+    INSERT INTO dbo.solicitud (id_tenant, id_cliente, id_representante, id_embarcacion, fecha_recepcion, canal, problema_reportado, urgencia)
+    VALUES (@tenant, @id_cliente, @id_representante, @id_embarcacion, SYSDATETIME(), @canal, @problema, @urgencia);
+    SET @id_solicitud = SCOPE_IDENTITY();
+END;
+```
+
+**Demostración.** Demostración de sp_registrar_solicitud. **Esperado:** la primera llamada registra la solicitud; la segunda se rechaza porque la representante de Bahía Azul no pertenece a Pesquera Diamante.
+
+```sql
+DECLARE @res TABLE (llamada VARCHAR(60), resultado VARCHAR(12), detalle NVARCHAR(300));
+DECLARE @cli INT = (SELECT id_cliente FROM dbo.cliente WHERE ruc = '20159473148');
+DECLARE @rep INT = (SELECT id_representante FROM dbo.representante WHERE id_cliente = @cli);
+DECLARE @rep_otro INT = (SELECT id_representante FROM dbo.representante WHERE id_cliente <> @cli);
+DECLARE @emb INT = (SELECT id_embarcacion FROM dbo.embarcacion WHERE matricula = 'CO-21458-PM');
+DECLARE @nuevo INT;
+BEGIN TRANSACTION;
+BEGIN TRY
+    EXEC dbo.sp_registrar_solicitud @cli, @rep, @emb, 'Plataforma Web', 'Ruido anormal en el compresor de bodega.', 'Media', @nuevo OUTPUT;
+    INSERT @res SELECT 'Diamante + su representante + Polar IV', 'REGISTRADA', 'solicitud en estado ' + estado FROM dbo.solicitud WHERE id_solicitud = @nuevo;
+END TRY
+BEGIN CATCH
+    INSERT @res VALUES ('Diamante + su representante + Polar IV', 'RECHAZADA', ERROR_MESSAGE());
+END CATCH;
+BEGIN TRY
+    EXEC dbo.sp_registrar_solicitud @cli, @rep_otro, @emb, 'Correo', 'Prueba de coherencia.', 'Baja', @nuevo OUTPUT;
+    INSERT @res VALUES ('Diamante + representante de Bahía Azul', 'REGISTRADA', '');
+END TRY
+BEGIN CATCH
+    INSERT @res VALUES ('Diamante + representante de Bahía Azul', 'RECHAZADA', ERROR_MESSAGE());
+END CATCH;
+IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+SELECT * FROM @res;
+```
+
+**Resultado obtenido:**
+
+| `llamada` | `resultado` | `detalle` |
+| :--- | :--- | :--- |
+| Diamante + su representante + Polar IV | REGISTRADA | solicitud en estado Recibida |
+| Diamante + representante de Bahía Azul | RECHAZADA | El representante no pertenece al cliente o ya no está vigente. |
+
+##### Q05. Función de tabla `fn_historial_embarcacion`
+
+**Propósito.** Todo lo que el taller hizo a una nave, de la solicitud a la orden. Función de tabla en línea: el optimizador la expande como una vista con parámetro.
+
+```sql
+CREATE OR ALTER FUNCTION dbo.fn_historial_embarcacion (@id_embarcacion INT)
+RETURNS TABLE
+AS
+RETURN
+(
+    SELECT s.id_solicitud,
+           CAST(s.fecha_recepcion AS DATE) AS fecha_solicitud,
+           s.urgencia,
+           s.problema_reportado,
+           c.numero  AS cotizacion,
+           c.version AS version_aprobada,
+           c.total   AS total_aprobado,
+           os.numero AS orden,
+           os.estado AS estado_orden,
+           os.fecha_cierre
+    FROM dbo.solicitud s
+    LEFT JOIN dbo.cotizacion c
+           ON c.id_solicitud = s.id_solicitud AND c.tipo = 'Principal' AND c.estado = 'Aprobada'
+    LEFT JOIN dbo.orden_servicio os
+           ON os.id_cotizacion = c.id_cotizacion
+    WHERE s.id_embarcacion = @id_embarcacion
+);
+```
+
+**Demostración.** Uso de fn_historial_embarcacion. **Esperado:** E/P Polar IV con la solicitud de noviembre, COT-2026-0041 v2 (5121.20) y OS-2026-0018 Cerrada.
+
+```sql
+SELECT h.*
+FROM dbo.embarcacion e
+CROSS APPLY dbo.fn_historial_embarcacion(e.id_embarcacion) h
+WHERE e.matricula = 'CO-21458-PM';
+```
+
+**Resultado obtenido:**
+
+| `id_solicitud` | `fecha_solicitud` | `urgencia` | `problema_reportado` | `cotizacion` | `version_aprobada` | `total_aprobado` | `orden` | `estado_orden` | `fecha_cierre` |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 1 | 2026-11-03 | Alta | La bodega de proa no baja de 2 °C; se necesita -1 °C para conservar la pesca. | COT-2026-0041 | 2 | 5121.20 | OS-2026-0018 | Cerrada | 2026-11-16 |
+
+<p align="center"><img src="evidencias/captura_06_consultas_sql_castro.png" alt="Ejecución de las consultas Q01 a Q05" width="100%"></p>
+
+*Figura: ejecución de Q01 a Q05 en el equipo `Len`, dibujada a partir de la salida real de `sqlcmd`.*
+
+#### Consultas de Franz Pool Nuñez Villazana (módulo 3: órdenes, trabajos y avances)
+
+##### Q06. Avance de cada orden de servicio
+
+**Propósito.** Tablero del jefe técnico: trabajos totales, terminados y en espera, y el porcentaje de avance de la orden (fn_porcentaje_avance_orden). **Esperado:** OS-2026-0018 2/2 terminados, 100.00; OS-2026-0021 1/2 terminados, 1 en espera, 65.00.
+
+```sql
+SELECT os.numero, os.estado,
+       COUNT(*) AS trabajos,
+       SUM(CASE WHEN t.estado = 'Terminado' THEN 1 ELSE 0 END) AS terminados,
+       SUM(CASE WHEN t.estado = 'En espera' THEN 1 ELSE 0 END) AS en_espera,
+       dbo.fn_porcentaje_avance_orden(os.id_orden) AS avance_pct
+FROM dbo.orden_servicio os
+JOIN dbo.trabajo t ON t.id_orden = os.id_orden
+GROUP BY os.id_orden, os.numero, os.estado
+ORDER BY os.numero;
+```
+
+**Resultado obtenido:**
+
+| `numero` | `estado` | `trabajos` | `terminados` | `en_espera` | `avance_pct` |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| OS-2026-0018 | Cerrada | 2 | 2 | 0 | 100.00 |
+| OS-2026-0021 | En ejecucion | 2 | 1 | 1 | 65.00 |
+
+##### Q07. Horas-hombre por técnico
+
+**Propósito.** Carga de trabajo de la cuadrilla y ranking (DENSE_RANK), con el detalle de en cuántos trabajos fue responsable o apoyo. **Esperado:** Luis Huamán 25.0 h y Miguel Paredes 22.0 h.
+
+```sql
+SELECT DENSE_RANK() OVER (ORDER BY SUM(p.horas_trabajadas) DESC) AS ranking,
+       e.nombres + ' ' + e.apellidos AS tecnico,
+       e.especialidad,
+       SUM(CASE WHEN p.funcion = 'Responsable' THEN 1 ELSE 0 END) AS como_responsable,
+       SUM(CASE WHEN p.funcion = 'Apoyo' THEN 1 ELSE 0 END) AS como_apoyo,
+       SUM(p.horas_trabajadas) AS horas
+FROM dbo.participacion_trabajo p
+JOIN dbo.empleado e ON e.id_empleado = p.id_empleado
+GROUP BY e.id_empleado, e.nombres, e.apellidos, e.especialidad
+ORDER BY ranking;
+```
+
+**Resultado obtenido:**
+
+| `ranking` | `tecnico` | `especialidad` | `como_responsable` | `como_apoyo` | `horas` |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| 1 | Luis Huamán Torres | Refrigeración | 2 | 1 | 25.00 |
+| 2 | Miguel Paredes León | Electricidad y control | 2 | 2 | 22.00 |
+
+##### Q08. Trabajos atrasados o detenidos a la fecha de corte
+
+**Propósito.** Alertar los trabajos que pasaron su fin previsto sin terminar o que están en espera, con el motivo y el trabajo del que dependen. **Esperado:** el cambio de válvula de OS-2026-0021, En espera, sin atraso todavía (vence ese día) y con el motivo registrado.
+
+```sql
+DECLARE @corte DATE = '2026-11-28';
+SELECT os.numero, t.id_trabajo, t.descripcion, t.estado,
+       t.fecha_fin_prevista,
+       CASE WHEN @corte > t.fecha_fin_prevista THEN DATEDIFF(DAY, t.fecha_fin_prevista, @corte) ELSE 0 END AS dias_atraso,
+       e.nombres + ' ' + e.apellidos AS responsable,
+       tp.descripcion AS depende_de,
+       t.motivo_espera
+FROM dbo.trabajo t
+JOIN dbo.orden_servicio os ON os.id_orden = t.id_orden
+JOIN dbo.empleado e ON e.id_empleado = t.id_responsable
+LEFT JOIN dbo.trabajo tp ON tp.id_trabajo = t.id_trabajo_previo
+WHERE t.estado <> 'Terminado'
+  AND (t.estado = 'En espera' OR t.fecha_fin_prevista < @corte)
+ORDER BY dias_atraso DESC;
+```
+
+**Resultado obtenido:**
+
+| `numero` | `id_trabajo` | `descripcion` | `estado` | `fecha_fin_prevista` | `dias_atraso` | `responsable` | `depende_de` | `motivo_espera` |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| OS-2026-0021 | 4 | Cambio de válvula de expansión del circuito de RSW | En espera | 2026-11-28 | 0 | Miguel Paredes León | Limpieza química del intercambiador de RSW y cambio de empaquetaduras | Falta la válvula de expansión: el stock está comprometido y la compra al proveedor sigue pendiente. |
+
+##### Q09. Procedimiento almacenado `sp_registrar_avance`
+
+**Propósito.** El técnico reporta avance. Valida que participe en el trabajo, que el porcentaje no retroceda y que el trabajo no esté terminado; luego actualiza el estado del trabajo en la misma transacción (Terminado al llegar a 100 %).
+
+```sql
+CREATE OR ALTER PROCEDURE dbo.sp_registrar_avance
+    @id_trabajo INT,
+    @id_empleado INT,
+    @descripcion VARCHAR(500),
+    @porcentaje DECIMAL(5,2),
+    @estado VARCHAR(30)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+    DECLARE @tenant INT = TRY_CAST(SESSION_CONTEXT(N'id_tenant') AS INT);
+    DECLARE @estado_actual VARCHAR(30), @ultimo DECIMAL(5,2);
+
+    SELECT @estado_actual = estado FROM dbo.trabajo WHERE id_trabajo = @id_trabajo;
+    IF @estado_actual IS NULL
+        THROW 50201, 'El trabajo no existe para este inquilino.', 1;
+    IF @estado_actual = 'Terminado'
+        THROW 50202, 'El trabajo ya está terminado; no admite más avances.', 1;
+    IF NOT EXISTS (SELECT 1 FROM dbo.participacion_trabajo WHERE id_trabajo = @id_trabajo AND id_empleado = @id_empleado)
+        THROW 50203, 'El empleado no participa en este trabajo.', 1;
+    SELECT @ultimo = MAX(porcentaje_avance) FROM dbo.avance_trabajo WHERE id_trabajo = @id_trabajo;
+    IF @porcentaje < ISNULL(@ultimo, 0)
+        THROW 50204, 'El porcentaje de avance no puede ser menor que el último reportado.', 1;
+
+    IF @porcentaje = 100 SET @estado = 'Terminado';
+
+    BEGIN TRANSACTION;
+        INSERT INTO dbo.avance_trabajo (id_tenant, id_trabajo, id_empleado, fecha_hora, descripcion, estado_reportado, porcentaje_avance)
+        VALUES (@tenant, @id_trabajo, @id_empleado, SYSDATETIME(), @descripcion, @estado, @porcentaje);
+        UPDATE dbo.trabajo
+           SET estado = @estado,
+               fecha_inicio_real = ISNULL(fecha_inicio_real, CAST(SYSDATETIME() AS DATE)),
+               fecha_fin_real = CASE WHEN @estado = 'Terminado' THEN CAST(SYSDATETIME() AS DATE) ELSE fecha_fin_real END,
+               motivo_espera = CASE WHEN @estado = 'En espera' THEN motivo_espera END
+         WHERE id_trabajo = @id_trabajo;
+    COMMIT TRANSACTION;
+END;
+```
+
+**Demostración.** Demostración de sp_registrar_avance. **Esperado:** Miguel Paredes reporta 60 % en el cambio de válvula (aceptado y el trabajo pasa a En ejecucion); Luis Huamán no participa en ese trabajo (rechazado); un 20 % posterior se rechaza porque retrocede.
+
+```sql
+DECLARE @res TABLE (llamada VARCHAR(60), resultado VARCHAR(12), detalle NVARCHAR(300));
+DECLARE @tr INT = (SELECT id_trabajo FROM dbo.trabajo WHERE estado = 'En espera');
+DECLARE @miguel INT = (SELECT id_empleado FROM dbo.empleado WHERE dni = '46325874');
+DECLARE @luis INT = (SELECT id_empleado FROM dbo.empleado WHERE dni = '47852369');
+BEGIN TRANSACTION;
+BEGIN TRY
+    EXEC dbo.sp_registrar_avance @tr, @miguel, 'Válvula recibida e instalada; falta soldar.', 60, 'En ejecucion';
+    INSERT @res SELECT 'Miguel Paredes, 60 %', 'REGISTRADO', 'trabajo en estado ' + estado FROM dbo.trabajo WHERE id_trabajo = @tr;
+END TRY
+BEGIN CATCH
+    INSERT @res VALUES ('Miguel Paredes, 60 %', 'RECHAZADO', ERROR_MESSAGE());
+END CATCH;
+BEGIN TRY
+    EXEC dbo.sp_registrar_avance @tr, @luis, 'Avance de otro técnico.', 70, 'En ejecucion';
+    INSERT @res VALUES ('Luis Huamán, 70 %', 'REGISTRADO', '');
+END TRY
+BEGIN CATCH
+    INSERT @res VALUES ('Luis Huamán, 70 %', 'RECHAZADO', ERROR_MESSAGE());
+END CATCH;
+BEGIN TRY
+    EXEC dbo.sp_registrar_avance @tr, @miguel, 'Corrección a la baja.', 20, 'En ejecucion';
+    INSERT @res VALUES ('Miguel Paredes, 20 %', 'REGISTRADO', '');
+END TRY
+BEGIN CATCH
+    INSERT @res VALUES ('Miguel Paredes, 20 %', 'RECHAZADO', ERROR_MESSAGE());
+END CATCH;
+IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+SELECT * FROM @res;
+```
+
+**Resultado obtenido:**
+
+| `llamada` | `resultado` | `detalle` |
+| :--- | :--- | :--- |
+| Miguel Paredes, 60 % | REGISTRADO | trabajo en estado En ejecucion |
+| Luis Huamán, 70 % | RECHAZADO | El empleado no participa en este trabajo. |
+| Miguel Paredes, 20 % | RECHAZADO | El porcentaje de avance no puede ser menor que el último reportado. |
+
+##### Q10. Función escalar `fn_porcentaje_avance_orden`
+
+**Propósito.** Promedio del último avance reportado de cada trabajo de la orden. Un trabajo Terminado cuenta 100 % aunque no tenga reportes; uno sin reportes y sin terminar cuenta 0 %.
+
+```sql
+CREATE OR ALTER FUNCTION dbo.fn_porcentaje_avance_orden (@id_orden INT)
+RETURNS DECIMAL(5,2)
+AS
+BEGIN
+    DECLARE @r DECIMAL(5,2);
+    SELECT @r = AVG(CAST(CASE WHEN t.estado = 'Terminado' THEN 100 ELSE ISNULL(u.porcentaje_avance, 0) END AS DECIMAL(5,2)))
+    FROM dbo.trabajo t
+    OUTER APPLY (SELECT TOP (1) a.porcentaje_avance
+                 FROM dbo.avance_trabajo a
+                 WHERE a.id_trabajo = t.id_trabajo
+                 ORDER BY a.fecha_hora DESC) u
+    WHERE t.id_orden = @id_orden;
+    RETURN ISNULL(@r, 0);
+END;
+```
+
+**Demostración.** Uso de fn_porcentaje_avance_orden con el último avance de. **Esperado:** OS-2026-0021 = (100 + 30) / 2 = 65.00.
+
+```sql
+SELECT os.numero, t.id_trabajo, t.estado,
+       (SELECT TOP (1) a.porcentaje_avance FROM dbo.avance_trabajo a
+         WHERE a.id_trabajo = t.id_trabajo ORDER BY a.fecha_hora DESC) AS ultimo_avance,
+       dbo.fn_porcentaje_avance_orden(os.id_orden) AS avance_orden
+FROM dbo.orden_servicio os
+JOIN dbo.trabajo t ON t.id_orden = os.id_orden
+WHERE os.numero = 'OS-2026-0021';
+```
+
+**Resultado obtenido:**
+
+| `numero` | `id_trabajo` | `estado` | `ultimo_avance` | `avance_orden` |
+| :--- | :--- | :--- | :--- | :--- |
+| OS-2026-0021 | 3 | Terminado | 100.00 | 65.00 |
+| OS-2026-0021 | 4 | En espera | 30.00 | 65.00 |
+
+<p align="center"><img src="evidencias/captura_07_consultas_sql_nunez.png" alt="Ejecución de las consultas Q06 a Q10" width="100%"></p>
+
+*Figura: ejecución de Q06 a Q10 en el equipo `Len`, dibujada a partir de la salida real de `sqlcmd`.*
+
+#### Consultas de Roy Farid Puris Ricaldi (módulo 4: almacén, kardex y compras)
+
+##### Q11. Reposición: artículos en o bajo el stock mínimo
+
+**Propósito.** Decidir qué comprar descontando lo que ya está pedido y no ha llegado (pedido - recibido de compras no anuladas). **Esperado:** REP-VET-01 (stock 1 = mínimo, 1 en camino, no reponer) y HER-BVA-01 (stock 1 = mínimo, nada pedido: reponer 1).
+
+```sql
+SELECT a.codigo, a.descripcion, a.tipo, a.stock_actual, a.stock_minimo,
+       ISNULL(p.en_camino, 0) AS en_camino,
+       CASE WHEN a.stock_actual + ISNULL(p.en_camino, 0) <= a.stock_minimo
+            THEN a.stock_minimo + 1 - a.stock_actual - ISNULL(p.en_camino, 0) ELSE 0 END AS sugerido_comprar
+FROM dbo.articulo a
+OUTER APPLY (SELECT SUM(dc.cantidad_pedida - dc.cantidad_recibida) AS en_camino
+             FROM dbo.detalle_compra dc
+             JOIN dbo.orden_compra oc ON oc.id_compra = dc.id_compra
+             WHERE dc.id_articulo = a.id_articulo AND oc.estado <> 'Anulada') p
+WHERE a.stock_actual <= a.stock_minimo
+ORDER BY sugerido_comprar DESC, a.codigo;
+```
+
+**Resultado obtenido:**
+
+| `codigo` | `descripcion` | `tipo` | `stock_actual` | `stock_minimo` | `en_camino` | `sugerido_comprar` |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| HER-BVA-01 | Bomba de vacío de 2 etapas | Herramienta | 1.00 | 1.00 | 0.00 | 1.00 |
+| REP-VET-01 | Válvula de expansión termostática Danfoss TES5 | Repuesto | 1.00 | 1.00 | 1.00 | 0.00 |
+
+##### Q12. Valorización del inventario por tipo de artículo
+
+**Propósito.** Capital inmovilizado en almacén con subtotales por tipo y total general (GROUPING SETS). **Esperado:** Gas 1824.00, Herramienta 6000.00, Material 640.00, Repuesto 705.00; total 9169.00.
+
+```sql
+SELECT CASE WHEN GROUPING(a.tipo) = 1 THEN 'TOTAL' ELSE a.tipo END AS tipo,
+       CASE WHEN GROUPING(a.codigo) = 1 THEN '(subtotal)' ELSE a.codigo END AS codigo,
+       SUM(a.stock_actual) AS unidades,
+       CAST(SUM(a.stock_actual * a.precio_unitario) AS DECIMAL(12,2)) AS valor_soles
+FROM dbo.articulo a
+GROUP BY GROUPING SETS ((a.tipo, a.codigo), (a.tipo), ())
+ORDER BY GROUPING(a.tipo), a.tipo, GROUPING(a.codigo), a.codigo;
+```
+
+**Resultado obtenido:**
+
+| `tipo` | `codigo` | `unidades` | `valor_soles` |
+| :--- | :--- | :--- | :--- |
+| Gas | GAS-507-01 | 38.00 | 1824.00 |
+| Gas | (subtotal) | 38.00 | 1824.00 |
+| Herramienta | HER-BVA-01 | 1.00 | 2300.00 |
+| Herramienta | HER-MAN-01 | 2.00 | 3700.00 |
+| Herramienta | (subtotal) | 3.00 | 6000.00 |
+| Material | MAT-ACE-01 | 4.00 | 640.00 |
+| Material | (subtotal) | 4.00 | 640.00 |
+| Repuesto | REP-FSD-02 | 3.00 | 285.00 |
+| Repuesto | REP-VET-01 | 1.00 | 420.00 |
+| Repuesto | (subtotal) | 4.00 | 705.00 |
+| TOTAL | (subtotal) | 49.00 | 9169.00 |
+
+##### Q13. Materiales: cotizado contra consumido por orden
+
+**Propósito.** Comparar lo que se cotizó al cliente por cada artículo con lo que realmente salió del almacén (salidas menos devoluciones) valorizado a costo, para ver el margen de materiales. **Esperado:** en OS-2026-0018 se cotizaron 25 kg de R-507 y se consumieron 22; los repuestos y el aceite coinciden con lo cotizado.
+
+```sql
+WITH consumo AS (
+    SELECT t.id_orden, m.id_articulo,
+           SUM(CASE WHEN m.tipo = 'Salida' THEN m.cantidad WHEN m.tipo = 'Devolucion' THEN -m.cantidad ELSE 0 END) AS neto
+    FROM dbo.movimiento_almacen m
+    JOIN dbo.trabajo t ON t.id_trabajo = m.id_trabajo
+    WHERE m.tipo IN ('Salida', 'Devolucion')
+    GROUP BY t.id_orden, m.id_articulo
+),
+cotizado AS (
+    SELECT os.id_orden, d.id_articulo, SUM(d.cantidad) AS cantidad, SUM(d.subtotal) AS precio_venta
+    FROM dbo.orden_servicio os
+    JOIN dbo.detalle_cotizacion d ON d.id_cotizacion = os.id_cotizacion
+    WHERE d.id_articulo IS NOT NULL
+    GROUP BY os.id_orden, d.id_articulo
+)
+SELECT os.numero, a.codigo, a.tipo,
+       ISNULL(c.cantidad, 0) AS cotizado,
+       ISNULL(k.neto, 0)     AS consumido,
+       ISNULL(c.cantidad, 0) - ISNULL(k.neto, 0) AS diferencia,
+       ISNULL(c.precio_venta, 0) AS venta,
+       CAST(ISNULL(k.neto, 0) * a.precio_unitario AS DECIMAL(12,2)) AS costo,
+       CAST(ISNULL(c.precio_venta, 0) - ISNULL(k.neto, 0) * a.precio_unitario AS DECIMAL(12,2)) AS margen
+FROM cotizado c
+FULL JOIN consumo k ON k.id_orden = c.id_orden AND k.id_articulo = c.id_articulo
+JOIN dbo.orden_servicio os ON os.id_orden = COALESCE(c.id_orden, k.id_orden)
+JOIN dbo.articulo a ON a.id_articulo = COALESCE(c.id_articulo, k.id_articulo)
+WHERE a.tipo <> 'Herramienta'
+ORDER BY os.numero, a.codigo;
+```
+
+**Resultado obtenido:**
+
+| `numero` | `codigo` | `tipo` | `cotizado` | `consumido` | `diferencia` | `venta` | `costo` | `margen` |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| OS-2026-0018 | GAS-507-01 | Gas | 25.00 | 22.00 | 3.00 | 1500.00 | 1056.00 | 444.00 |
+| OS-2026-0018 | MAT-ACE-01 | Material | 2.00 | 2.00 | 0.00 | 380.00 | 320.00 | 60.00 |
+| OS-2026-0018 | REP-FSD-02 | Repuesto | 2.00 | 2.00 | 0.00 | 240.00 | 190.00 | 50.00 |
+| OS-2026-0018 | REP-VET-01 | Repuesto | 1.00 | 1.00 | 0.00 | 520.00 | 420.00 | 100.00 |
+| OS-2026-0021 | REP-VET-01 | Repuesto | 1.00 | 0.00 | 1.00 | 520.00 | 0.00 | 520.00 |
+
+##### Q14. Procedimiento almacenado `sp_registrar_salida`
+
+**Propósito.** Almacén entrega material a un trabajo. Valida con mensajes claros (stock suficiente, trabajo abierto, roles de quien entrega y quien recibe) antes de que actúen los CHECK; el trigger del kardex descuenta el stock.
+
+```sql
+CREATE OR ALTER PROCEDURE dbo.sp_registrar_salida
+    @id_articulo INT,
+    @id_trabajo INT,
+    @id_entrega INT,
+    @id_recibe INT,
+    @cantidad DECIMAL(10,2),
+    @observacion VARCHAR(255) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+    DECLARE @tenant INT = TRY_CAST(SESSION_CONTEXT(N'id_tenant') AS INT);
+    DECLARE @stock DECIMAL(10,2), @estado_trabajo VARCHAR(30), @msg NVARCHAR(300);
+
+    SELECT @stock = stock_actual FROM dbo.articulo WHERE id_articulo = @id_articulo;
+    IF @stock IS NULL
+        THROW 50301, 'El artículo no existe para este inquilino.', 1;
+    SELECT @estado_trabajo = estado FROM dbo.trabajo WHERE id_trabajo = @id_trabajo;
+    IF @estado_trabajo IS NULL OR @estado_trabajo = 'Terminado'
+        THROW 50302, 'El trabajo no existe o ya está terminado.', 1;
+    IF NOT EXISTS (SELECT 1 FROM dbo.empleado WHERE id_empleado = @id_entrega AND rol = 'Almacen' AND activo = 1)
+        THROW 50303, 'Quien entrega debe ser personal de almacén activo.', 1;
+    IF NOT EXISTS (SELECT 1 FROM dbo.participacion_trabajo WHERE id_trabajo = @id_trabajo AND id_empleado = @id_recibe)
+        THROW 50304, 'Quien recibe debe participar en el trabajo.', 1;
+    IF @cantidad > @stock
+    BEGIN
+        SET @msg = CONCAT('Stock insuficiente: se piden ', @cantidad, ' y hay ', @stock, '.');
+        THROW 50305, @msg, 1;
+    END;
+
+    INSERT INTO dbo.movimiento_almacen (id_tenant, id_articulo, id_trabajo, id_empleado_entrega, id_empleado_recibe, tipo, cantidad, fecha, observacion)
+    VALUES (@tenant, @id_articulo, @id_trabajo, @id_entrega, @id_recibe, 'Salida', @cantidad, SYSDATETIME(), @observacion);
+END;
+```
+
+**Demostración.** Demostración de sp_registrar_salida. **Esperado:** 5 kg de R-507 a un trabajo abierto se registran y el stock baja de 38 a 33; 5 válvulas con stock 1 se rechazan con el mensaje de stock insuficiente; una salida a un trabajo terminado se rechaza.
+
+```sql
+DECLARE @res TABLE (llamada VARCHAR(60), resultado VARCHAR(12), detalle NVARCHAR(300));
+DECLARE @gas INT = (SELECT id_articulo FROM dbo.articulo WHERE codigo = 'GAS-507-01');
+DECLARE @valv INT = (SELECT id_articulo FROM dbo.articulo WHERE codigo = 'REP-VET-01');
+DECLARE @alm INT = (SELECT id_empleado FROM dbo.empleado WHERE dni = '43698521');
+DECLARE @miguel INT = (SELECT id_empleado FROM dbo.empleado WHERE dni = '46325874');
+DECLARE @abierto INT = (SELECT id_trabajo FROM dbo.trabajo WHERE estado = 'En espera');
+DECLARE @cerrado INT = (SELECT MIN(id_trabajo) FROM dbo.trabajo WHERE estado = 'Terminado');
+BEGIN TRANSACTION;
+BEGIN TRY
+    EXEC dbo.sp_registrar_salida @gas, @abierto, @alm, @miguel, 5, 'Recarga parcial';
+    INSERT @res SELECT '5 kg de R-507 al trabajo en espera', 'REGISTRADA', CONCAT('stock R-507 ahora ', stock_actual) FROM dbo.articulo WHERE id_articulo = @gas;
+END TRY
+BEGIN CATCH
+    INSERT @res VALUES ('5 kg de R-507 al trabajo en espera', 'RECHAZADA', ERROR_MESSAGE());
+END CATCH;
+BEGIN TRY
+    EXEC dbo.sp_registrar_salida @valv, @abierto, @alm, @miguel, 5;
+    INSERT @res VALUES ('5 válvulas con stock 1', 'REGISTRADA', '');
+END TRY
+BEGIN CATCH
+    INSERT @res VALUES ('5 válvulas con stock 1', 'RECHAZADA', ERROR_MESSAGE());
+END CATCH;
+BEGIN TRY
+    EXEC dbo.sp_registrar_salida @gas, @cerrado, @alm, @miguel, 1;
+    INSERT @res VALUES ('Salida a un trabajo terminado', 'REGISTRADA', '');
+END TRY
+BEGIN CATCH
+    INSERT @res VALUES ('Salida a un trabajo terminado', 'RECHAZADA', ERROR_MESSAGE());
+END CATCH;
+IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+SELECT * FROM @res;
+```
+
+**Resultado obtenido:**
+
+| `llamada` | `resultado` | `detalle` |
+| :--- | :--- | :--- |
+| 5 kg de R-507 al trabajo en espera | REGISTRADA | stock R-507 ahora 33.00 |
+| 5 válvulas con stock 1 | RECHAZADA | Stock insuficiente: se piden 5.00 y hay 1.00. |
+| Salida a un trabajo terminado | RECHAZADA | El trabajo no existe o ya está terminado. |
+
+##### Q15. Función de tabla `fn_kardex_articulo`
+
+**Propósito.** Movimientos de un artículo con su efecto firmado y el saldo acumulado (SUM ... OVER), como en una tarjeta de kardex.
+
+```sql
+CREATE OR ALTER FUNCTION dbo.fn_kardex_articulo (@id_articulo INT)
+RETURNS TABLE
+AS
+RETURN
+(
+    SELECT m.id_movimiento,
+           m.fecha,
+           m.tipo,
+           m.cantidad,
+           x.efecto,
+           SUM(x.efecto) OVER (ORDER BY m.fecha, m.id_movimiento ROWS UNBOUNDED PRECEDING) AS saldo,
+           m.id_trabajo,
+           m.observacion
+    FROM dbo.movimiento_almacen m
+    CROSS APPLY (SELECT CASE WHEN m.tipo IN ('Ingreso', 'Devolucion', 'Ajuste entrada') THEN m.cantidad
+                             ELSE -m.cantidad END AS efecto) x
+    WHERE m.id_articulo = @id_articulo
+);
+```
+
+**Demostración.** Uso de fn_kardex_articulo: tarjeta del filtro secador. **Esperado:** 1 (inicial) + 2 (recepción 1) - 3 (salida) + 2 (recepción 2) + 1 (devolución) = saldo final 3, igual a articulo.stock_actual.
+
+```sql
+SELECT k.fecha, k.tipo, k.cantidad, k.efecto, k.saldo, k.observacion
+FROM dbo.articulo a
+CROSS APPLY dbo.fn_kardex_articulo(a.id_articulo) k
+WHERE a.codigo = 'REP-FSD-02'
+ORDER BY k.fecha, k.id_movimiento;
+```
+
+**Resultado obtenido:**
+
+| `fecha` | `tipo` | `cantidad` | `efecto` | `saldo` | `observacion` |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| 2026-11-02 08:00:00 | Ajuste entrada | 1.00 | 1.00 | 1.00 | Inventario inicial |
+| 2026-11-08 10:20:00 | Ingreso | 2.00 | 2.00 | 3.00 | Recepción 1, guía 001-004512 |
+| 2026-11-08 11:00:00 | Salida | 3.00 | -3.00 | 0.00 | Filtros secadores |
+| 2026-11-09 09:40:00 | Ingreso | 2.00 | 2.00 | 2.00 | Recepción 2, guía 001-004538 |
+| 2026-11-09 16:00:00 | Devolucion | 1.00 | 1.00 | 3.00 | Sobrante sin usar, empaque cerrado |
+
+<p align="center"><img src="evidencias/captura_08_consultas_sql_puris.png" alt="Ejecución de las consultas Q11 a Q15" width="100%"></p>
+
+*Figura: ejecución de Q11 a Q15 en el equipo `Len`, dibujada a partir de la salida real de `sqlcmd`.*
+
+#### Consultas de Dair David Ramos Jacay (módulo 5: calidad, SSOMA, cobranza y cierre)
+
+##### Q16. Calidad: conformidad al primer intento por tipo de prueba
+
+**Propósito.** Medir el retrabajo; una prueba que necesita un segundo intento indica que el trabajo no quedó bien a la primera. **Esperado:** temperatura 0 % al primer intento (2 intentos), presión y caudal 100 %.
+
+```sql
+SELECT p.tipo_prueba,
+       COUNT(*) AS registros,
+       COUNT(DISTINCT CONCAT(p.id_trabajo, '|', p.parametro)) AS pruebas,
+       SUM(CASE WHEN p.numero_intento = 1 AND p.resultado = 'Conforme' THEN 1 ELSE 0 END) AS conformes_primer_intento,
+       CAST(100.0 * SUM(CASE WHEN p.numero_intento = 1 AND p.resultado = 'Conforme' THEN 1 ELSE 0 END)
+            / COUNT(DISTINCT CONCAT(p.id_trabajo, '|', p.parametro)) AS DECIMAL(5,1)) AS primer_intento_pct,
+       MAX(p.numero_intento) AS max_intentos
+FROM dbo.prueba p
+GROUP BY p.tipo_prueba
+ORDER BY primer_intento_pct;
+```
+
+**Resultado obtenido:**
+
+| `tipo_prueba` | `registros` | `pruebas` | `conformes_primer_intento` | `primer_intento_pct` | `max_intentos` |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Prueba de temperatura | 2 | 1 | 0 | 0.0 | 2 |
+| Prueba de caudal | 1 | 1 | 1 | 100.0 | 1 |
+| Prueba de presión | 1 | 1 | 1 | 100.0 | 1 |
+
+##### Q17. SSOMA: observaciones abiertas por riesgo
+
+**Propósito.** Lista de pendientes de seguridad con antigüedad a la fecha de corte y el trabajo que bloquean. **Esperado:** 1 abierta en OS-2026-0021, riesgo de caída en la escotilla, 2 días abierta.
+
+```sql
+DECLARE @corte DATE = '2026-11-28';
+SELECT os.numero, o.momento, o.tipo, o.riesgo, o.accion_requerida,
+       DATEDIFF(DAY, o.fecha, @corte) AS dias_abierta,
+       t.estado AS estado_trabajo,
+       e.nombres + ' ' + e.apellidos AS responsable_ssoma
+FROM dbo.observacion_ssoma o
+JOIN dbo.orden_servicio os ON os.id_orden = o.id_orden
+LEFT JOIN dbo.trabajo t ON t.id_trabajo = o.id_trabajo
+JOIN dbo.empleado e ON e.id_empleado = o.id_responsable
+WHERE o.estado = 'Abierta'
+ORDER BY dias_abierta DESC;
+```
+
+**Resultado obtenido:**
+
+| `numero` | `momento` | `tipo` | `riesgo` | `accion_requerida` | `dias_abierta` | `estado_trabajo` | `responsable_ssoma` |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| OS-2026-0021 | Durante | Observacion | Caída a distinto nivel en la escotilla de la bodega | Instalar baranda provisional y señalizar antes de reanudar. | 2 | En espera | Elena Vargas Chávez |
+
+##### Q18. Cuentas por cobrar por orden
+
+**Propósito.** Lo aprobado, lo pagado y verificado, lo pagado sin verificar y el saldo (fn_saldo_orden) de cada orden. **Esperado:** OS-2026-0018 saldo 0.00; OS-2026-0021 saldo 1333.40.
+
+```sql
+SELECT os.numero, cl.razon_social AS cliente, os.estado,
+       ISNULL(SUM(CASE WHEN p.verificado = 1 THEN p.monto END), 0) AS pagado_verificado,
+       ISNULL(SUM(CASE WHEN p.verificado = 0 THEN p.monto END), 0) AS por_verificar,
+       dbo.fn_saldo_orden(os.id_orden) AS saldo
+FROM dbo.orden_servicio os
+JOIN dbo.embarcacion e ON e.id_embarcacion = os.id_embarcacion
+JOIN dbo.cliente cl ON cl.id_cliente = e.id_cliente
+LEFT JOIN dbo.pago p ON p.id_orden = os.id_orden
+GROUP BY os.id_orden, os.numero, cl.razon_social, os.estado
+ORDER BY saldo DESC;
+```
+
+**Resultado obtenido:**
+
+| `numero` | `cliente` | `estado` | `pagado_verificado` | `por_verificar` | `saldo` |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| OS-2026-0021 | Pesquera Bahía Azul S.A.C. | En ejecucion | 1333.40 | 0.00 | 1333.40 |
+| OS-2026-0018 | Pesquera Diamante S.A. | Cerrada | 5770.20 | 0.00 | 0.00 |
+
+##### Q19. Procedimiento almacenado `sp_cerrar_orden`
+
+**Propósito.** Cierra la orden solo si todos los trabajos están terminados, el informe tiene conformidad, no hay controles SSOMA abiertos y el saldo es cero; calcula el fin de la garantía. Devuelve en un solo mensaje todos los motivos que impiden el cierre.
+
+```sql
+CREATE OR ALTER PROCEDURE dbo.sp_cerrar_orden
+    @id_orden INT,
+    @fecha_cierre DATE,
+    @dias_garantia INT,
+    @condiciones VARCHAR(255)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+    DECLARE @motivos NVARCHAR(1000) = N'';
+
+    IF NOT EXISTS (SELECT 1 FROM dbo.orden_servicio WHERE id_orden = @id_orden)
+        THROW 50501, 'La orden no existe para este inquilino.', 1;
+    IF EXISTS (SELECT 1 FROM dbo.trabajo WHERE id_orden = @id_orden AND estado <> 'Terminado')
+        SET @motivos += N' trabajos sin terminar;';
+    IF NOT EXISTS (SELECT 1 FROM dbo.informe_tecnico WHERE id_orden = @id_orden AND estado_conformidad = 'Conforme')
+        SET @motivos += N' informe sin conformidad del cliente;';
+    IF EXISTS (SELECT 1 FROM dbo.observacion_ssoma WHERE id_orden = @id_orden AND estado = 'Abierta')
+        SET @motivos += N' observaciones SSOMA abiertas;';
+    IF dbo.fn_saldo_orden(@id_orden) > 0
+        SET @motivos += N' saldo pendiente de ' + CAST(dbo.fn_saldo_orden(@id_orden) AS NVARCHAR(20)) + N';';
+    IF @motivos <> N''
+    BEGIN
+        SET @motivos = N'No se puede cerrar la orden:' + @motivos;
+        THROW 50502, @motivos, 1;
+    END;
+
+    UPDATE dbo.orden_servicio
+       SET estado = 'Cerrada', fecha_cierre = @fecha_cierre,
+           condiciones_garantia = @condiciones,
+           fecha_fin_garantia = DATEADD(DAY, @dias_garantia, @fecha_cierre)
+     WHERE id_orden = @id_orden;
+END;
+```
+
+**Demostración.** Demostración de sp_cerrar_orden. **Esperado:** OS-2026-0021 se rechaza con todos sus motivos (trabajo sin terminar, sin informe conforme, SSOMA abierta y saldo 1333.40).
+
+```sql
+DECLARE @res TABLE (llamada VARCHAR(60), resultado VARCHAR(12), detalle NVARCHAR(400));
+DECLARE @os INT = (SELECT id_orden FROM dbo.orden_servicio WHERE numero = 'OS-2026-0021');
+BEGIN TRANSACTION;
+BEGIN TRY
+    EXEC dbo.sp_cerrar_orden @os, '2026-11-28', 60, 'Garantía de 60 días.';
+    INSERT @res VALUES ('Cerrar OS-2026-0021', 'CERRADA', '');
+END TRY
+BEGIN CATCH
+    INSERT @res VALUES ('Cerrar OS-2026-0021', 'RECHAZADA', ERROR_MESSAGE());
+END CATCH;
+IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+SELECT * FROM @res;
+```
+
+**Resultado obtenido:**
+
+| `llamada` | `resultado` | `detalle` |
+| :--- | :--- | :--- |
+| Cerrar OS-2026-0021 | RECHAZADA | No se puede cerrar la orden: trabajos sin terminar; informe sin conformidad del cliente; observaciones SSOMA abiertas; saldo pendiente de 1333.40; |
+
+##### Q20. Función escalar `fn_saldo_orden`
+
+**Propósito.** Total aprobado de la orden (cotización principal más adicionales aprobados) menos los pagos verificados.
+
+```sql
+CREATE OR ALTER FUNCTION dbo.fn_saldo_orden (@id_orden INT)
+RETURNS DECIMAL(12,2)
+AS
+BEGIN
+    DECLARE @aprobado DECIMAL(12,2), @pagado DECIMAL(12,2);
+    SELECT @aprobado = SUM(c.total)
+    FROM dbo.cotizacion c
+    JOIN dbo.orden_servicio os ON os.id_orden = @id_orden
+    WHERE c.estado = 'Aprobada' AND (c.id_cotizacion = os.id_cotizacion OR c.id_orden = os.id_orden);
+    SELECT @pagado = SUM(monto) FROM dbo.pago WHERE id_orden = @id_orden AND verificado = 1;
+    RETURN ISNULL(@aprobado, 0) - ISNULL(@pagado, 0);
+END;
+```
+
+**Demostración.** Uso de fn_saldo_orden: saldo antes y después de un pago. **Esperado:** OS-2026-0021 pasa de 1333.40 a 0.00 al registrar y verificar el pago del saldo (dentro de una transacción que se revierte).
+
+```sql
+DECLARE @res TABLE (momento VARCHAR(30), saldo DECIMAL(12,2));
+DECLARE @os INT = (SELECT id_orden FROM dbo.orden_servicio WHERE numero = 'OS-2026-0021');
+INSERT @res VALUES ('Antes del pago', dbo.fn_saldo_orden(@os));
+BEGIN TRANSACTION;
+INSERT INTO dbo.pago (id_tenant, id_orden, fecha, monto, moneda, medio_pago, numero_operacion, verificado, fecha_verificacion, tipo_comprobante, numero_comprobante)
+VALUES (1, @os, '2026-11-28', dbo.fn_saldo_orden(@os), 'PEN', 'Transferencia', 'OP-DEMO-0001', 1, '2026-11-28', 'Factura', 'F001-DEMO');
+INSERT @res VALUES ('Después del pago verificado', dbo.fn_saldo_orden(@os));
+ROLLBACK TRANSACTION;
+INSERT @res VALUES ('Después del ROLLBACK', dbo.fn_saldo_orden(@os));
+SELECT * FROM @res;
+```
+
+**Resultado obtenido:**
+
+| `momento` | `saldo` |
+| :--- | :--- |
+| Antes del pago | 1333.40 |
+| Después del pago verificado | 0.00 |
+| Después del ROLLBACK | 1333.40 |
+
+<p align="center"><img src="evidencias/captura_09_consultas_sql_ramos.png" alt="Ejecución de las consultas Q16 a Q20" width="100%"></p>
+
+*Figura: ejecución de Q16 a Q20 en el equipo `Len`, dibujada a partir de la salida real de `sqlcmd`.*
+
+#### Objetos programables creados
+
+| `tipo` | `objeto` |
+| :--- | :--- |
+| SQL_INLINE_TABLE_VALUED_FUNCTION | fn_historial_embarcacion |
+| SQL_INLINE_TABLE_VALUED_FUNCTION | fn_kardex_articulo |
+| SQL_SCALAR_FUNCTION | fn_porcentaje_avance_orden |
+| SQL_SCALAR_FUNCTION | fn_saldo_orden |
+| SQL_STORED_PROCEDURE | sp_cerrar_orden |
+| SQL_STORED_PROCEDURE | sp_registrar_avance |
+| SQL_STORED_PROCEDURE | sp_registrar_salida |
+| SQL_STORED_PROCEDURE | sp_registrar_solicitud |
+
+#### Verificación del escenario de carga
+
+`consultas_bd_keel.sql` verifica que la carga cumple las reglas de negocio y que las observaciones de la evaluación parcial quedaron corregidas. Cada bloque tiene su resultado esperado escrito en el script; el texto completo está en `evidencias/salida_consultas_bd_keel.txt`.
+
+##### C3. Expediente de la reparación
+
+**Esperado:** cliente Pesquera Diamante S.A., E/P Polar IV, COT-2026-0041 v2, 2 trabajos terminados y orden cerrada el 2026-11-16.
+
+| `orden` | `cliente` | `embarcacion` | `representante` | `cotizacion_aprobada` | `total_cotizacion` | `trabajos_terminados` | `estado` | `fecha_cierre` |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| OS-2026-0018 | Pesquera Diamante S.A. | E/P Polar IV | Ricardo Salazar Vega | COT-2026-0041 v2 | 5121.20 | 2 | Cerrada | 2026-11-16 |
+
+##### C4. Versiones y adicionales
+
+**Esperado:** v1 rechazada, v2 aprobada por S/ 5121.20 y adicional aprobado por S/ 649.00; además COT-2026-0052 aprobada por S/ 2666.80 (segunda reparación).
+
+| `numero` | `version` | `tipo` | `estado` | `subtotal` | `igv` | `total` | `aprobada_por` |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| COT-2026-0041 | 1 | Principal | Rechazada | 4300.00 | 774.00 | 5074.00 | - |
+| COT-2026-0041 | 2 | Principal | Aprobada | 4340.00 | 781.20 | 5121.20 | Ricardo Salazar Vega |
+| ADI-2026-0007 | 1 | Adicional | Aprobada | 550.00 | 99.00 | 649.00 | Ricardo Salazar Vega |
+| COT-2026-0052 | 1 | Principal | Aprobada | 2260.00 | 406.80 | 2666.80 | Mónica Torres Ríos |
+
+##### C5. Recepciones contrastadas con el kardex
+
+Compara `detalle_compra.cantidad_recibida` con la suma de los movimientos `Ingreso` de cada línea. **Esperado:** diferencia 0 en todas las líneas; la compra 1 *Recibida* con dos recepciones de filtros y la compra 2 *Solicitada* sin recepciones.
+
+| `id_compra` | `estado_oc` | `codigo` | `cantidad_pedida` | `cantidad_recibida` | `suma_ingresos_kardex` | `recepciones` | `diferencia` | `ultima_recepcion` |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 1 | Recibida | REP-VET-01 | 2.00 | 2.00 | 2.00 | 1 | 0.00 | 2026-11-08 |
+| 1 | Recibida | REP-FSD-02 | 4.00 | 4.00 | 4.00 | 2 | 0.00 | 2026-11-09 |
+| 2 | Solicitada | REP-VET-01 | 1.00 | 0.00 | 0.00 | 0 | 0.00 | NULL |
+
+##### C6. Kardex con entrega y recepción
+
+**Esperado:** en `Salida` y `Prestamo` entrega almacén y recibe un técnico; en `Devolucion` al revés; en `Ingreso` entrega el proveedor y recibe almacén.
+
+| `fecha` | `tipo` | `codigo` | `cantidad` | `entrega` | `recibe` | `trabajo` |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 2026-11-02 08:00 | Ajuste entrada | REP-FSD-02 | 1.00 | Rosa Castillo Díaz | - | - |
+| 2026-11-02 08:00 | Ajuste entrada | MAT-ACE-01 | 6.00 | Rosa Castillo Díaz | - | - |
+| 2026-11-02 08:00 | Ajuste entrada | GAS-507-01 | 60.00 | Rosa Castillo Díaz | - | - |
+| 2026-11-02 08:00 | Ajuste entrada | HER-MAN-01 | 2.00 | Rosa Castillo Díaz | - | - |
+| 2026-11-02 08:00 | Ajuste entrada | HER-BVA-01 | 1.00 | Rosa Castillo Díaz | - | - |
+| 2026-11-08 10:20 | Ingreso | REP-VET-01 | 2.00 | Refrigeración Industrial Andina S.A.C. | Rosa Castillo Díaz | - |
+| 2026-11-08 10:20 | Ingreso | REP-FSD-02 | 2.00 | Refrigeración Industrial Andina S.A.C. | Rosa Castillo Díaz | - |
+| 2026-11-08 11:00 | Salida | REP-VET-01 | 1.00 | Rosa Castillo Díaz | Luis Huamán Torres | 1 |
+| 2026-11-08 11:00 | Salida | REP-FSD-02 | 3.00 | Rosa Castillo Díaz | Luis Huamán Torres | 1 |
+| 2026-11-09 09:40 | Ingreso | REP-FSD-02 | 2.00 | Refrigeración Industrial Andina S.A.C. | Rosa Castillo Díaz | - |
+| 2026-11-09 16:00 | Devolucion | REP-FSD-02 | 1.00 | Luis Huamán Torres | Rosa Castillo Díaz | 1 |
+| 2026-11-10 08:00 | Prestamo | HER-MAN-01 | 1.00 | Rosa Castillo Díaz | Miguel Paredes León | 2 |
+| 2026-11-10 08:00 | Prestamo | HER-BVA-01 | 1.00 | Rosa Castillo Díaz | Miguel Paredes León | 2 |
+| 2026-11-10 08:05 | Salida | GAS-507-01 | 25.00 | Rosa Castillo Díaz | Miguel Paredes León | 2 |
+| 2026-11-10 08:05 | Salida | MAT-ACE-01 | 2.00 | Rosa Castillo Díaz | Miguel Paredes León | 2 |
+| 2026-11-11 15:00 | Devolucion | GAS-507-01 | 3.00 | Miguel Paredes León | Rosa Castillo Díaz | 2 |
+| 2026-11-11 15:05 | Devolucion | HER-MAN-01 | 1.00 | Miguel Paredes León | Rosa Castillo Díaz | 2 |
+| 2026-11-11 15:05 | Devolucion | HER-BVA-01 | 1.00 | Miguel Paredes León | Rosa Castillo Díaz | 2 |
+
+##### C7. Stock contra kardex
+
+**Esperado:** `stock_actual` igual a la suma firmada de los movimientos (diferencia 0) en todos los artículos.
+
+| `codigo` | `tipo` | `stock_actual` | `stock_minimo` | `saldo_kardex` | `diferencia` | `alerta` |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| GAS-507-01 | Gas | 38.00 | 20.00 | 38.00 | 0.00 | OK |
+| HER-BVA-01 | Herramienta | 1.00 | 1.00 | 1.00 | 0.00 | OK |
+| HER-MAN-01 | Herramienta | 2.00 | 1.00 | 2.00 | 0.00 | OK |
+| MAT-ACE-01 | Material | 4.00 | 2.00 | 4.00 | 0.00 | OK |
+| REP-FSD-02 | Repuesto | 3.00 | 2.00 | 3.00 | 0.00 | OK |
+| REP-VET-01 | Repuesto | 1.00 | 1.00 | 1.00 | 0.00 | OK |
+
+##### C8. Consumo neto por trabajo
+
+**Esperado:** el trabajo 1 consume 1 válvula y 2 filtros; el trabajo 2, 22 kg de R-507 y 2 galones de aceite; las herramientas prestadas vuelven (neto 0).
+
+| `id_trabajo` | `codigo` | `tipo` | `entregado` | `devuelto` | `neto` |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| 1 | REP-FSD-02 | Repuesto | 3.00 | 1.00 | 2.00 |
+| 1 | REP-VET-01 | Repuesto | 1.00 | 0.00 | 1.00 |
+| 2 | GAS-507-01 | Gas | 25.00 | 3.00 | 22.00 |
+| 2 | HER-BVA-01 | Herramienta | 1.00 | 1.00 | 0.00 |
+| 2 | HER-MAN-01 | Herramienta | 1.00 | 1.00 | 0.00 |
+| 2 | MAT-ACE-01 | Material | 2.00 | 0.00 | 2.00 |
+
+##### C9. Pruebas por intento
+
+**Esperado:** temperatura no conforme en el intento 1 (0.80 °C) y conforme en el intento 2 (-1.20 °C), dentro del rango [-2.00; -0.50]; presión y caudal conformes.
+
+| `id_trabajo` | `tipo_prueba` | `numero_intento` | `valor_medido` | `unidad` | `valor_minimo` | `valor_maximo` | `resultado` | `fecha` |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 2 | Prueba de presión | 1 | 16.20 | bar | 14.00 | 18.00 | Conforme | 2026-11-12 |
+| 2 | Prueba de temperatura | 1 | 0.80 | °C | -2.00 | -0.50 | No conforme | 2026-11-11 |
+| 2 | Prueba de temperatura | 2 | -1.20 | °C | -2.00 | -0.50 | Conforme | 2026-11-12 |
+| 3 | Prueba de caudal | 1 | 52.00 | m3/h | 48.00 | 60.00 | Conforme | 2026-11-25 |
+
+##### C10. Evidencias y su origen
+
+**Esperado:** 7 evidencias, todas con origen.
+
+| `id_evidencia` | `tipo` | `origen` | `descripcion` |
+| :--- | :--- | :--- | :--- |
+| 1 | Fotografia | Inspeccion 1 | Válvula de expansión con escarcha irregular |
+| 2 | Fotografia | Avance 2 | Válvula y filtros instalados |
+| 3 | Medicion | Prueba 1 | Registro de temperatura, intento 1 |
+| 4 | Medicion | Prueba 2 | Registro de temperatura, intento 2 |
+| 5 | Documento | Obs. SSOMA 2 | Acta de observación SSOMA firmada |
+| 6 | Fotografia | Inspeccion 2 | Incrustaciones en el intercambiador de RSW |
+| 7 | Fotografia | Avance 5 | Línea aislada a la espera de la válvula |
+
+##### C11. Pago y cierre
+
+**Esperado:** OS-2026-0018 con S/ 5770.20 aprobados y pagados, informe conforme y orden cerrada; OS-2026-0021 en ejecución con el adelanto.
+
+| `numero` | `estado` | `total_aprobado` | `pagado_verificado` | `pagos` | `conformidad_informe` | `fecha_cierre` |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| OS-2026-0018 | Cerrada | 5770.20 | 5770.20 | 2 | Conforme | 2026-11-16 |
+| OS-2026-0021 | En ejecucion | 2666.80 | 1333.40 | 1 | NULL | NULL |
+
+##### C12. Aislamiento entre inquilinos
+
+**Esperado:** cada inquilino solo ve sus filas, aunque ambos registran al mismo cliente con el mismo RUC.
+
+| `inquilino` | `clientes` | `ordenes` | `articulos` |
+| :--- | :--- | :--- | :--- |
+| 1 | 2 | 2 | 6 |
+| 2 | 1 | 1 | 2 |
+
+<p align="center"><img src="evidencias/captura_03_recepciones_stock_cierre.png" alt="Salida de los bloques C5, C7 y C11" width="100%"></p>
+
+*Figura: salida de consola de C5, C7 y C11 en el equipo `Len`, generada a partir de la salida real de `sqlcmd`.*
+
+<p align="center"><img src="evidencias/captura_04_kardex_entrega_recepcion.png" alt="Salida del bloque C6" width="100%"></p>
+
+*Figura: kardex con quién entrega y quién recibe cada movimiento (bloque C6).*
+
+#### Pruebas negativas de integridad
+
+Cada caso se ejecuta dentro de una transacción que siempre se revierte, de modo que el script no altera los datos. N1 y N3 son los dos casos que la evaluación parcial mostró como aceptados; ahora el motor los rechaza. P1 y P2 son controles positivos para comprobar que las reglas no bloquean operaciones válidas.
+
+| `codigo` | `caso` | `esperado` | `obtenido` | `verificacion` | `error` | `regla que actuó` |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| P1 | Solicitud coherente (cliente, representante y embarcación del mismo cliente) | ACEPTADA | ACEPTADA | OK | NULL | - |
+| P2 | Evidencia ligada a una prueba | ACEPTADA | ACEPTADA | OK | NULL | - |
+| N1 | Solicitud con representante de otro cliente (caso de la EP) | RECHAZADA | RECHAZADA | OK | 547 | fk_solicitud_representante |
+| N2 | Solicitud con embarcación de otro cliente | RECHAZADA | RECHAZADA | OK | 547 | fk_solicitud_embarcacion |
+| N3 | Evidencia sin inspección, avance, prueba ni observación (caso de la EP) | RECHAZADA | RECHAZADA | OK | 547 | chk_evid_origen |
+| N4 | Salida con la misma persona entregando y recibiendo | RECHAZADA | RECHAZADA | OK | 547 | chk_mov_entrega_recibe |
+| N5 | Salida sin persona que recibe | RECHAZADA | RECHAZADA | OK | 547 | chk_mov_entrega_recibe |
+| N6 | Ingreso que haría la cantidad recibida mayor que la pedida | RECHAZADA | RECHAZADA | OK | 547 | chk_det_comp_cant_recibida |
+| N7 | Cambiar a mano la cantidad recibida (4 en kardex, se intenta 3) | RECHAZADA | RECHAZADA | OK | 50000 | trigger (RAISERROR) |
+| N8 | Ingreso de un artículo que no es el de la línea de compra | RECHAZADA | RECHAZADA | OK | 547 | fk_mov_det_compra |
+| N9 | Salida de 5 válvulas con stock de 1 | RECHAZADA | RECHAZADA | OK | 547 | chk_articulo_stock_actual |
+| N10 | Préstamo sin fecha prevista de devolución | RECHAZADA | RECHAZADA | OK | 547 | chk_mov_prestamo_fecha |
+| N11 | Cerrar una orden sin pagos verificados | RECHAZADA | RECHAZADA | OK | 50000 | trigger (RAISERROR) |
+| N12 | Solicitud del inquilino 2 con cliente, representante y nave del inquilino 1 | RECHAZADA | RECHAZADA | OK | 547 | fk_solicitud_cliente |
+| N13 | Sesión del inquilino 2 insertando un empleado del inquilino 1 | RECHAZADA | RECHAZADA | OK | 33504 | RLS: predicado BLOCK |
+
+<p align="center"><img src="evidencias/captura_02_pruebas_integridad.png" alt="Resumen de pruebas de integridad" width="100%"></p>
+
+*Figura: salida de consola del resumen de pruebas de integridad, generada a partir de la salida real de `sqlcmd`.*
+
+#### Inventario en tabla dinámica
+
+`evidencias/inventario_bd_keel.xlsx` contiene el kardex exportado de `BD_Keel` (hoja *Kardex*), el stock registrado en `articulo` (hoja *Stock BD*) y una tabla dinámica de Excel (hoja *Tabla dinamica inventario*) que agrupa por inquilino, tipo de artículo y artículo, con los tipos de movimiento en columnas. La columna *Stock* de la tabla dinámica coincide artículo por artículo con `articulo.stock_actual`, lo que confirma desde una herramienta externa la consulta C7. No hay total general porque sumaría unidades distintas (kg, galones y unidades).
+
+<p align="center"><img src="evidencias/captura_05_tabla_dinamica_excel.png" alt="Tabla dinámica de inventario en Excel" width="80%"></p>
+
+El documento `evidencias/evidencias_bd_keel.docx` reúne las evidencias de ejecución de ambas bases, la tabla dinámica y la correspondencia entre cada observación de la evaluación parcial y su corrección.
+
 ### 4.4.2. Consultas para la base de datos no relacional
+
+Cada integrante implementó tres consultas sobre las colecciones de su módulo en `consultas_bd_keel_nosql.js`. Todas filtran primero por `id_tenant`, igual que la aplicación, y así aprovechan los índices compuestos que empiezan por ese campo (N03 lo comprueba con `explain()`). Usan el *Aggregation Framework* (`$match`, `$unwind`, `$group`, `$project`, `$filter`, `$unionWith`, `$objectToArray`, `$dateDiff`), proyecciones sobre arreglos (`$slice`) y operaciones de actualización atómicas sobre un documento (`$push`, `$set`, `$pop`).
+
+Los resultados son la salida real de la ejecución del 2026-12-09 en el equipo `Len` (MongoDB Server 9.0.8); el texto completo está en `evidencias/salida_consultas_bd_keel_nosql.txt`.
+
+| Código | Integrante | Consulta |
+| :---: | :--- | :--- |
+| N01 | Lenin Castro | Resumen de inspecciones por cliente y nave |
+| N02 | Lenin Castro | Mediciones fuera de rango por tipo de equipo |
+| N03 | Lenin Castro | Historial de inspecciones de una nave y plan de ejecución |
+| N04 | Franz Nuñez | Tablero de avance por orden de servicio |
+| N05 | Franz Nuñez | Último reporte de cada trabajo |
+| N06 | Franz Nuñez | Registro de un avance desde el celular ($push + $set) y su validación |
+| N07 | Roy Puris | Materiales entregados al cliente según el informe |
+| N08 | Roy Puris | Archivos de evidencia por origen ($unionWith) |
+| N09 | Roy Puris | Pruebas del JSON Schema Validation y de los índices únicos |
+| N10 | Dair Ramos | Controles SSOMA abiertos y días abiertos a la fecha de corte |
+| N11 | Dair Ramos | Conformidad de las pruebas al primer intento |
+| N12 | Dair Ramos | Ítems incumplidos del checklist SSOMA dinámico ($objectToArray) |
+
+#### Consultas de Lenin Giomar Castro Aguirre (inspecciones técnicas)
+
+##### N01. Resumen de inspecciones por cliente y nave
+
+**Propósito.** Ver de un vistazo cuántos equipos se revisaron en cada inspección y cuántos quedaron críticos o con observaciones ($filter sobre el arreglo embebido, sin desarmar el documento). **Esperado:** Polar IV 2 equipos (1 crítico, 1 con observaciones); Don Lucho II 2 equipos (0 críticos, 1 con observaciones).
+
+```javascript
+tabla("N01. Inspecciones por cliente y nave (Castro)", keelDb.inspecciones_tecnicas.aggregate([
+  { $match: { id_tenant: TENANT } },
+  { $project: {
+      _id: 0,
+      fecha: "$fecha_inspeccion",
+      cliente: "$cliente_resumen.razon_social",
+      nave: "$embarcacion_resumen.nombre",
+      equipos: { $size: "$equipos_inspeccionados" },
+      criticos: { $size: { $filter: { input: "$equipos_inspeccionados", cond: { $eq: ["$$this.estado_hallazgo", "Critico"] } } } },
+      con_observaciones: { $size: { $filter: { input: "$equipos_inspeccionados", cond: { $eq: ["$$this.estado_hallazgo", "Con observaciones"] } } } },
+      costo: { $concat: ["$costo_inspeccion.moneda", " ", { $toString: "$costo_inspeccion.monto" }] }
+  } },
+  { $sort: { fecha: 1 } }
+]).toArray());
+```
+
+**Resultado obtenido:**
+
+| `fecha` | `cliente` | `nave` | `equipos` | `criticos` | `con_observaciones` | `costo` |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 2026-11-04 10:00 | Pesquera Diamante S.A. | E/P Polar IV | 2 | 1 | 1 | PEN 350 |
+| 2026-11-21 09:30 | Pesquera Bahía Azul S.A.C. | E/P Don Lucho II | 2 | 0 | 1 | PEN 250 |
+
+##### N02. Mediciones fuera de rango por tipo de equipo
+
+**Propósito.** Detectar qué parámetros fallan con más frecuencia en cada tipo de equipo ($unwind de dos niveles sobre el patrón de atributos). **Esperado:** 6 mediciones fuera de rango: compresor (succión, sobrecalentamiento), evaporador (2) e intercambiador RSW (2).
+
+```javascript
+tabla("N02. Mediciones fuera de rango (Castro)", keelDb.inspecciones_tecnicas.aggregate([
+  { $match: { id_tenant: TENANT } },
+  { $unwind: "$equipos_inspeccionados" },
+  { $unwind: "$equipos_inspeccionados.mediciones_tecnicas" },
+  { $match: { "equipos_inspeccionados.mediciones_tecnicas.dentro_de_rango": false } },
+  { $group: {
+      _id: { tipo: "$equipos_inspeccionados.tipo_equipo", parametro: "$equipos_inspeccionados.mediciones_tecnicas.parametro" },
+      veces: { $sum: 1 },
+      ultimo_valor: { $last: { $concat: [{ $toString: "$equipos_inspeccionados.mediciones_tecnicas.valor" }, " ", "$equipos_inspeccionados.mediciones_tecnicas.unidad"] } },
+      rango_normal: { $first: "$equipos_inspeccionados.mediciones_tecnicas.rango_normal" },
+      nave: { $last: "$embarcacion_resumen.nombre" }
+  } },
+  { $project: { _id: 0, tipo_equipo: "$_id.tipo", parametro: "$_id.parametro", veces: 1, ultimo_valor: 1, rango_normal: 1, nave: 1 } },
+  { $sort: { tipo_equipo: 1, parametro: 1 } }
+]).toArray(), ["tipo_equipo", "parametro", "veces", "ultimo_valor", "rango_normal", "nave"]);
+```
+
+**Resultado obtenido:**
+
+| `tipo_equipo` | `parametro` | `veces` | `ultimo_valor` | `rango_normal` | `nave` |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Compresor de refrigeración | Presión de succión | 1 | 1.8 bar | 2.0 a 3.0 bar | E/P Polar IV |
+| Compresor de refrigeración | Sobrecalentamiento | 1 | 14 K | 5 a 8 K | E/P Polar IV |
+| Evaporador de bodega | Diferencia de temperatura del aire | 1 | 9.5 K | 6 a 8 K | E/P Polar IV |
+| Evaporador de bodega | Temperatura de bodega | 1 | 2.3 °C | -2.0 a -0.5 °C | E/P Polar IV |
+| Intercambiador de calor RSW | Caudal de RSW | 1 | 38 m3/h | 48 a 60 m3/h | E/P Don Lucho II |
+| Intercambiador de calor RSW | Salto térmico del agua | 1 | 2.1 K | 3 a 5 K | E/P Don Lucho II |
+
+##### N03. Historial de inspecciones de una nave y plan de ejecución
+
+**Propósito.** La consulta del portal "historial por embarcación" (HU03); con explain() se comprueba que usa el índice compuesto ix_insp_tenant_embarcacion_fecha (IXSCAN) y no recorre la colección. **Esperado:** 1 inspección de la E/P Polar IV; etapa IXSCAN con ese índice.
+
+```javascript
+const filtroN03 = { id_tenant: TENANT, "embarcacion_resumen.id_embarcacion_sql": NumberInt(1) };
+const proyN03 = { _id: 0, fecha_inspeccion: 1, "inspector.nombre_completo": 1, observaciones_generales: 1, alcance_recomendado: 1 };
+tabla("N03. Historial de inspecciones de la E/P Polar IV (Castro)",
+  keelDb.inspecciones_tecnicas.find(filtroN03, proyN03).sort({ fecha_inspeccion: -1 }).toArray()
+    .map((d) => ({ fecha: d.fecha_inspeccion, inspector: d.inspector.nombre_completo, observaciones: d.observaciones_generales, alcance: d.alcance_recomendado })));
+function etapas(plan) {
+  const r = [];
+  (function walk(p) { if (!p) return; r.push(p.stage + (p.indexName ? "(" + p.indexName + ")" : "")); walk(p.inputStage); (p.inputStages || []).forEach(walk); })(plan);
+  return r.join(" <- ");
+}
+const exp = keelDb.inspecciones_tecnicas.find(filtroN03, proyN03).sort({ fecha_inspeccion: -1 }).explain("executionStats");
+tabla("N03. Plan de ejecución (Castro)", [{
+  plan_ganador: etapas(exp.queryPlanner.winningPlan.queryPlan || exp.queryPlanner.winningPlan),
+  documentos_examinados: exp.executionStats.totalDocsExamined,
+  claves_examinadas: exp.executionStats.totalKeysExamined,
+  devueltos: exp.executionStats.nReturned
+}]);
+```
+
+**Resultado obtenido:**
+
+| `fecha` | `inspector` | `observaciones` | `alcance` |
+| :--- | :--- | :--- | :--- |
+| 2026-11-04 10:00 | Carlos Mendoza Quispe | Válvula de expansión con sobrecalentamiento inestable; filtro secador saturado; carga de refrigerante baja. | Cambio de válvula de expansión y filtro secador, Vacío y recarga de R-507, Pruebas de presión y temperatura |
+
+| `plan_ganador` | `documentos_examinados` | `claves_examinadas` | `devueltos` |
+| :--- | :--- | :--- | :--- |
+| PROJECTION_DEFAULT <- FETCH <- IXSCAN(ix_insp_tenant_embarcacion_fecha) | 1 | 1 | 1 |
+
+<p align="center"><img src="evidencias/captura_11_consultas_mongodb_castro.png" alt="Ejecución de las consultas N01 a N03" width="100%"></p>
+
+*Figura: ejecución de N01 a N03 en el equipo `Len`, dibujada a partir de la salida real de `mongosh`.*
+
+#### Consultas de Franz Pool Nuñez Villazana (bitácoras de campo)
+
+##### N04. Tablero de avance por orden de servicio
+
+**Propósito.** Lo que ve el jefe técnico en el celular: trabajos por orden, cuántos terminados o en espera y el avance promedio. **Esperado:** OS-2026-0018 2/2 terminados, 100 %; OS-2026-0021 1/2 terminados, 1 en espera, 65 %.
+
+```javascript
+tabla("N04. Avance por orden (Nunez)", keelDb.bitacoras_campo.aggregate([
+  { $match: { id_tenant: TENANT } },
+  { $group: {
+      _id: "$numero_orden",
+      trabajos: { $sum: 1 },
+      terminados: { $sum: { $cond: [{ $eq: ["$estado_actual", "Terminado"] }, 1, 0] } },
+      en_espera: { $sum: { $cond: [{ $eq: ["$estado_actual", "En espera"] }, 1, 0] } },
+      avance_promedio: { $avg: "$porcentaje_avance_actual" },
+      ultima_actualizacion: { $max: "$ultima_actualizacion" }
+  } },
+  { $project: { _id: 0, orden: "$_id", trabajos: 1, terminados: 1, en_espera: 1, avance_pct: { $round: ["$avance_promedio", 1] }, ultima_actualizacion: 1 } },
+  { $sort: { orden: 1 } }
+]).toArray(), ["orden", "trabajos", "terminados", "en_espera", "avance_pct", "ultima_actualizacion"]);
+```
+
+**Resultado obtenido:**
+
+| `orden` | `trabajos` | `terminados` | `en_espera` | `avance_pct` | `ultima_actualizacion` |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| OS-2026-0018 | 2 | 2 | 0 | 100 | 2026-11-12 18:00 |
+| OS-2026-0021 | 2 | 1 | 1 | 65 | 2026-11-26 11:00 |
+
+##### N05. Último reporte de cada trabajo
+
+**Propósito.** Mostrar solo el registro más reciente de la bitácora sin traer todo el arreglo (proyección $slice: -1). **Esperado:** 4 trabajos del inquilino 1; el trabajo 4 en espera al 30 %.
+
+```javascript
+tabla("N05. Ultimo reporte por trabajo (Nunez)",
+  keelDb.bitacoras_campo.find(
+    { id_tenant: TENANT },
+    { _id: 0, numero_orden: 1, id_trabajo_sql: 1, estado_actual: 1, registros_avance: { $slice: -1 } }
+  ).sort({ numero_orden: 1, id_trabajo_sql: 1 }).toArray()
+   .map((d) => ({ orden: d.numero_orden, trabajo: d.id_trabajo_sql, estado: d.estado_actual,
+                  fecha: d.registros_avance[0].fecha_hora, tecnico: d.registros_avance[0].tecnico,
+                  avance: d.registros_avance[0].porcentaje_avance, reporte: d.registros_avance[0].descripcion })));
+```
+
+**Resultado obtenido:**
+
+| `orden` | `trabajo` | `estado` | `fecha` | `tecnico` | `avance` | `reporte` |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| OS-2026-0018 | 1 | Terminado | 2026-11-09 17:00 | Luis Huamán Torres | 100 | Válvula y filtros instalados; uniones soldadas y aisladas. |
+| OS-2026-0018 | 2 | Terminado | 2026-11-12 18:00 | Miguel Paredes León | 100 | Vacío, recarga de 22 kg de R-507 y cambio de aceite; pruebas conformes en el segundo intento. |
+| OS-2026-0021 | 3 | Terminado | 2026-11-25 16:30 | Luis Huamán Torres | 100 | Intercambiador limpio y empaquetaduras nuevas; sin fugas. |
+| OS-2026-0021 | 4 | En espera | 2026-11-26 11:00 | Miguel Paredes León | 30 | Línea aislada y válvula antigua retirada; se espera el repuesto. |
+
+##### N06. Registro de un avance desde el celular ($push + $set) y su validación
+
+**Propósito.** El técnico agrega un reporte a la bitácora en una sola operación atómica sobre el documento; un porcentaje de 130 lo rechaza el validador. Al final se deshace el cambio ($pop y $set). **Esperado:** el primer updateOne modifica 1 documento (trabajo 4 pasa a En ejecucion, 60 %); el segundo falla con "Document failed validation".
+
+```javascript
+const filtroN06 = { id_tenant: TENANT, id_orden_sql: NumberInt(2), id_trabajo_sql: NumberInt(4) };
+const antesN06 = keelDb.bitacoras_campo.findOne(filtroN06, { _id: 0, estado_actual: 1, porcentaje_avance_actual: 1, ultima_actualizacion: 1, n: { $size: "$registros_avance" } });
+const filasN06 = [];
+let r = keelDb.bitacoras_campo.updateOne(filtroN06, {
+  $push: { registros_avance: {
+    fecha_hora: ISODate("2026-11-28T10:00:00-05:00"), id_empleado_sql: NumberInt(4), tecnico: "Miguel Paredes León",
+    descripcion: "Válvula recibida e instalada; falta soldar.", estado_reportado: "En ejecucion", porcentaje_avance: 60,
+    ubicacion_muelle: "Muelle de Chimbote, zona de reparaciones", fotos_urls: [] } },
+  $set: { estado_actual: "En ejecucion", porcentaje_avance_actual: 60, ultima_actualizacion: ISODate("2026-11-28T10:00:00-05:00") }
+});
+let d = keelDb.bitacoras_campo.findOne(filtroN06, { _id: 0, estado_actual: 1, porcentaje_avance_actual: 1, n: { $size: "$registros_avance" } });
+filasN06.push({ operacion: "Agregar reporte al 60 %", resultado: "modificados " + r.modifiedCount, estado: d.estado_actual, avance: d.porcentaje_avance_actual, reportes: d.n });
+try {
+  keelDb.bitacoras_campo.updateOne(filtroN06, { $set: { porcentaje_avance_actual: 130 } });
+  filasN06.push({ operacion: "Fijar avance en 130 %", resultado: "ACEPTADA (no esperado)" });
+} catch (e) {
+  filasN06.push({ operacion: "Fijar avance en 130 %", resultado: "RECHAZADA: " + (e.errmsg || e.message).split(":: ").pop().split(".")[0], estado: "-", avance: "-", reportes: "-" });
+}
+keelDb.bitacoras_campo.updateOne(filtroN06, { $pop: { registros_avance: 1 },
+  $set: { estado_actual: antesN06.estado_actual, porcentaje_avance_actual: antesN06.porcentaje_avance_actual, ultima_actualizacion: antesN06.ultima_actualizacion } });
+d = keelDb.bitacoras_campo.findOne(filtroN06, { _id: 0, estado_actual: 1, porcentaje_avance_actual: 1, n: { $size: "$registros_avance" } });
+filasN06.push({ operacion: "Deshacer ($pop y $set)", resultado: "restaurado", estado: d.estado_actual, avance: d.porcentaje_avance_actual, reportes: d.n });
+tabla("N06. Registro de avance con $push (Nunez)", filasN06, ["operacion", "resultado", "estado", "avance", "reportes"]);
+```
+
+**Resultado obtenido:**
+
+| `operacion` | `resultado` | `estado` | `avance` | `reportes` |
+| :--- | :--- | :--- | :--- | :--- |
+| Agregar reporte al 60 % | modificados 1 | En ejecucion | 60 | 2 |
+| Fijar avance en 130 % | RECHAZADA: Document failed validation | - | - | - |
+| Deshacer ($pop y $set) | restaurado | En espera | 30 | 1 |
+
+<p align="center"><img src="evidencias/captura_12_consultas_mongodb_nunez.png" alt="Ejecución de las consultas N04 a N06" width="100%"></p>
+
+*Figura: ejecución de N04 a N06 en el equipo `Len`, dibujada a partir de la salida real de `mongosh`.*
+
+#### Consultas de Roy Farid Puris Ricaldi (materiales, evidencias y validación)
+
+##### N07. Materiales entregados al cliente según el informe
+
+**Propósito.** Lo que el portal del cliente muestra como "repuestos y materiales usados" (patrón Subset): se lee del informe sin ir al kardex. **Esperado:** 4 materiales de OS-2026-0018: 1 válvula, 2 filtros, 2 galones de aceite y 22 kg de R-507 (coincide con el consumo neto del kardex SQL).
+
+```javascript
+tabla("N07. Materiales por informe (Puris)", keelDb.informes_tecnicos.aggregate([
+  { $match: { id_tenant: TENANT } },
+  { $unwind: "$subset_materiales_principales" },
+  { $project: { _id: 0, orden: "$numero_orden", nave: "$cliente_nave.embarcacion",
+                codigo: "$subset_materiales_principales.codigo_articulo",
+                descripcion: "$subset_materiales_principales.descripcion",
+                cantidad: "$subset_materiales_principales.cantidad",
+                unidad: "$subset_materiales_principales.unidad" } },
+  { $sort: { orden: 1, codigo: 1 } }
+]).toArray(), ["orden", "nave", "codigo", "descripcion", "cantidad", "unidad"]);
+```
+
+**Resultado obtenido:**
+
+| `orden` | `nave` | `codigo` | `descripcion` | `cantidad` | `unidad` |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| OS-2026-0018 | E/P Polar IV | GAS-507-01 | Refrigerante R-507 | 22 | kg |
+| OS-2026-0018 | E/P Polar IV | MAT-ACE-01 | Aceite POE para refrigeración | 2 | galón |
+| OS-2026-0018 | E/P Polar IV | REP-FSD-02 | Filtro secador DML 165 | 2 | unidad |
+| OS-2026-0018 | E/P Polar IV | REP-VET-01 | Válvula de expansión termostática Danfoss TES5 | 1 | unidad |
+
+##### N08. Archivos de evidencia por origen ($unionWith)
+
+**Propósito.** Inventario de fotos y documentos guardados en las dos colecciones de campo, para auditar que cada inspección y cada reporte tenga su respaldo. **Esperado:** 2 fotos de inspección y 2 fotos de reportes de avance; los demás reportes no tienen foto.
+
+```javascript
+tabla("N08. Archivos de evidencia por origen (Puris)", keelDb.inspecciones_tecnicas.aggregate([
+  { $match: { id_tenant: TENANT } },
+  { $unwind: "$evidencias" },
+  { $project: { _id: 0, origen: { $concat: ["Inspección ", { $toString: "$id_inspeccion_sql" }] }, nave: "$embarcacion_resumen.nombre",
+                fecha: "$evidencias.fecha_captura", archivo: "$evidencias.archivo_url" } },
+  { $unionWith: { coll: "bitacoras_campo", pipeline: [
+      { $match: { id_tenant: TENANT } },
+      { $unwind: "$registros_avance" },
+      { $unwind: "$registros_avance.fotos_urls" },
+      { $project: { _id: 0, origen: { $concat: ["Bitácora ", "$numero_orden", " / trabajo ", { $toString: "$id_trabajo_sql" }] },
+                    nave: null, fecha: "$registros_avance.fecha_hora", archivo: "$registros_avance.fotos_urls" } }
+  ] } },
+  { $sort: { fecha: 1 } }
+]).toArray(), ["origen", "fecha", "archivo"]);
+```
+
+**Resultado obtenido:**
+
+| `origen` | `fecha` | `archivo` |
+| :--- | :--- | :--- |
+| Inspección 1 | 2026-11-04 10:30 | https://files.keel.pe/friomarino/os18/insp-valvula.jpg |
+| Bitácora OS-2026-0018 / trabajo 1 | 2026-11-09 17:00 | https://files.keel.pe/friomarino/os18/avance-100.jpg |
+| Inspección 2 | 2026-11-21 09:45 | https://files.keel.pe/friomarino/os21/insp-intercambiador.jpg |
+| Bitácora OS-2026-0021 / trabajo 4 | 2026-11-26 11:00 | https://files.keel.pe/friomarino/os21/avance-30.jpg |
+
+##### N09. Pruebas del JSON Schema Validation y de los índices únicos
+
+**Propósito.** Comprobar que MongoDB rechaza los documentos que romperían las reglas de 3.4.2 (cada intento que entrara se borra de inmediato). **Esperado:** los 5 casos RECHAZADOS.
+
+```javascript
+const casosN09 = [
+  { caso: "Bitácora sin id_tenant", regla: "required", col: "bitacoras_campo",
+    doc: { id_orden_sql: NumberInt(9), numero_orden: "OS-2026-0099", id_trabajo_sql: NumberInt(99), especialidad: "Refrigeración",
+           responsable: { id_empleado_sql: NumberInt(3), nombre_completo: "Luis Huamán Torres" }, estado_actual: "Pendiente",
+           porcentaje_avance_actual: 0, ultima_actualizacion: new Date() } },
+  { caso: "Bitácora con estado 'Cancelado'", regla: "enum de estado_actual", col: "bitacoras_campo",
+    doc: { id_tenant: TENANT, id_orden_sql: NumberInt(9), numero_orden: "OS-2026-0099", id_trabajo_sql: NumberInt(99), especialidad: "Refrigeración",
+           responsable: { id_empleado_sql: NumberInt(3), nombre_completo: "Luis Huamán Torres" }, estado_actual: "Cancelado",
+           porcentaje_avance_actual: 0, ultima_actualizacion: new Date() } },
+  { caso: "Número de orden con formato inválido", regla: "pattern de numero_orden", col: "bitacoras_campo",
+    doc: { id_tenant: TENANT, id_orden_sql: NumberInt(9), numero_orden: "orden 99", id_trabajo_sql: NumberInt(99), especialidad: "Refrigeración",
+           responsable: { id_empleado_sql: NumberInt(3), nombre_completo: "Luis Huamán Torres" }, estado_actual: "Pendiente",
+           porcentaje_avance_actual: 0, ultima_actualizacion: new Date() } },
+  { caso: "Inspección con RUC de 10 dígitos y sin equipos", regla: "pattern de ruc, minItems", col: "inspecciones_tecnicas",
+    doc: { id_tenant: TENANT, id_inspeccion_sql: NumberInt(99), id_solicitud_sql: NumberInt(99), fecha_inspeccion: new Date(),
+           cliente_resumen: { id_cliente_sql: NumberInt(1), razon_social: "Pesquera Diamante S.A.", ruc: "2015947314" },
+           embarcacion_resumen: { id_embarcacion_sql: NumberInt(1), nombre: "E/P Polar IV", matricula: "CO-21458-PM", puerto_base: "Callao" },
+           inspector: { id_empleado_sql: NumberInt(2), nombre_completo: "Carlos Mendoza Quispe" }, equipos_inspeccionados: [],
+           observaciones_generales: "x", costo_inspeccion: { monto: 0, moneda: "PEN" } } },
+  { caso: "Segunda bitácora para el mismo trabajo", regla: "índice único uq_bitacora_tenant_orden_trabajo", col: "bitacoras_campo",
+    doc: { id_tenant: TENANT, id_orden_sql: NumberInt(1), numero_orden: "OS-2026-0018", id_trabajo_sql: NumberInt(1), especialidad: "Refrigeración",
+           responsable: { id_empleado_sql: NumberInt(3), nombre_completo: "Luis Huamán Torres" }, estado_actual: "Pendiente",
+           porcentaje_avance_actual: 0, ultima_actualizacion: new Date() } }
+];
+tabla("N09. Validacion de esquema e indices unicos (Puris)", casosN09.map((c) => {
+  try {
+    const ins = keelDb.getCollection(c.col).insertOne(c.doc);
+    keelDb.getCollection(c.col).deleteOne({ _id: ins.insertedId });
+    return { caso: c.caso, esperado: "RECHAZADA", obtenido: "ACEPTADA", verificacion: "FALLA", regla: c.regla, codigo: "-" };
+  } catch (e) {
+    return { caso: c.caso, esperado: "RECHAZADA", obtenido: "RECHAZADA", verificacion: "OK", regla: c.regla, codigo: e.code };
+  }
+}), ["caso", "esperado", "obtenido", "verificacion", "codigo", "regla"]);
+```
+
+**Resultado obtenido:**
+
+| `caso` | `esperado` | `obtenido` | `verificacion` | `codigo` | `regla` |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Bitácora sin id_tenant | RECHAZADA | RECHAZADA | OK | 121 | required |
+| Bitácora con estado 'Cancelado' | RECHAZADA | RECHAZADA | OK | 121 | enum de estado_actual |
+| Número de orden con formato inválido | RECHAZADA | RECHAZADA | OK | 121 | pattern de numero_orden |
+| Inspección con RUC de 10 dígitos y sin equipos | RECHAZADA | RECHAZADA | OK | 121 | pattern de ruc, minItems |
+| Segunda bitácora para el mismo trabajo | RECHAZADA | RECHAZADA | OK | 11000 | índice único uq_bitacora_tenant_orden_trabajo |
+
+<p align="center"><img src="evidencias/captura_13_consultas_mongodb_puris.png" alt="Ejecución de las consultas N07 a N09" width="100%"></p>
+
+*Figura: ejecución de N07 a N09 en el equipo `Len`, dibujada a partir de la salida real de `mongosh`.*
+
+#### Consultas de Dair David Ramos Jacay (SSOMA y calidad)
+
+##### N10. Controles SSOMA abiertos y días abiertos a la fecha de corte
+
+**Propósito.** Pendientes de seguridad que bloquean trabajos ($dateDiff). **Esperado:** 1 abierto en OS-2026-0021, riesgo de caída en la escotilla, 2 días.
+
+```javascript
+tabla("N10. Controles SSOMA abiertos (Ramos)", keelDb.bitacoras_campo.aggregate([
+  { $match: { id_tenant: TENANT, "controles_ssoma.estado": "Abierta" } },
+  { $unwind: "$controles_ssoma" },
+  { $match: { "controles_ssoma.estado": "Abierta" } },
+  { $project: { _id: 0, orden: "$numero_orden", trabajo: "$id_trabajo_sql", estado_trabajo: "$estado_actual",
+                riesgo: "$controles_ssoma.riesgo", accion: "$controles_ssoma.accion_requerida",
+                dias_abierto: { $dateDiff: { startDate: "$controles_ssoma.fecha", endDate: CORTE, unit: "day", timezone: "-05:00" } },
+                responsable: "$controles_ssoma.responsable_ssoma" } },
+  { $sort: { dias_abierto: -1 } }
+]).toArray(), ["orden", "trabajo", "estado_trabajo", "riesgo", "dias_abierto", "responsable", "accion"]);
+```
+
+**Resultado obtenido:**
+
+| `orden` | `trabajo` | `estado_trabajo` | `riesgo` | `dias_abierto` | `responsable` | `accion` |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| OS-2026-0021 | 4 | En espera | Caída a distinto nivel en la escotilla de la bodega | 2 | Elena Vargas Chávez | Instalar baranda provisional y señalizar antes de reanudar. |
+
+##### N11. Conformidad de las pruebas al primer intento
+
+**Propósito.** Indicador de retrabajo por tipo de prueba, calculado sobre los intentos guardados en cada bitácora. **Esperado:** temperatura 0 % al primer intento (2 intentos); presión y caudal 100 % (igual que la consulta relacional Q16).
+
+```javascript
+tabla("N11. Pruebas conformes al primer intento (Ramos)", keelDb.bitacoras_campo.aggregate([
+  { $match: { id_tenant: TENANT } },
+  { $unwind: "$pruebas_tecnicas" },
+  { $group: {
+      _id: { tipo: "$pruebas_tecnicas.tipo_prueba", trabajo: "$id_trabajo_sql", parametro: "$pruebas_tecnicas.parametro" },
+      intentos: { $max: "$pruebas_tecnicas.numero_intento" },
+      ok_primero: { $max: { $cond: [{ $and: [{ $eq: ["$pruebas_tecnicas.numero_intento", 1] }, { $eq: ["$pruebas_tecnicas.resultado", "Conforme"] }] }, 1, 0] } }
+  } },
+  { $group: { _id: "$_id.tipo", pruebas: { $sum: 1 }, conformes_primer_intento: { $sum: "$ok_primero" }, max_intentos: { $max: "$intentos" } } },
+  { $project: { _id: 0, tipo_prueba: "$_id", pruebas: 1, conformes_primer_intento: 1,
+                primer_intento_pct: { $round: [{ $multiply: [100, { $divide: ["$conformes_primer_intento", "$pruebas"] }] }, 1] }, max_intentos: 1 } },
+  { $sort: { primer_intento_pct: 1, tipo_prueba: 1 } }
+]).toArray(), ["tipo_prueba", "pruebas", "conformes_primer_intento", "primer_intento_pct", "max_intentos"]);
+```
+
+**Resultado obtenido:**
+
+| `tipo_prueba` | `pruebas` | `conformes_primer_intento` | `primer_intento_pct` | `max_intentos` |
+| :--- | :--- | :--- | :--- | :--- |
+| Prueba de temperatura | 1 | 0 | 0 | 2 |
+| Prueba de caudal | 1 | 1 | 100 | 1 |
+| Prueba de presión | 1 | 1 | 100 | 1 |
+
+##### N12. Ítems incumplidos del checklist SSOMA dinámico ($objectToArray)
+
+**Propósito.** Cada riesgo tiene su propio checklist (patrón polimórfico); esta consulta lo convierte en pares clave-valor para listar los ítems en false sin conocer de antemano sus nombres. **Esperado:** guantes criogénicos (OS-2026-0018, cerrado) y baranda y señalización (OS-2026-0021, abierto).
+
+```javascript
+tabla("N12. Items incumplidos del checklist SSOMA (Ramos)", keelDb.bitacoras_campo.aggregate([
+  { $match: { id_tenant: TENANT } },
+  { $unwind: "$controles_ssoma" },
+  { $project: { _id: 0, orden: "$numero_orden", riesgo: "$controles_ssoma.riesgo", estado: "$controles_ssoma.estado",
+                items: { $objectToArray: "$controles_ssoma.checklist_dinamico" } } },
+  { $unwind: "$items" },
+  { $match: { "items.v": false } },
+  { $project: { orden: 1, riesgo: 1, item_incumplido: "$items.k", estado_control: "$estado" } },
+  { $sort: { orden: 1, item_incumplido: 1 } }
+]).toArray(), ["orden", "riesgo", "item_incumplido", "estado_control"]);
+
+print("Consultas de BD_Keel_NoSQL completadas.");
+```
+
+**Resultado obtenido:**
+
+| `orden` | `riesgo` | `item_incumplido` | `estado_control` |
+| :--- | :--- | :--- | :--- |
+| OS-2026-0018 | Quemaduras por contacto con gas a baja temperatura | guantes_criogenicos | Cerrada |
+| OS-2026-0021 | Caída a distinto nivel en la escotilla de la bodega | baranda_instalada | Abierta |
+| OS-2026-0021 | Caída a distinto nivel en la escotilla de la bodega | senalizacion_colocada | Abierta |
+
+<p align="center"><img src="evidencias/captura_14_consultas_mongodb_ramos.png" alt="Ejecución de las consultas N10 a N12" width="100%"></p>
+
+*Figura: ejecución de N10 a N12 en el equipo `Len`, dibujada a partir de la salida real de `mongosh`.*
 
 # Conclusiones
 
 ## Conclusiones y recomendaciones
 
+### Conclusiones
+
+1. **El modelo relacional sostiene la operación transaccional de Keel.** Las 25 tablas de `BD_Keel` cubren el ciclo completo de una reparación naval, desde la solicitud hasta el cierre con pago, y la carga de dos reparaciones (una cerrada y otra en curso) lo recorre sin atajos. Las 20 consultas de la sección 4.4.1 responden preguntas reales de cada módulo sobre esos datos.
+2. **Las reglas de negocio quedaron en el motor, no solo en la aplicación.** Las FK compuestas impiden mezclar clientes, representantes y naves; el trigger del kardex calcula stock, cantidades recibidas y estado de las compras; y el trigger de cierre impide cerrar una orden sin cobrar. Las 13 pruebas negativas demuestran que los casos señalados en la evaluación parcial ahora se rechazan.
+3. **El aislamiento multi-inquilino es verificable.** Con `id_tenant` en cada clave única y en cada FK, más la política RLS, dos empresas pueden registrar el mismo RUC y el mismo número de orden sin verse entre sí (C12 y N13).
+4. **MongoDB complementa a SQL Server en lo que el modelo relacional representa mal.** Las inspecciones con mediciones variables, las bitácoras de campo con fotos y checklists SSOMA distintos por riesgo, y el informe técnico como documento de lectura se guardan como documentos; el `$jsonSchema` en modo `strict`/`error` conserva la calidad de los datos, como lo comprueba N09. Esta conclusión coincide con la literatura: ninguno de los dos modelos reemplaza al otro y cada uno tiene ventajas en escenarios concretos (Khan et al., 2023; Bernal y Molina, 2022).
+5. **Ambas bases cuentan la misma historia.** Los campos `*_sql` de cada documento apuntan a su fila maestra, y los datos de prueba de MongoDB son los mismos del escenario relacional, así que una consulta puede pasar de una base a otra sin búsquedas por texto.
+6. **Los procedimientos y funciones encapsulan reglas reutilizables.** Los cuatro procedimientos validan con mensajes claros lo que las restricciones rechazarían con un error técnico, y las cuatro funciones calculan avance, saldo, historial y kardex de la misma forma en cualquier consulta.
+
+### Recomendaciones
+
+1. **Llevar los procedimientos a la API de Keel.** Las pantallas de registro de solicitudes, avances, salidas de almacén y cierre deberían llamar a los procedimientos almacenados en lugar de escribir directamente en las tablas, para que las validaciones sean las mismas en web y móvil.
+2. **Desplegar MongoDB como réplica.** El servidor de desarrollo es *standalone* y no admite transacciones de varios documentos; en producción conviene un *replica set* para tener transacciones, alta disponibilidad y *change streams* que sincronicen ambas bases.
+3. **Automatizar la sincronización SQL → MongoDB.** Hoy los documentos se cargan por script. En producción, el cierre de un trabajo o la emisión de un informe deberían generar el documento correspondiente desde la aplicación o desde una cola de eventos.
+4. **Medir el rendimiento con volumen.** Los índices están justificados por las consultas, pero conviene repetir los `explain()` y los planes de ejecución de SQL Server con miles de órdenes por inquilino antes del piloto.
+5. **Respaldo y auditoría.** Definir copias programadas de ambas bases y registrar quién modifica pagos, cierres y movimientos de almacén, que son las operaciones con impacto económico.
+
 ## Video About-the-Team
 
-*[Resumen, pauta de secuencias con minutos de inicio (hh:mm:ss), un cuadro representativo y la URL de YouTube.]*
+**Resumen.** *[Completar: síntesis de 3 a 5 líneas del video, en el que cada integrante presenta su rol y lo que aportó a Keel en las entregas del curso.]*
+
+| Inicio (hh:mm:ss) | Secuencia |
+| :---: | :--- |
+| 00:00:00 | *[Presentación del equipo DALERST y del producto Keel]* |
+| *[hh:mm:ss]* | *[Lenin Giomar Castro Aguirre]* |
+| *[hh:mm:ss]* | *[Franz Pool Nuñez Villazana]* |
+| *[hh:mm:ss]* | *[Roy Farid Puris Ricaldi]* |
+| *[hh:mm:ss]* | *[Dair David Ramos Jacay]* |
+| *[hh:mm:ss]* | *[Cierre]* |
+
+*[Cuadro representativo del video: insertar una imagen extraída del video.]*
+
+**URL de YouTube:** *[completar]*
 
 # Bibliografía
 
 Andina. (s. f.). Sima Perú inició proceso de modernización y ampliación de sus astilleros. https://andina.pe/agencia/noticia-sima-peru-inicio-proceso-modernizacion-y-ampliacion-sus-astilleros-869295.aspx
+
+Bernal, M., & Molina, Y. (2022). Test model for database architectures: An assessment for job search engine systems. *Journal of Applied Research and Technology, 20*(3), 306–319. https://doi.org/10.22201/icat.24486736e.2022.20.3.1169
+
+Khan, W., Kumar, T., Zhang, C., Raj, K., Roy, A. M., & Luo, B. (2023). SQL and NoSQL database software architecture performance analysis and assessments—A systematic literature review. *Big Data and Cognitive Computing, 7*(2), 97. https://doi.org/10.3390/bdcc7020097
 
 MundoMarítimo. (2026, 11 de marzo). Puertos de Perú registran más de 20.000 arribos y zarpes de naves en 2025. https://www.mundomaritimo.cl/noticias/editor/55585
 
@@ -2443,10 +4062,66 @@ Proactivo. (s. f.). SNP: El 90 % de la flota pesquera peruana es artesanal y de 
 
 Revista Economía. (s. f.). Expansión naval: Compiten gigantes Hyundai y Fincantieri como astilleros. https://www.revistaeconomia.com/?p=59482
 
-Robbi, S. D., Kristiyono, A. E., Prawoto, A., Evrianto, H. A., Cahyaningtyas, C. K. D., & Nasution, F. (2026). Digitization of the engine room logbook to optimize the planned maintenance system (PMS) and ship inventory control. International Journal of Marine Engineering Innovation and Research, 11(3), 966–972. https://journal.its.ac.id/index.php/ijmeir/article/view/10010
+Robbi, S. D., Kristiyono, A. E., Prawoto, A., Evrianto, H. A., Cahyaningtyas, C. K. D., & Nasution, F. (2026). Digitization of the engine room logbook to optimize the planned maintenance system (PMS) and ship inventory control. *International Journal of Marine Engineering Innovation and Research, 11*(3), 966–972. https://journal.its.ac.id/index.php/ijmeir/article/view/10010
+
+<div style="page-break-before: always;"></div>
 
 # Anexos
 
 ## Anexo A. Videos de exposiciones
 
-*[Enlace del video de cada entrega, indicando a qué entrega corresponde.]*
+| Entrega | Video | URL |
+| :--- | :--- | :--- |
+| Trabajo parcial (TP1) | Exposición del trabajo parcial | *[completar]* |
+| Trabajo final (TF1) | Exposición del trabajo final | *[completar]* |
+| Trabajo final (TF1) | Video About-the-Team | *[completar]* |
+
+<div style="page-break-before: always;"></div>
+
+## Anexo B. Scripts del repositorio
+
+Repositorio: https://github.com/Kardonick/sgbd_grupo2
+
+| Script | Base | Contenido | Sección |
+| :--- | :--- | :--- | :--- |
+| `create_bd_keel.sql` | SQL Server | Creación de `BD_Keel`: tablas, restricciones, índices, triggers y RLS | 4.2.1, 4.3.1 |
+| `carga_datos_bd_keel.sql` | SQL Server | Carga del escenario: dos reparaciones del inquilino 1 y una del inquilino 2 | 4.3.1 |
+| `consultas_bd_keel.sql` | SQL Server | Verificación del escenario (C0–C12) y pruebas negativas de integridad | 4.4.1 |
+| `consultas_integrantes_bd_keel.sql` | SQL Server | Q01–Q20: consultas, procedimientos almacenados y funciones por integrante | 4.4.1 |
+| `create_bd_keel_nosql.js` | MongoDB | Creación de `BD_Keel_NoSQL`: colecciones, `$jsonSchema` e índices | 3.4.2, 4.3.2 |
+| `carga_datos_bd_keel_nosql.js` | MongoDB | Carga de los documentos del mismo escenario | 4.3.2 |
+| `consultas_bd_keel_nosql.js` | MongoDB | N00–N12: consultas por integrante | 4.4.2 |
+
+<div style="page-break-before: always;"></div>
+
+## Anexo C. Evidencias de ejecución
+
+Todas las evidencias están en la carpeta `evidencias/` del repositorio. Las capturas se dibujaron a partir de la salida real de `sqlcmd` y `mongosh`, cuyo texto completo se conserva en los archivos `salida_*.txt`.
+
+| Archivo | Contenido |
+| :--- | :--- |
+| `salida_create_bd_keel.txt`, `salida_carga_datos_bd_keel.txt` | Creación y carga de `BD_Keel` |
+| `salida_consultas_bd_keel.txt` | Resultados de C0–C12 y de las pruebas negativas |
+| `salida_consultas_integrantes_bd_keel.txt` | Resultados de Q01–Q20 |
+| `salida_create_bd_keel_nosql.txt`, `salida_carga_datos_bd_keel_nosql.txt` | Creación y carga de `BD_Keel_NoSQL` |
+| `salida_consultas_bd_keel_nosql.txt` | Resultados de N00–N12 |
+| `captura_01` a `captura_04` | Creación, pruebas de integridad, recepciones y kardex en SQL Server |
+| `captura_05_tabla_dinamica_excel.png` | Tabla dinámica de inventario |
+| `captura_06` a `captura_09` | Consultas SQL de cada integrante |
+| `captura_10_creacion_carga_mongodb.png` | Creación y carga en MongoDB |
+| `captura_11` a `captura_14` | Consultas MongoDB de cada integrante |
+| `inventario_bd_keel.xlsx` | Kardex, stock y tabla dinámica |
+| `evidencias_bd_keel.docx` | Documento de evidencias con todas las capturas |
+
+<div style="page-break-before: always;"></div>
+
+## Anexo D. Correspondencia entre las observaciones de la evaluación parcial y sus correcciones
+
+| Observación de la EP | Corrección | Evidencia |
+| :--- | :--- | :--- |
+| Una solicitud aceptaba un representante o una embarcación de otro cliente | FK compuestas que incluyen `id_cliente` (`fk_solicitud_representante`, `fk_solicitud_embarcacion`) | Pruebas N1, N2 y N12 (sección 4.4.1) |
+| Una evidencia podía registrarse sin origen | Restricción `chk_evid_origen`: exige inspección, avance, prueba u observación SSOMA | Prueba N3 |
+| El movimiento de almacén no distinguía quién entrega y quién recibe | Columnas `id_empleado_entrega` e `id_empleado_recibe` con `chk_mov_entrega_recibe` | Pruebas N4 y N5; consulta C6 |
+| La cantidad recibida de una compra no se contrastaba con el kardex | Trigger `tr_movimiento_almacen_aplicar` que recalcula `cantidad_recibida`, el estado de la compra y el stock | Consultas C5 y C7; pruebas N6 a N9 |
+| Faltaban el script de carga, las consultas y la tabla dinámica | `carga_datos_bd_keel.sql`, `consultas_bd_keel.sql` e `inventario_bd_keel.xlsx` | Secciones 4.3.1 y 4.4.1 |
+| La evidencia no mostraba el equipo donde se ejecutó | Bloque C0 con `SERVERPROPERTY('MachineName')`, `@@SERVERNAME` y `SUSER_SNAME()` | Sección 4.1.1; captura 01 |
