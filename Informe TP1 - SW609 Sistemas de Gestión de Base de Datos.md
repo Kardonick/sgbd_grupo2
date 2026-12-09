@@ -38,7 +38,7 @@ Lima, diciembre de 2026
 | 1.7 | 09/12/2026 | Roy Farid Puris Ricaldi | Segunda reparación en curso en la carga relacional; separación de los scripts NoSQL en creación, carga y consultas con datos coherentes con SQL Server; diagramas físico y de documentos generados desde el catálogo del motor y desde los `$jsonSchema`; scripts de 4.3.2. |
 | 1.8 | 09/12/2026 | Roy Farid Puris Ricaldi | Consultas del TF1: 20 consultas relacionales con 4 procedimientos almacenados y 4 funciones (4.4.1) y 12 consultas MongoDB (4.4.2), cinco y tres por integrante, con evidencia de ejecución. |
 | 1.9 | 09/12/2026 | Roy Farid Puris Ricaldi | Student Outcome, conclusiones y recomendaciones, bibliografía académica y anexos de la entrega final. |
-| 1.10 | 09/12/2026 | Roy Farid Puris Ricaldi | Rediseño del diagrama entidad-relación lógico (3.3.1), del físico (4.2.1) y del diagrama de documentos (4.2.2) con Archify a partir del catálogo de SQL Server y de los `$jsonSchema` de MongoDB. |
+| 1.10 | 09/12/2026 | Roy Farid Puris Ricaldi | Rediseño con Archify del diagrama entidad-relación lógico (3.3.1), del físico (4.2.1) y del diagrama de documentos (4.2.2), a partir de la especificación Mermaid, del catálogo de SQL Server y de los `$jsonSchema` de MongoDB; versión del diagrama físico en ERD Editor (4.2.1). |
 
 *Cada fila lleva un solo autor. Agregar una fila por cada versión relevante (secciones nuevas, correcciones por retroalimentación del docente, etc.).*
 
@@ -2388,6 +2388,16 @@ El diagrama refleja con fidelidad la topología multi-inquilino del modelo de da
 - **Tablas asociativas:** `participacion_trabajo` muestra `PK` y `FK` en `id_trabajo` e `id_empleado`, es decir, una clave primaria compuesta cuyas dos columnas son a la vez FK hacia `trabajo` y `empleado`.
 
 En total el diagrama muestra 25 tablas, 251 columnas y 45 líneas, que con las 24 FK hacia `tenant` y la autorreferencia suman las 70 restricciones `FOREIGN KEY` de la base.
+
+#### Diagrama en ERD Editor (Visual Studio Code)
+
+El enunciado indica la extensión **ERD Editor** de Visual Studio Code para el diagrama físico, así que el mismo modelo se cargó también en esa herramienta. Se usó su función de importación de DDL (*Import SQL DDL*) con las sentencias `CREATE TABLE` y `ALTER TABLE … FOREIGN KEY` de `create_bd_keel.sql`; ERD Editor reconoció las 25 tablas, sus columnas, claves primarias, restricciones `UNIQUE` y las 70 claves foráneas, y después se ordenaron las tablas por módulo, en el mismo orden que el diagrama anterior. El archivo del diagrama es `diagramas/bd_keel.erd.json`: al abrirlo en Visual Studio Code con la extensión ERD Editor (`dineug.vuerd-vscode`) se edita y se exporta directamente.
+
+<p align="center"><img src="images/diagrama-er-fisico-erd-editor.png" alt="Diagrama entidad-relación físico de BD_Keel en ERD Editor" width="100%"></p>
+
+*Figura: diagrama entidad-relación físico de `BD_Keel` en ERD Editor, importado del DDL de `create_bd_keel.sql`.*
+
+En este diagrama la llave dorada marca la clave primaria y la llave roja la clave foránea; junto a cada columna se muestran su tipo, `N-N` (`NOT NULL`) o `NULL`, y `UQ` resaltado cuando la columna forma parte de una restricción `UNIQUE`. A diferencia del diagrama de Archify, aquí sí se dibujan las 24 relaciones hacia `tenant` y la autorreferencia de `trabajo`, por eso hay más líneas.
 
 ##### Procedimiento para visualizar el diagrama en SQL Server Management Studio
 
