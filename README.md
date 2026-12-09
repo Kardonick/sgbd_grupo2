@@ -23,6 +23,7 @@ El informe completo del trabajo final (TF1) está en [`Informe TP1 - SW609 Siste
 | `carga_datos_bd_keel_nosql.js` | Carga de los documentos del mismo escenario |
 | `consultas_bd_keel_nosql.js` | N00–N12: consultas MongoDB por integrante |
 | `images/` | Diagramas lógico, físico y de documentos, y figuras del informe |
+| `presentacion/` | Presentación de la exposición final (TF1) en PowerPoint y PDF, con notas del orador |
 | `evidencias/` | Salidas reales de ejecución, capturas, Excel con tabla dinámica y documento Word de evidencias |
 
 ## Requisitos
