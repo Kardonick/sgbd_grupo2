@@ -38,6 +38,7 @@ Lima, diciembre de 2026
 | 1.7 | 09/12/2026 | Roy Farid Puris Ricaldi | Segunda reparación en curso en la carga relacional; separación de los scripts NoSQL en creación, carga y consultas con datos coherentes con SQL Server; diagramas físico y de documentos generados desde el catálogo del motor y desde los `$jsonSchema`; scripts de 4.3.2. |
 | 1.8 | 09/12/2026 | Roy Farid Puris Ricaldi | Consultas del TF1: 20 consultas relacionales con 4 procedimientos almacenados y 4 funciones (4.4.1) y 12 consultas MongoDB (4.4.2), cinco y tres por integrante, con evidencia de ejecución. |
 | 1.9 | 09/12/2026 | Roy Farid Puris Ricaldi | Student Outcome, conclusiones y recomendaciones, bibliografía académica y anexos de la entrega final. |
+| 1.10 | 09/12/2026 | Roy Farid Puris Ricaldi | Rediseño del diagrama entidad-relación físico (4.2.1) con Archify a partir del catálogo de SQL Server. |
 
 *Cada fila lleva un solo autor. Agregar una fila por cada versión relevante (secciones nuevas, correcciones por retroalimentación del docente, etc.).*
 
@@ -2354,31 +2355,34 @@ Con el propósito de mitigar escaneos completos de tabla (*Table Scans*), optimi
 
 #### Visualización del diagrama entidad-relación físico
 
-A continuación, se presenta el **diagrama entidad-relación físico** de la base de datos `BD_Keel`. Se generó leyendo el catálogo del motor (`sys.tables`, `sys.columns`, `sys.foreign_keys`, `sys.key_constraints`) de la base ya creada por `create_bd_keel.sql`, de modo que cada tabla, tipo de dato y relación dibujada existe tal cual en SQL Server:
+A continuación, se presenta el **diagrama entidad-relación físico** de la base de datos `BD_Keel`. Se generó leyendo el catálogo del motor (`sys.tables`, `sys.columns`, `sys.foreign_keys`, `sys.key_constraints`) de la base ya creada por `create_bd_keel.sql`, de modo que cada tabla, tipo de dato y relación dibujada existe tal cual en SQL Server. Con esos metadatos se armó la especificación del diagrama y se dibujó con **Archify** (v3.3.5, licencia Apache 2.0), una herramienta de código abierto que valida la especificación antes de dibujarla: comprueba que cada `FK` apunte a una tabla y columna existentes y que el texto sea legible. El resultado se exportó a SVG y PNG:
 
-<p align="center"><img src="images/diagrama-er-fisico.png" alt="Diagrama entidad-relación físico de Keel generado en Microsoft SQL Server" width="100%"></p>
+<p align="center"><img src="images/diagrama-er-fisico.png" alt="Diagrama entidad-relación físico de BD_Keel dibujado con Archify a partir del catálogo de SQL Server" width="100%"></p>
 
 #### Descripción y distribución visual de los módulos en el diagrama
 
 El diagrama refleja con fidelidad la topología multi-inquilino del modelo de datos de Keel. Para facilitar su interpretación técnica, la tabla transversal **`tenant`** se articula con los **cinco conglomerados o clústeres funcionales interconectados** que agrupan las 24 tablas operativas:
 
-1. **Clúster Comercial y de Clientes:** Compuesto por `cliente`, `representante`, `embarcacion`, `equipo` y `solicitud`. Este módulo modela el ingreso de las solicitudes comerciales de cada tenant y su vinculación con los activos navales a ser intervenidos. Cada cliente se conecta con cardinalidad 1 a N con sus representantes y sus embarcaciones, las cuales a su vez albergan sus equipos críticos de refrigeración y maquinaria.
+1. **Clúster Comercial y de Clientes:** Compuesto por `cliente`, `representante`, `embarcacion`, `equipo`, `solicitud` e `inspeccion`. Este módulo modela el ingreso de las solicitudes comerciales de cada tenant y su vinculación con los activos navales a ser intervenidos. Cada cliente se conecta con cardinalidad 1 a N con sus representantes y sus embarcaciones, las cuales a su vez albergan sus equipos críticos de refrigeración y maquinaria.
 2. **Clúster de Presupuestos y Cotizaciones:** Nucleado en `cotizacion` y `detalle_cotizacion`. Gobierna la estructura financiera previa al servicio. Se conecta con `solicitud` para reflejar la cotización inicial y con `orden_servicio` mediante una relación bidireccional que permite la facturación de adicionales imprevistos reportados por los técnicos.
 3. **Clúster Operativo y Gestión de Proyectos:** Integrado por `orden_servicio`, `trabajo`, `empleado`, `participacion_trabajo` y `avance_trabajo`. Es el núcleo operativo de Keel. La orden de servicio actúa como entidad ordenadora, dividiéndose en múltiples trabajos técnicos que cuentan con dependencias jerárquicas de precedencia (`id_trabajo_previo`), asignación de cuadrillas con horas trabajadas (`participacion_trabajo`) y reportes móviles de progreso físico con porcentaje de avance (`avance_trabajo`).
 4. **Clúster de Logística, Almacén y Adquisiciones:** Conformado por `articulo`, `movimiento_almacen`, `proveedor`, `orden_compra` y `detalle_compra`. Modela el flujo físico y valorizado de materiales del tenant. La tabla `movimiento_almacen` enlaza el inventario directamente con los trabajos operativos en que son consumidos los repuestos, mientras que `orden_compra` y `detalle_compra` gestionan las reposiciones con proveedores externos ante roturas de stock mínimo.
-5. **Clúster de Calidad, SSOMA, Cierre y Cobranza:** Conformado por `inspeccion`, `prueba`, `observacion_ssoma`, `evidencia`, `informe_tecnico`, `observacion_cliente` y `pago`. Garantiza que ninguna reparación sea entregada o dada por cerrada sin antes contar con protocolos de prueba validados, controles de seguridad ambiental y laboral cerrados, evidencia fotográfica y documental vinculada, informe técnico de conformidad emitido y los pagos debidamente conciliados y verificados por el área administrativa.
+5. **Clúster de Calidad, SSOMA, Cierre y Cobranza:** Conformado por `prueba`, `observacion_ssoma`, `evidencia`, `informe_tecnico`, `observacion_cliente` y `pago`. Garantiza que ninguna reparación sea entregada o dada por cerrada sin antes contar con protocolos de prueba validados, controles de seguridad ambiental y laboral cerrados, evidencia fotográfica y documental vinculada, informe técnico de conformidad emitido y los pagos debidamente conciliados y verificados por el área administrativa.
 
 ##### Simbología del diagrama
 
-- **Marcas de columna:** `PK` clave primaria, `FK` clave foránea, `UQ` parte de una restricción `UNIQUE` y `NN` columna `NOT NULL`, junto al tipo de dato físico (`INT`, `VARCHAR(n)`, `DECIMAL(p,s)`, `DATETIME2`, etc.).
-- **Flechas:** cada flecha es una restricción `FOREIGN KEY` y va de la tabla hija a la tabla padre, con cardinalidad 1:N. Las FK compuestas (`id_tenant` + identificador) se dibujan como una sola relación.
-- **Colores:** cada clúster funcional tiene su color, el mismo que se usa en la descripción anterior.
-- **Relaciones con `tenant`:** las 24 tablas de negocio tienen `FK id_tenant → tenant(id_tenant)`. Esas 24 flechas no se dibujan para no saturar el diagrama; la leyenda superior lo indica.
-- **Tablas asociativas:** `participacion_trabajo` muestra `PK` en `id_trabajo` e `id_empleado`, es decir, una clave primaria compuesta cuyas dos columnas son a la vez FK hacia `trabajo` y `empleado`.
+- **Bandas de color:** cada banda agrupa las tablas de un módulo funcional (Núcleo SaaS, M1 a M5) y lleva su nombre en la esquina superior.
+- **Marcas de columna:** `PK` clave primaria, `FK` clave foránea y `UK` columna que forma parte de una restricción `UNIQUE`. A la derecha va el tipo físico (`int`, `varchar(n)`, `decimal(p,s)`, `datetime2`, etc.), y la palabra `null` marca las columnas que admiten `NULL`; las demás son `NOT NULL`.
+- **Líneas:** cada línea es una restricción `FOREIGN KEY` dibujada en notación pata de gallo (*crow's foot*): la pata múltiple queda en la tabla hija (N) y la barra simple en la tabla padre (1). El círculo indica que ese extremo es opcional: en el lado hijo, que un padre puede no tener hijos; en el lado padre, que la columna FK admite `NULL`. Las FK compuestas (`id_tenant` + identificador) se dibujan como una sola relación.
+- **Relaciones con `tenant`:** las 24 tablas de negocio tienen `FK id_tenant → tenant(id_tenant)`. Esas 24 líneas no se dibujan para no saturar el diagrama; la columna `id_tenant` aparece marcada como `FK` en cada tabla.
+- **Autorreferencia:** `trabajo.id_trabajo_previo` es una `FK` hacia la propia tabla `trabajo` (precedencia entre trabajos); se muestra como columna `FK` y no como línea.
+- **Tablas asociativas:** `participacion_trabajo` muestra `PK` y `FK` en `id_trabajo` e `id_empleado`, es decir, una clave primaria compuesta cuyas dos columnas son a la vez FK hacia `trabajo` y `empleado`.
+
+En total el diagrama muestra 25 tablas, 251 columnas y 45 líneas, que con las 24 FK hacia `tenant` y la autorreferencia suman las 70 restricciones `FOREIGN KEY` de la base.
 
 ##### Procedimiento para visualizar el diagrama en SQL Server Management Studio
 
-El repositorio incluye también la versión vectorial `images/diagrama-er-fisico.svg`. Para revisar las mismas relaciones de forma interactiva en SQL Server Management Studio:
+El repositorio incluye también la versión vectorial `images/diagrama-er-fisico.svg` y la versión interactiva `images/diagrama-er-fisico.html`, que se abre en cualquier navegador y permite resaltar cada tabla con sus relaciones, cambiar a tema oscuro y recorrer los módulos. Para revisar las mismas relaciones de forma interactiva en SQL Server Management Studio:
 1. Iniciar **SSMS** y autenticarse en la instancia local donde se ejecutó el script (en la verificación de este informe, `Len\SQLEXPRESS`).
 2. En el panel del Explorador de Objetos (*Object Explorer*), expandir el nodo `Databases` $\rightarrow$ `BD_Keel`.
 3. Desplegar la carpeta **Database Diagrams**. Al acceder por primera vez, aceptar el cuadro de diálogo del motor para crear los objetos de soporte del sistema (`dbo.sysdiagrams`).
