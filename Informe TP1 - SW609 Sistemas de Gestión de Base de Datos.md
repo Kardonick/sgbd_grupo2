@@ -4050,11 +4050,11 @@ print("Consultas de BD_Keel_NoSQL completadas.");
 
 Andina. (s. f.). Sima Perú inició proceso de modernización y ampliación de sus astilleros. https://andina.pe/agencia/noticia-sima-peru-inicio-proceso-modernizacion-y-ampliacion-sus-astilleros-869295.aspx
 
-MundoMarítimo. (2026, 11 de marzo). Puertos de Perú registran más de 20.000 arribos y zarpes de naves en 2025. https://www.mundomaritimo.cl/noticias/editor/55585
-
 Bernal, M., & Molina, Y. (2022). Test model for database architectures: An assessment for job search engine systems. *Journal of Applied Research and Technology, 20*(3), 306–319. https://doi.org/10.22201/icat.24486736e.2022.20.3.1169
 
 Khan, W., Kumar, T., Zhang, C., Raj, K., Roy, A. M., & Luo, B. (2023). SQL and NoSQL database software architecture performance analysis and assessments—A systematic literature review. *Big Data and Cognitive Computing, 7*(2), 97. https://doi.org/10.3390/bdcc7020097
+
+MundoMarítimo. (2026, 11 de marzo). Puertos de Perú registran más de 20.000 arribos y zarpes de naves en 2025. https://www.mundomaritimo.cl/noticias/editor/55585
 
 Perú Retail. (2024, 12 de junio). Hyundai, el mayor astillero del mundo, construirá embarcaciones en Perú. https://www.peru-retail.com/hyundai-el-mayor-astillero-del-mundo-construira-embarcaciones-en-peru/
 
