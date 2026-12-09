@@ -61,6 +61,9 @@ CREATE TABLE dbo.cliente (
     correo VARCHAR(100) NOT NULL,
     CONSTRAINT pk_cliente PRIMARY KEY CLUSTERED (id_cliente),
     CONSTRAINT uq_cliente_tenant_ruc UNIQUE (id_tenant, ruc),
+    -- Clave candidata (id_tenant, id_cliente): permite que las tablas hijas
+    -- exijan que el cliente pertenezca al mismo inquilino que ellas.
+    CONSTRAINT uq_cliente_tenant_id UNIQUE (id_tenant, id_cliente),
     CONSTRAINT fk_cliente_tenant FOREIGN KEY (id_tenant)
         REFERENCES dbo.tenant(id_tenant) ON DELETE NO ACTION ON UPDATE NO ACTION,
     CONSTRAINT chk_cliente_ruc CHECK (LEN(ruc) = 11 AND ruc NOT LIKE '%[^0-9]%')
@@ -80,10 +83,14 @@ CREATE TABLE dbo.representante (
     fecha_inicio DATE NOT NULL,
     fecha_fin DATE NULL,
     CONSTRAINT pk_representante PRIMARY KEY CLUSTERED (id_representante),
+    -- Clave candidata (id_cliente, id_representante): la usa solicitud para exigir
+    -- que el representante pertenezca al cliente de la solicitud.
+    CONSTRAINT uq_representante_cliente UNIQUE (id_cliente, id_representante),
     CONSTRAINT fk_representante_tenant FOREIGN KEY (id_tenant)
         REFERENCES dbo.tenant(id_tenant) ON DELETE NO ACTION ON UPDATE NO ACTION,
-    CONSTRAINT fk_representante_cliente FOREIGN KEY (id_cliente)
-        REFERENCES dbo.cliente(id_cliente) ON DELETE NO ACTION ON UPDATE CASCADE,
+    -- FK compuesta: el cliente representado debe ser del mismo inquilino.
+    CONSTRAINT fk_representante_cliente FOREIGN KEY (id_tenant, id_cliente)
+        REFERENCES dbo.cliente(id_tenant, id_cliente) ON DELETE NO ACTION ON UPDATE NO ACTION,
     CONSTRAINT chk_representante_fechas CHECK (fecha_fin IS NULL OR fecha_fin >= fecha_inicio)
 );
 GO
@@ -99,10 +106,14 @@ CREATE TABLE dbo.embarcacion (
     puerto_base VARCHAR(100) NOT NULL,
     CONSTRAINT pk_embarcacion PRIMARY KEY CLUSTERED (id_embarcacion),
     CONSTRAINT uq_embarcacion_tenant_matricula UNIQUE (id_tenant, matricula),
+    -- Clave candidata (id_cliente, id_embarcacion): la usa solicitud para exigir
+    -- que la embarcación pertenezca al cliente de la solicitud.
+    CONSTRAINT uq_embarcacion_cliente UNIQUE (id_cliente, id_embarcacion),
     CONSTRAINT fk_embarcacion_tenant FOREIGN KEY (id_tenant)
         REFERENCES dbo.tenant(id_tenant) ON DELETE NO ACTION ON UPDATE NO ACTION,
-    CONSTRAINT fk_embarcacion_cliente FOREIGN KEY (id_cliente)
-        REFERENCES dbo.cliente(id_cliente) ON DELETE NO ACTION ON UPDATE CASCADE
+    -- FK compuesta: el cliente propietario debe ser del mismo inquilino.
+    CONSTRAINT fk_embarcacion_cliente FOREIGN KEY (id_tenant, id_cliente)
+        REFERENCES dbo.cliente(id_tenant, id_cliente) ON DELETE NO ACTION ON UPDATE NO ACTION
 );
 GO
 
@@ -160,12 +171,15 @@ CREATE TABLE dbo.solicitud (
     CONSTRAINT pk_solicitud PRIMARY KEY CLUSTERED (id_solicitud),
     CONSTRAINT fk_solicitud_tenant FOREIGN KEY (id_tenant)
         REFERENCES dbo.tenant(id_tenant) ON DELETE NO ACTION ON UPDATE NO ACTION,
-    CONSTRAINT fk_solicitud_cliente FOREIGN KEY (id_cliente)
-        REFERENCES dbo.cliente(id_cliente) ON DELETE NO ACTION ON UPDATE NO ACTION,
-    CONSTRAINT fk_solicitud_representante FOREIGN KEY (id_representante)
-        REFERENCES dbo.representante(id_representante) ON DELETE NO ACTION ON UPDATE NO ACTION,
-    CONSTRAINT fk_solicitud_embarcacion FOREIGN KEY (id_embarcacion)
-        REFERENCES dbo.embarcacion(id_embarcacion) ON DELETE NO ACTION ON UPDATE NO ACTION,
+    -- Coherencia de la solicitud (observación de la EP): las tres FK son compuestas
+    -- y comparten id_cliente, de modo que el motor rechaza un representante o una
+    -- embarcación que pertenezcan a otro cliente, y un cliente de otro inquilino.
+    CONSTRAINT fk_solicitud_cliente FOREIGN KEY (id_tenant, id_cliente)
+        REFERENCES dbo.cliente(id_tenant, id_cliente) ON DELETE NO ACTION ON UPDATE NO ACTION,
+    CONSTRAINT fk_solicitud_representante FOREIGN KEY (id_cliente, id_representante)
+        REFERENCES dbo.representante(id_cliente, id_representante) ON DELETE NO ACTION ON UPDATE NO ACTION,
+    CONSTRAINT fk_solicitud_embarcacion FOREIGN KEY (id_cliente, id_embarcacion)
+        REFERENCES dbo.embarcacion(id_cliente, id_embarcacion) ON DELETE NO ACTION ON UPDATE NO ACTION,
     CONSTRAINT chk_solicitud_canal CHECK (canal IN ('Correo', 'Telefono', 'Presencial', 'WhatsApp', 'Plataforma Web')),
     CONSTRAINT chk_solicitud_urgencia CHECK (urgencia IN ('Baja', 'Media', 'Alta', 'Critica')),
     CONSTRAINT chk_solicitud_estado CHECK (estado IN ('Recibida', 'Inspeccionada', 'Cotizada', 'Aprobada', 'Archivada'))
@@ -316,7 +330,9 @@ CREATE TABLE dbo.orden_servicio (
     CONSTRAINT fk_orden_jefe_tecnico FOREIGN KEY (id_jefe_tecnico)
         REFERENCES dbo.empleado(id_empleado) ON DELETE NO ACTION ON UPDATE NO ACTION,
     CONSTRAINT chk_orden_estado CHECK (estado IN ('Abierta', 'En ejecucion', 'En pruebas', 'Entregada', 'Pagada', 'Cerrada')),
-    CONSTRAINT chk_orden_fechas CHECK (fecha_cierre IS NULL OR fecha_cierre >= fecha_apertura)
+    CONSTRAINT chk_orden_fechas CHECK (fecha_cierre IS NULL OR fecha_cierre >= fecha_apertura),
+    -- Una orden cerrada siempre tiene fecha de cierre (el pago verificado lo exige tr_orden_servicio_cierre)
+    CONSTRAINT chk_orden_cierre CHECK (estado <> 'Cerrada' OR fecha_cierre IS NOT NULL)
 );
 GO
 
@@ -459,8 +475,13 @@ CREATE TABLE dbo.detalle_compra (
         REFERENCES dbo.orden_compra(id_compra) ON DELETE CASCADE ON UPDATE CASCADE,
     CONSTRAINT fk_det_comp_articulo FOREIGN KEY (id_articulo)
         REFERENCES dbo.articulo(id_articulo) ON DELETE NO ACTION ON UPDATE CASCADE,
+    -- Clave candidata (id_detalle_compra, id_articulo): la usa movimiento_almacen para
+    -- exigir que un ingreso sea del mismo artículo que la línea de compra.
+    CONSTRAINT uq_det_comp_articulo UNIQUE (id_detalle_compra, id_articulo),
     CONSTRAINT chk_det_comp_cant_pedida CHECK (cantidad_pedida > 0),
-    CONSTRAINT chk_det_comp_cant_recibida CHECK (cantidad_recibida >= 0),
+    -- cantidad_recibida es derivada: la mantiene tr_movimiento_almacen_aplicar como la
+    -- suma de los movimientos 'Ingreso' de la línea, y nunca puede superar lo pedido.
+    CONSTRAINT chk_det_comp_cant_recibida CHECK (cantidad_recibida >= 0 AND cantidad_recibida <= cantidad_pedida),
     CONSTRAINT chk_det_comp_precio CHECK (precio_unitario >= 0)
 );
 GO
@@ -471,7 +492,13 @@ CREATE TABLE dbo.movimiento_almacen (
     id_tenant INT NOT NULL,
     id_articulo INT NOT NULL,
     id_trabajo INT NULL,
-    id_empleado INT NOT NULL,
+    -- Observación de la EP: quien entrega y quien recibe se registran por separado.
+    --   Salida / Prestamo : entrega = almacén,  recibe = técnico
+    --   Devolucion        : entrega = técnico,  recibe = almacén
+    --   Ingreso           : entrega = proveedor (identificado por id_detalle_compra), recibe = almacén
+    --   Ajuste entrada/salida : solo el responsable del ajuste (en id_empleado_entrega)
+    id_empleado_entrega INT NULL,
+    id_empleado_recibe INT NULL,
     id_detalle_compra INT NULL,
     tipo VARCHAR(30) NOT NULL,
     cantidad DECIMAL(10,2) NOT NULL,
@@ -485,13 +512,128 @@ CREATE TABLE dbo.movimiento_almacen (
         REFERENCES dbo.articulo(id_articulo) ON DELETE NO ACTION ON UPDATE CASCADE,
     CONSTRAINT fk_mov_trabajo FOREIGN KEY (id_trabajo)
         REFERENCES dbo.trabajo(id_trabajo) ON DELETE NO ACTION ON UPDATE NO ACTION,
-    CONSTRAINT fk_mov_empleado FOREIGN KEY (id_empleado)
+    CONSTRAINT fk_mov_empleado_entrega FOREIGN KEY (id_empleado_entrega)
         REFERENCES dbo.empleado(id_empleado) ON DELETE NO ACTION ON UPDATE NO ACTION,
-    CONSTRAINT fk_mov_det_compra FOREIGN KEY (id_detalle_compra)
-        REFERENCES dbo.detalle_compra(id_detalle_compra) ON DELETE NO ACTION ON UPDATE NO ACTION,
-    CONSTRAINT chk_mov_tipo CHECK (tipo IN ('Salida', 'Devolucion', 'Prestamo', 'Ingreso', 'Ajuste')),
-    CONSTRAINT chk_mov_cantidad CHECK (cantidad > 0)
+    CONSTRAINT fk_mov_empleado_recibe FOREIGN KEY (id_empleado_recibe)
+        REFERENCES dbo.empleado(id_empleado) ON DELETE NO ACTION ON UPDATE NO ACTION,
+    -- FK compuesta: un ingreso debe ser del mismo artículo que su línea de compra.
+    CONSTRAINT fk_mov_det_compra FOREIGN KEY (id_detalle_compra, id_articulo)
+        REFERENCES dbo.detalle_compra(id_detalle_compra, id_articulo) ON DELETE NO ACTION ON UPDATE NO ACTION,
+    CONSTRAINT chk_mov_tipo CHECK (tipo IN ('Salida', 'Devolucion', 'Prestamo', 'Ingreso', 'Ajuste entrada', 'Ajuste salida')),
+    CONSTRAINT chk_mov_cantidad CHECK (cantidad > 0),
+    -- Reglas de entrega/recepción por tipo de movimiento
+    CONSTRAINT chk_mov_entrega_recibe CHECK (
+        (tipo IN ('Salida', 'Prestamo', 'Devolucion')
+            AND id_empleado_entrega IS NOT NULL AND id_empleado_recibe IS NOT NULL
+            AND id_empleado_entrega <> id_empleado_recibe)
+     OR (tipo = 'Ingreso'
+            AND id_empleado_entrega IS NULL AND id_empleado_recibe IS NOT NULL)
+     OR (tipo IN ('Ajuste entrada', 'Ajuste salida')
+            AND id_empleado_entrega IS NOT NULL AND id_empleado_recibe IS NULL
+            AND observacion IS NOT NULL)),
+    -- Solo los ingresos se vinculan a una línea de compra, y todo ingreso la exige
+    CONSTRAINT chk_mov_ingreso_compra CHECK (
+        (tipo = 'Ingreso' AND id_detalle_compra IS NOT NULL)
+     OR (tipo <> 'Ingreso' AND id_detalle_compra IS NULL)),
+    -- Una salida a obra siempre indica el trabajo que consume el material
+    CONSTRAINT chk_mov_salida_trabajo CHECK (tipo <> 'Salida' OR id_trabajo IS NOT NULL),
+    -- Un préstamo de herramienta siempre fija la fecha prevista de devolución
+    CONSTRAINT chk_mov_prestamo_fecha CHECK (tipo <> 'Prestamo' OR fecha_devolucion_prevista IS NOT NULL)
 );
+GO
+
+-- ----------------------------------------------------------------------------
+-- TRIGGER: tr_movimiento_almacen_aplicar
+-- Mantiene en el motor la consistencia que pidió la EP entre el kardex y las
+-- compras: (1) detalle_compra.cantidad_recibida = SUM(cantidad) de los ingresos
+-- de esa línea (y la fecha de la última recepción); (2) orden_compra.estado pasa a
+-- 'Recibida parcialmente' o 'Recibida' según lo recibido; (3) articulo.stock_actual
+-- se actualiza con el signo de cada movimiento. Si un ingreso supera lo pedido o
+-- una salida deja stock negativo, los CHECK de las tablas destino abortan la
+-- transacción completa (el movimiento no queda registrado).
+-- ----------------------------------------------------------------------------
+CREATE TRIGGER dbo.tr_movimiento_almacen_aplicar
+ON dbo.movimiento_almacen
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    -- (3) Stock: Ingreso, Devolucion y Ajuste entrada suman; Salida, Prestamo y Ajuste salida restan
+    ;WITH delta AS (
+        SELECT id_articulo,
+               SUM(CASE WHEN tipo IN ('Ingreso', 'Devolucion', 'Ajuste entrada') THEN cantidad ELSE -cantidad END) AS d
+        FROM inserted GROUP BY id_articulo
+        UNION ALL
+        SELECT id_articulo,
+               -SUM(CASE WHEN tipo IN ('Ingreso', 'Devolucion', 'Ajuste entrada') THEN cantidad ELSE -cantidad END)
+        FROM deleted GROUP BY id_articulo
+    ), neto AS (
+        SELECT id_articulo, SUM(d) AS d FROM delta GROUP BY id_articulo
+    )
+    UPDATE a SET stock_actual = a.stock_actual + n.d
+    FROM dbo.articulo a JOIN neto n ON n.id_articulo = a.id_articulo
+    WHERE n.d <> 0;
+
+    -- (1) Cantidad recibida derivada de los ingresos de cada línea afectada
+    ;WITH lineas AS (
+        SELECT id_detalle_compra FROM inserted WHERE id_detalle_compra IS NOT NULL
+        UNION
+        SELECT id_detalle_compra FROM deleted WHERE id_detalle_compra IS NOT NULL
+    )
+    UPDATE dc
+       SET cantidad_recibida = ISNULL(r.total, 0),
+           fecha_recepcion   = r.ultima
+    FROM dbo.detalle_compra dc
+    JOIN lineas l ON l.id_detalle_compra = dc.id_detalle_compra
+    OUTER APPLY (SELECT SUM(m.cantidad) AS total, CAST(MAX(m.fecha) AS DATE) AS ultima
+                 FROM dbo.movimiento_almacen m
+                 WHERE m.id_detalle_compra = dc.id_detalle_compra AND m.tipo = 'Ingreso') r;
+
+    -- (2) Estado de las órdenes de compra afectadas (salvo las anuladas)
+    ;WITH ordenes AS (
+        SELECT DISTINCT dc.id_compra
+        FROM dbo.detalle_compra dc
+        WHERE dc.id_detalle_compra IN (SELECT id_detalle_compra FROM inserted
+                                       UNION SELECT id_detalle_compra FROM deleted)
+    )
+    UPDATE oc
+       SET estado = CASE
+                      WHEN t.recibido = 0 THEN 'Solicitada'
+                      WHEN t.recibido < t.pedido THEN 'Recibida parcialmente'
+                      ELSE 'Recibida' END
+    FROM dbo.orden_compra oc
+    JOIN ordenes o ON o.id_compra = oc.id_compra
+    CROSS APPLY (SELECT SUM(cantidad_pedida) AS pedido, SUM(cantidad_recibida) AS recibido
+                 FROM dbo.detalle_compra WHERE id_compra = oc.id_compra) t
+    WHERE oc.estado <> 'Anulada';
+END;
+GO
+
+-- ----------------------------------------------------------------------------
+-- TRIGGER: tr_detalle_compra_recibida
+-- Impide editar a mano cantidad_recibida: debe coincidir siempre con la suma de
+-- los movimientos 'Ingreso' de la línea (contraste exigido por la EP).
+-- ----------------------------------------------------------------------------
+CREATE TRIGGER dbo.tr_detalle_compra_recibida
+ON dbo.detalle_compra
+AFTER INSERT, UPDATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    IF EXISTS (
+        SELECT 1
+        FROM inserted i
+        OUTER APPLY (SELECT SUM(m.cantidad) AS total
+                     FROM dbo.movimiento_almacen m
+                     WHERE m.id_detalle_compra = i.id_detalle_compra AND m.tipo = 'Ingreso') r
+        WHERE i.cantidad_recibida <> ISNULL(r.total, 0))
+    BEGIN
+        RAISERROR('detalle_compra.cantidad_recibida debe ser igual a la suma de los movimientos Ingreso de la linea; registre la recepcion en movimiento_almacen.', 16, 1);
+        ROLLBACK TRANSACTION;
+        RETURN;
+    END
+END;
 GO
 
 -- ============================================================================
@@ -577,7 +719,12 @@ CREATE TABLE dbo.evidencia (
         REFERENCES dbo.prueba(id_prueba) ON DELETE NO ACTION ON UPDATE NO ACTION,
     CONSTRAINT fk_evid_observacion FOREIGN KEY (id_observacion)
         REFERENCES dbo.observacion_ssoma(id_observacion) ON DELETE NO ACTION ON UPDATE NO ACTION,
-    CONSTRAINT chk_evid_tipo CHECK (tipo IN ('Fotografia', 'Documento', 'Medicion'))
+    CONSTRAINT chk_evid_tipo CHECK (tipo IN ('Fotografia', 'Documento', 'Medicion')),
+    -- Observación de la EP: una evidencia sin ningún vínculo queda huérfana.
+    -- Se exige al menos un origen (inspección, avance, prueba u observación SSOMA).
+    CONSTRAINT chk_evid_origen CHECK (
+        id_inspeccion IS NOT NULL OR id_avance IS NOT NULL
+        OR id_prueba IS NOT NULL OR id_observacion IS NOT NULL)
 );
 GO
 
@@ -647,8 +794,41 @@ CREATE TABLE dbo.pago (
     CONSTRAINT chk_pago_monto CHECK (monto > 0),
     CONSTRAINT chk_pago_moneda CHECK (moneda IN ('PEN', 'USD')),
     CONSTRAINT chk_pago_medio CHECK (medio_pago IN ('Transferencia', 'Cheque', 'Efectivo', 'Tarjeta de Credito', 'Deposito Bancario')),
-    CONSTRAINT chk_pago_comprobante CHECK (tipo_comprobante IN ('Factura', 'Boleta de Venta'))
+    CONSTRAINT chk_pago_comprobante CHECK (tipo_comprobante IN ('Factura', 'Boleta de Venta')),
+    -- Un pago verificado registra cuándo lo confirmó administración
+    CONSTRAINT chk_pago_verificacion CHECK (verificado = 0 OR fecha_verificacion IS NOT NULL)
 );
+GO
+
+-- ----------------------------------------------------------------------------
+-- TRIGGER: tr_orden_servicio_cierre
+-- Regla de negocio (HU25): una orden solo pasa a 'Cerrada' cuando los pagos
+-- verificados cubren el total de sus cotizaciones aprobadas (la principal y los
+-- adicionales aprobados vinculados a la orden).
+-- ----------------------------------------------------------------------------
+CREATE TRIGGER dbo.tr_orden_servicio_cierre
+ON dbo.orden_servicio
+AFTER INSERT, UPDATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    IF EXISTS (
+        SELECT 1
+        FROM inserted i
+        CROSS APPLY (SELECT ISNULL(SUM(c.total), 0) AS aprobado
+                     FROM dbo.cotizacion c
+                     WHERE c.estado = 'Aprobada'
+                       AND (c.id_cotizacion = i.id_cotizacion OR c.id_orden = i.id_orden)) t
+        CROSS APPLY (SELECT ISNULL(SUM(p.monto), 0) AS pagado
+                     FROM dbo.pago p
+                     WHERE p.id_orden = i.id_orden AND p.verificado = 1) p
+        WHERE i.estado = 'Cerrada' AND p.pagado < t.aprobado)
+    BEGIN
+        RAISERROR('No se puede cerrar la orden: los pagos verificados no cubren el total aprobado.', 16, 1);
+        ROLLBACK TRANSACTION;
+        RETURN;
+    END
+END;
 GO
 
 -- ============================================================================
@@ -674,6 +854,7 @@ CREATE NONCLUSTERED INDEX ix_orden_compra_proveedor ON dbo.orden_compra(id_tenan
 CREATE NONCLUSTERED INDEX ix_detalle_compra_compra ON dbo.detalle_compra(id_tenant, id_compra);
 CREATE NONCLUSTERED INDEX ix_movimiento_articulo ON dbo.movimiento_almacen(id_tenant, id_articulo);
 CREATE NONCLUSTERED INDEX ix_movimiento_trabajo ON dbo.movimiento_almacen(id_tenant, id_trabajo);
+CREATE NONCLUSTERED INDEX ix_movimiento_det_compra ON dbo.movimiento_almacen(id_tenant, id_detalle_compra);
 CREATE NONCLUSTERED INDEX ix_prueba_trabajo ON dbo.prueba(id_tenant, id_trabajo);
 CREATE NONCLUSTERED INDEX ix_ssoma_orden ON dbo.observacion_ssoma(id_tenant, id_orden);
 CREATE NONCLUSTERED INDEX ix_evidencia_tenant ON dbo.evidencia(id_tenant);
