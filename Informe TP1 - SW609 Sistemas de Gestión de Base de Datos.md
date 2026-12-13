@@ -65,6 +65,7 @@ Lima, diciembre de 2026
   - [3.2. Atributos](#32-atributos)
   - [3.3. Enfoque relacional](#33-enfoque-relacional)
     - [3.3.1. Diagrama entidad-relación lógico](#331-diagrama-entidad-relación-lógico)
+    - [3.3.2. Normalización del modelo relacional (1FN, 2FN y 3FN)](#332-normalización-del-modelo-relacional-1fn-2fn-y-3fn)
   - [3.4. Enfoque no relacional](#34-enfoque-no-relacional)
     - [3.4.1. Colecciones](#341-colecciones)
     - [3.4.2. Validación de esquema](#342-validación-de-esquema)
@@ -1248,6 +1249,28 @@ erDiagram
 
 </details>
 
+### 3.3.2. Normalización del modelo relacional (1FN, 2FN y 3FN)
+
+El modelo entidad-relación lógico de `BD_Keel` (25 entidades) se diseñó aplicando progresivamente las reglas de normalización hasta alcanzar la **Tercera Forma Normal (3FN)**, eliminando grupos repetitivos, dependencias parciales y dependencias transitivas:
+
+1. **Primera Forma Normal (1FN — Atomicidad y eliminación de grupos repetitivos):**
+   - Cada atributo almacena un único valor atómico y no existen listas ni columnas repetidas dentro de una misma entidad (por ejemplo, `tecnico_1`, `tecnico_2`, `item_1`, `item_2`).
+   - Los conjuntos variables identificados en la entrevista se separaron en entidades hijas independientes: múltiples contactos de un cliente en `Representante`, múltiples naves en `Embarcacion`, múltiples equipos a bordo en `Equipo`, partidas presupuestales en `DetalleCotizacion`, técnicos asignados a un trabajo en `ParticipacionTrabajo`, reportes cronológicos en `AvanceTrabajo`, ítems de compra en `DetalleCompra`, reintentos de ensayo en `Prueba` y archivos multimedia en `Evidencia`.
+   - Los atributos de estructura genuinamente polimórfica y variable (mediciones por tipo de equipo, checklists SSOMA por riesgo) se trasladaron al modelo documental de MongoDB (sección 3.4) en lugar de romper la 1FN con cadenas concatenadas o columnas dispersas en el modelo relacional.
+
+2. **Segunda Forma Normal (2FN — Eliminación de dependencias parciales):**
+   - Toda entidad cuenta con clave primaria única y los atributos no clave dependen funcionalmente de la clave completa.
+   - En la entidad asociativa `ParticipacionTrabajo`, cuya clave primaria es compuesta `(id_trabajo, id_empleado)`, únicamente `funcion` y `horas_trabajadas` dependen de la combinación completa del trabajo y del técnico. Datos propios del técnico (como `nombres`, `apellidos`, `dni` o `rol`) permanecen en `Empleado` dependiendo solo de `id_empleado`, y datos propios de la tarea (como `especialidad` o `estado`) permanecen en `Trabajo` dependiendo solo de `id_trabajo`.
+   - Del mismo modo, en entidades con claves candidatas compuestas de aislamiento multi-inquilino (por ejemplo `(id_tenant, codigo)` en `Articulo` o `(id_tenant, numero, version)` en `Cotizacion`), la entidad `Tenant` concentra los atributos propios de la empresa reparadora (`razon_social`, `ruc`, `plan_suscripcion`) para evitar duplicarlos en cada operación.
+
+3. **Tercera Forma Normal (3FN — Eliminación de dependencias transitivas):**
+   - Ningún atributo no clave depende funcionalmente de otro atributo no clave; cada entidad describe exclusivamente hechos sobre su propio identificador:
+     - **Módulo 1 (Clientes y activos):** `Solicitud` almacena referencias (`id_cliente`, `id_representante`, `id_embarcacion`) en lugar de arrastrar `razon_social`, `ruc` del cliente, `correo` del representante o `matricula` de la embarcación. `Equipo` depende de `id_embarcacion` y no repite los datos del propietario.
+     - **Módulo 2 (Cotizaciones):** cada versión de `Cotizacion` registra su cabecera y el `id_representante_aprueba` sin duplicar los datos personales del representante ni de la `Solicitud` de origen; las partidas se aíslan en `DetalleCotizacion`.
+     - **Módulo 3 (Ejecución):** `OrdenServicio` referencia `id_cotizacion`, `id_embarcacion` e `id_jefe_tecnico` sin copiar datos de la nave ni del jefe técnico; `Trabajo` referencia `id_responsable` e `id_trabajo_previo` y delega los reportes históricos a `AvanceTrabajo`.
+     - **Módulo 4 (Almacén y compras):** `OrdenCompra` referencia `id_proveedor` sin duplicar `razon_social`, `ruc` o `contacto` del proveedor; `MovimientoAlmacen` referencia `id_articulo`, `id_empleado_entrega` e `id_empleado_recibe` en lugar de almacenar nombres de empleados o descripciones de artículos en cada movimiento del kardex.
+     - **Módulo 5 (Calidad, cierre y pagos):** `Evidencia`, `Prueba`, `ObservacionSSOMA`, `InformeTecnico`, `ObservacionCliente` y `Pago` referencian únicamente las claves foráneas correspondientes sin duplicar atributos maestros de la orden, el cliente o el responsable.
+
 ## 3.4. Enfoque no relacional
 
 Keel adopta una **arquitectura de persistencia políglota**: el núcleo transaccional, comercial, logístico y financiero reside en Microsoft SQL Server (`BD_Keel`) por sus garantías ACID y control estricto de integridad referencial, mientras que la información de campo con **estructura dinámica, polimórfica y anidada** —inspecciones a bordo sobre equipos heterogéneos, bitácoras móviles con controles SSOMA variables y expedientes digitales de entrega— se modela bajo un enfoque documental en **MongoDB** (`BD_Keel_NoSQL`). Al igual que en el modelo relacional, toda colección incorpora el atributo obligatorio `id_tenant` para garantizar el aislamiento multi-inquilino entre astilleros y talleres suscritos.
@@ -1901,6 +1924,19 @@ El **diagrama entidad-relación físico** materializa el modelo lógico desarrol
    - `representante` y `embarcacion`: `(id_tenant, id_cliente)` → `cliente`, de modo que no pueden colgar de un cliente de otro inquilino.
    - `movimiento_almacen`: `(id_detalle_compra, id_articulo)` → `detalle_compra`, de modo que un ingreso siempre es del artículo de su línea de compra.
 7. **Valores derivados mantenidos por el motor:** `detalle_compra.cantidad_recibida`, `orden_compra.estado` y `articulo.stock_actual` no se escriben a mano: los recalcula el trigger `tr_movimiento_almacen_aplicar` a partir del kardex. Así, lo recibido siempre coincide con la suma de los movimientos `Ingreso` y el stock con la suma firmada de todos los movimientos.
+
+#### Verificación de Tercera Forma Normal (3FN) en el esquema físico
+
+Al materializar el modelo lógico en las **25 tablas físicas** de `BD_Keel` se preservó la **Tercera Forma Normal (3FN)** establecida en la sección 3.3.2 y se documentaron explícitamente las únicas decisiones de persistencia de valores históricos o derivados para garantizar trazabilidad financiera e integridad en el motor:
+
+1. **Conformidad 1FN, 2FN y 3FN en las tablas físicas:**
+   - **1FN:** todas las columnas usan tipos escalares atómicos (`INT`, `CHAR`, `VARCHAR`, `DECIMAL`, `DATE`, `DATETIME2(0)`, `BIT`) y las relaciones 1:N y M:N se resuelven mediante tablas hijas y asociativas (`participacion_trabajo`, `detalle_cotizacion`, `detalle_compra`, `avance_trabajo`, `prueba`, `evidencia`, `observacion_cliente`).
+   - **2FN:** en `participacion_trabajo` (`PK (id_trabajo, id_empleado)`), solo `funcion` y `horas_trabajadas` dependen de ambas claves; en el resto de tablas con clave subrogada `INT IDENTITY(1,1)`, todos los atributos no clave dependen íntegramente de dicha clave primaria.
+   - **3FN:** ninguna tabla almacena atributos maestros de tablas referenciadas por clave foránea (`cliente`, `representante`, `embarcacion`, `empleado`, `proveedor`, `articulo`, `tenant`). Además, las **claves foráneas compuestas** (`fk_solicitud_representante`, `fk_solicitud_embarcacion`, `fk_mov_det_compra`) garantizan que esas referencias en 3FN sean consistentes entre sí sin necesidad de denormalizar columnas del padre.
+2. **Distinción entre dependencia transitiva e historial transaccional (precios pactados):**
+   - `detalle_cotizacion` incluye `descripcion`, `unidad` y `precio_unitario` junto con `id_articulo` (nullable), y `detalle_compra` incluye `precio_unitario` junto con `id_articulo`. Estos campos **no violan 3FN** porque representan el valor histórico pactado en esa cotización o compra específica (dependen de `id_detalle` / `id_detalle_compra`), y deben permanecer inmutables aunque el precio vigente en `articulo.precio_unitario` cambie en el futuro o la partida corresponda a mano de obra sin código de artículo.
+3. **Atributos derivados controlados por triggers (rendimiento sin anomalías de actualización):**
+   - Por requisitos de consulta en tiempo real (stock mínimo en almacén, estado de recepción de compras y totales de presupuestos), `articulo.stock_actual`, `detalle_compra.cantidad_recibida`, `orden_compra.estado`, `cotizacion.subtotal/igv/total` y `orden_compra.total` almacenan valores agregados. En lugar de dejarlos expuestos a inconsistencias, los triggers `tr_movimiento_almacen_aplicar` y `tr_detalle_compra_recibida` recalculan automáticamente `stock_actual`, `cantidad_recibida` y `orden_compra.estado` a partir del kardex y bloquean modificaciones manuales incompatibles (verificado en las pruebas `N6`, `N7` y `N9`).
 
 #### Diccionario de datos físico de las 25 tablas
 
