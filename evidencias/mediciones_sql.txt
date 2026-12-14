@@ -32,3 +32,19 @@ CPU time = 4 ms,  elapsed time = 4 ms.
 Historial después del índice (9.009 eventos)
 Table 'cotizacion_historial'. Scan count 1, logical reads 2
 CPU time = 0 ms,  elapsed time = 0 ms.
+
+Q01 con 12.002 solicitudes del inquilino 1 y 34 recibidas el 03/11/2026.
+
+Antes del índice por fecha
+Table 'orden_servicio'. Scan count 3, logical reads 6
+Table 'solicitud'. Scan count 1, logical reads 164
+Table 'cotizacion'. Scan count 4, logical reads 18
+Table 'cliente'. Scan count 1, logical reads 2
+CPU time = 5 ms,  elapsed time = 9 ms.
+
+Después del índice por fecha
+Table 'orden_servicio'. Scan count 3, logical reads 6
+Table 'solicitud'. Scan count 1, logical reads 19
+Table 'cotizacion'. Scan count 4, logical reads 18
+Table 'cliente'. Scan count 1, logical reads 2
+CPU time = 3 ms,  elapsed time = 7 ms.
