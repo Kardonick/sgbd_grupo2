@@ -44,6 +44,8 @@ Lima, diciembre de 2026
 | 1.13 | 13/12/2026 | Roy Farid Puris Ricaldi | Entidad `CotizacionHistorial` en el modelo conceptual y lógico (3.1, 3.2 y 3.3.1); diagramas lógico y físico (Archify y ERD Editor) regenerados con 26 tablas y 72 claves foráneas, y cifras actualizadas en 4.2.1 y en las conclusiones. |
 | 1.14 | 13/12/2026 | Dair David Ramos Jacay | Normalización del modelo relacional en 1FN, 2FN y 3FN (3.3.2) y verificación de la 3FN en el esquema físico (4.2.1). |
 | 1.16 | 14/12/2026 | Roy Farid Puris Ricaldi | Métricas de rendimiento: resumen de las mediciones con su análisis y las optimizaciones que justifican (4.4.3), con gráfico de lecturas lógicas. |
+| 1.17 | 14/12/2026 | Lenin Giomar Castro Aguirre | Diagrama de documentos y modelo editable de MongoDB en Hackolade (4.2.2). |
+| 1.18 | 14/12/2026 | Lenin Giomar Castro Aguirre | Capturas de los planes y las lecturas lógicas de Q01 con volumen. |
 
 *Cada fila lleva un solo autor. Agregar una fila por cada versión relevante (secciones nuevas, correcciones por retroalimentación del docente, etc.).*
 
@@ -2505,6 +2507,14 @@ Lectura del diagrama:
 - **Marcas de clave:** `PK` es el `_id` del documento, `FK` un campo `*_sql` que guarda el identificador de una fila de SQL Server y `UK` un campo que forma parte de un índice único (los índices completos se detallan en la tabla siguiente). `id_tenant` se marca `→ tenant` y aísla a cada inquilino; esas tres referencias no se dibujan para no saturar el diagrama.
 - **Referencias a SQL Server:** las líneas punteadas van de cada colección a la tabla relacional de la que provienen sus campos `*_sql`. Son líneas punteadas porque no son claves foráneas: MongoDB no las tiene, así que son referencias que la aplicación resuelve, y las consultas de la sección 4.4.2 las usan para cruzar ambas bases.
 
+#### Diagrama en Hackolade
+
+El [modelo editable](diagramas/bd_keel_nosql.hck.json) se importó desde MongoDB con la versión de prueba de Hackolade Studio 9.0.0 y se cotejó con los validadores de las tres colecciones. El diagrama muestra sus campos, subdocumentos, arreglos y tipos. El asterisco identifica los campos obligatorios.
+
+<p align="center"><img src="images/diagrama-documentos-hackolade.png" alt="Tres colecciones de BD_Keel_NoSQL en Hackolade" width="100%"></p>
+
+*Figura: estructura de las colecciones de `BD_Keel_NoSQL` en Hackolade.*
+
 #### Estrategia de indexación documental multi-tenant
 
 Para evitar escaneos completos de colección (*Collection Scans*) y garantizar el aislamiento eficiente por inquilino, cada colección define índices compuestos encabezados por `id_tenant`:
@@ -2761,6 +2771,8 @@ Capturas del acceso a `solicitud` en SSMS [antes](evidencias/captura_q01_antes.p
 El operador principal pasó de leer 12.003 filas de la tabla a acceder a las 34 del rango. Ambos reportes devolvieron los mismos resultados. La reducción de lecturas en un rango selectivo justifica conservar el índice. El [script de medición](evidencias/medir_q01.sql) revierte la carga y el cambio temporal del índice.
 
 Planes reales de la prueba con volumen [sin índice](evidencias/plan_q01_volumen_antes.sqlplan) y [con índice](evidencias/plan_q01_volumen_despues.sqlplan). Las mediciones de ambos escenarios están en el [registro de métricas](evidencias/mediciones_sql.txt).
+
+Capturas de SSMS de la prueba con volumen: [sin índice](evidencias/captura_q01_volumen_antes.png), [con índice](evidencias/captura_q01_volumen_despues.png) y [lecturas lógicas](evidencias/captura_q01_volumen_mensajes.png).
 
 ##### Q02. Negociación: variación entre versiones de una cotización
 
