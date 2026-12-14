@@ -44,6 +44,7 @@ Lima, diciembre de 2026
 | 1.13 | 13/12/2026 | Roy Farid Puris Ricaldi | Entidad `CotizacionHistorial` en el modelo conceptual y lógico (3.1, 3.2 y 3.3.1); diagramas lógico y físico (Archify y ERD Editor) regenerados con 26 tablas y 72 claves foráneas, y cifras actualizadas en 4.2.1 y en las conclusiones. |
 | 1.14 | 13/12/2026 | Dair David Ramos Jacay | Normalización del modelo relacional en 1FN, 2FN y 3FN (3.3.2) y verificación de la 3FN en el esquema físico (4.2.1). |
 | 1.16 | 14/12/2026 | Roy Farid Puris Ricaldi | Métricas de rendimiento: resumen de las mediciones con su análisis y las optimizaciones que justifican (4.4.3), con gráfico de lecturas lógicas. |
+| 1.18 | 14/12/2026 | Lenin Giomar Castro Aguirre | Capturas de los planes y las lecturas lógicas de Q01 con volumen. |
 
 *Cada fila lleva un solo autor. Agregar una fila por cada versión relevante (secciones nuevas, correcciones por retroalimentación del docente, etc.).*
 
@@ -2761,6 +2762,8 @@ Capturas del acceso a `solicitud` en SSMS [antes](evidencias/captura_q01_antes.p
 El operador principal pasó de leer 12.003 filas de la tabla a acceder a las 34 del rango. Ambos reportes devolvieron los mismos resultados. La reducción de lecturas en un rango selectivo justifica conservar el índice. El [script de medición](evidencias/medir_q01.sql) revierte la carga y el cambio temporal del índice.
 
 Planes reales de la prueba con volumen [sin índice](evidencias/plan_q01_volumen_antes.sqlplan) y [con índice](evidencias/plan_q01_volumen_despues.sqlplan). Las mediciones de ambos escenarios están en el [registro de métricas](evidencias/mediciones_sql.txt).
+
+Capturas de SSMS de la prueba con volumen: [sin índice](evidencias/captura_q01_volumen_antes.png), [con índice](evidencias/captura_q01_volumen_despues.png) y [lecturas lógicas](evidencias/captura_q01_volumen_mensajes.png).
 
 ##### Q02. Negociación: variación entre versiones de una cotización
 
