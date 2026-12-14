@@ -2366,7 +2366,7 @@ Con el propósito de mitigar escaneos completos de tabla (*Table Scans*), optimi
 
 1. **Índices agrupados primarios (*Clustered Indexes*):** Cada una de las **26 tablas** cuenta con un índice agrupado sobre su respectiva clave primaria (`pk_*`). Este índice define el orden físico de almacenamiento de las filas en las páginas de datos de 8 KB de SQL Server, permitiendo búsquedas directas por clave en tiempo constante o logarítmico $\mathcal{O}(\log N)$.
 2. **Índices de unicidad (*Unique Indexes*):** Se definieron **13 restricciones únicas**: dos globales en `tenant` (`uq_tenant_ruc`, `uq_tenant_subdominio`); siete compuestas con `id_tenant` como columna líder para aislar los identificadores de negocio de cada empresa reparadora (`uq_cliente_tenant_ruc`, `uq_embarcacion_tenant_matricula`, `uq_empleado_tenant_dni`, `uq_articulo_tenant_codigo`, `uq_proveedor_tenant_ruc`, `uq_orden_tenant_numero` y `uq_cotizacion_tenant_num_ver`); y cuatro claves candidatas que sirven de destino a las foráneas compuestas (`uq_cliente_tenant_id`, `uq_representante_cliente`, `uq_embarcacion_cliente` y `uq_det_comp_articulo`).
-3. **Índices no agrupados multi-tenant sobre claves foráneas (*Non-Clustered Indexes*):** SQL Server no crea índices automáticos sobre las claves foráneas. Por ello, se implementaron **33 índices no agrupados (`ix_*`)** anteponiendo siempre `id_tenant` como primera columna del índice (`(id_tenant, <fk_columna>)`), de modo que el optimizador ejecute `Index Seek` segmentado por inquilino al evaluar la política RLS junto con los `INNER JOIN` y `LEFT JOIN`:
+3. **Índices no agrupados multi-tenant sobre claves foráneas (*Non-Clustered Indexes*):** SQL Server no crea índices automáticos sobre las claves foráneas. Por ello, se implementaron **28 índices no agrupados (`ix_*`)** anteponiendo siempre `id_tenant` como primera columna del índice (`(id_tenant, <fk_columna>)`), de modo que el optimizador ejecute `Index Seek` segmentado por inquilino al evaluar la política RLS junto con los `INNER JOIN` y `LEFT JOIN`:
    - `ix_embarcacion_cliente` e `ix_equipo_embarcacion`: Acelera la navegación dentro del tenant desde el cliente hacia sus embarcaciones y sistemas.
    - `ix_solicitud_embarcacion` e `ix_orden_servicio_embarcacion`: Optimiza la consolidación del expediente histórico de servicios de cada nave del inquilino.
    - `ix_trabajo_orden` e `ix_avance_trabajo`: Permite que la pantalla del jefe técnico cargue en milisegundos el árbol de tareas y progresos de una orden abierta del tenant.
@@ -2464,7 +2464,7 @@ Los scripts de ambas bases están en la raíz del repositorio y se ejecutan en e
 
 | Orden | Script | Contenido |
 | :---: | :--- | :--- |
-| 1 | `create_bd_keel.sql` | DDL: base `BD_Keel`, 26 tablas, 72 claves foráneas, 63 restricciones `CHECK`, 14 `UNIQUE`, 33 índices no agrupados `ix_*`, 4 triggers y la política RLS. Recrea la base desde cero. |
+| 1 | `create_bd_keel.sql` | DDL: base `BD_Keel`, 26 tablas, 72 claves foráneas, 63 restricciones `CHECK`, 14 `UNIQUE`, 28 índices no agrupados `ix_*`, 4 triggers y la política RLS. Recrea la base desde cero. |
 | 2 | `carga_datos_bd_keel.sql` | DML: dos reparaciones del inquilino 1 (una cerrada y otra en curso) y una orden abierta del inquilino 2. Se ejecuta en una sola transacción; si algo falla no queda nada a medias. |
 | 3 | `consultas_bd_keel.sql` | Consultas de verificación del escenario (C0–C12) y pruebas negativas de integridad. No modifica datos. |
 | 4 | `consultas_integrantes_bd_keel.sql` | Las 20 consultas de la sección 4.4.1: 11 consultas, 5 procedimientos almacenados y 4 funciones, cinco elementos por integrante. Las demostraciones que modifican datos se revierten. |
@@ -2676,7 +2676,7 @@ EXEC dbo.sp_reporte_embudo_comercial @fecha_desde = '20261101', @fecha_hasta = '
 
 El optimizador conservó `ix_solicitud_cliente` y las búsquedas sobre la clave primaria. Con tres solicitudes en toda la base, el índice nuevo no redujo las lecturas. La diferencia de 1 ms en una ejecución es insuficiente para afirmar una mejora o regresión.
 
-Planes reales [antes del índice](evidencias/plan_q01_antes.sqlplan) y [después del índice](evidencias/plan_q01_despues.sqlplan).
+Planes reales [antes del índice](evidencias/plan_q01_antes.sqlplan) y [después del índice](evidencias/plan_q01_despues.sqlplan), con el [registro de métricas](evidencias/mediciones_sql.txt).
 
 ##### Q02. Negociación: variación entre versiones de una cotización
 

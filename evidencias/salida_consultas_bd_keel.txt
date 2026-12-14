@@ -2,11 +2,11 @@
 == C0. Equipo e instancia
 equipo|servidor_instancia|instancia|host_cliente|usuario|base_datos|edicion|version|fecha_hora_ejecucion
 ------|------------------|---------|------------|-------|----------|-------|-------|--------------------
-3aa24147cdd8|3aa24147cdd8|NULL|LENCAST|sa|BD_Keel|Enterprise Developer Edition (64-bit)|17.0.5075.4|2026-12-14 01:46:28
+3aa24147cdd8|3aa24147cdd8|NULL|LENCAST|sa|BD_Keel|Enterprise Developer Edition (64-bit)|17.0.5075.4|2026-12-14 01:51:41
 == C1. Objetos del esquema
 tablas|claves_foraneas|restricciones_check|restricciones_unique|indices_no_agrupados|triggers|politicas_rls
 ------|---------------|-------------------|--------------------|--------------------|--------|-------------
-26|72|63|14|27|4|1
+26|72|63|14|28|4|1
 == C2. Filas por tabla
 tabla|filas
 -----|-----

@@ -30,7 +30,7 @@ GO
 
 -- ----------------------------------------------------------------------------
 -- C1. Objetos del esquema
--- Esperado: 26 tablas, 72 FK, 63 CHECK, 14 UNIQUE, 33 índices ix_*, 4 triggers
+-- Esperado: 26 tablas, 72 FK, 63 CHECK, 14 UNIQUE, 28 índices ix_*, 4 triggers
 -- y 1 política RLS.
 -- ----------------------------------------------------------------------------
 PRINT '== C1. Objetos del esquema';
