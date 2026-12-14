@@ -1778,7 +1778,7 @@ SELECT (SELECT COUNT(*) FROM sys.tables WHERE is_ms_shipped = 0)    AS tablas,
 
 *Figura: salida de consola de la ejecución en el equipo `Len` (`hostname`, `whoami`, creación, carga e identificación de la instancia). La imagen se generó a partir de la salida real de `sqlcmd`; el texto completo está en `evidencias/salida_*.txt`.*
 
-Los resultados confirman las **25 tablas físicas** (`tenant` más las 24 tablas operativas), las **70 restricciones de clave foránea** (46 relaciones del dominio naval y 24 vínculos de aislamiento hacia `tenant`), los **3 triggers** de consistencia y la política **`seguridad.politica_aislamiento_tenant`** de seguridad a nivel de filas.
+Los resultados confirman las **26 tablas físicas** (`tenant` más las 25 tablas operativas), las **72 restricciones de clave foránea** (47 relaciones del dominio naval y 25 vínculos hacia `tenant`), los **4 triggers** de consistencia y auditoría, y la política **`seguridad.politica_aislamiento_tenant`** de seguridad a nivel de filas.
 
 ### 4.1.2. Evaluación y elección del sistema de gestión de base de datos no relacional
 
@@ -1896,16 +1896,16 @@ El **diagrama entidad-relación físico** materializa el modelo lógico desarrol
    - **Valores temporales y fechas:** Se adoptó `DATE` para fechas de calendario puras (emisión, vigencia, inicio previsto, entrega) sin componente horario, ahorrando espacio de almacenamiento (3 bytes por fila). Para registros de auditoría y reportes en tiempo real que requieren marca de tiempo precisa, se utilizó `DATETIME2(0)` (5 bytes de almacenamiento, precisión de segundos enteros), eliminando la ambigüedad histórica del tipo heredado `DATETIME`.
    - **Indicadores booleanos:** Representados mediante el tipo nativo `BIT` (1 para verdadero, 0 para falso), optimizado internamente por SQL Server agrupando hasta 8 columnas `BIT` en un solo byte físico de página.
 4. **Política de nulabilidad estricta:** Todas las columnas indispensables para la existencia lógica de un registro fueron catalogadas como `NOT NULL`. La presencia de valores `NULL` quedó estrictamente restringida a estados temporales naturales del ciclo de vida del negocio: fechas de cierre de órdenes en curso, cotizaciones aún no aprobadas, trabajos sin dependencias previas o evidencias pendientes de resolución.
-5. **Estrategia multi-inquilino (*Shared Database, Shared Schema*) y aislamiento con Row-Level Security (RLS):** Con el fin de soportar múltiples astilleros y talleres suscritos dentro de `BD_Keel` conservando intactos los cinco módulos funcionales, se adoptó un esquema compartido con columna discriminadora `id_tenant INT NOT NULL` en las 24 tablas operativas, referenciando a la tabla maestra `tenant`. Las unicidades de negocio (`ruc`, `matricula`, `dni`, `codigo`, `numero` de orden y `(numero, version)` de cotización) se definieron como restricciones `UNIQUE` compuestas junto con `id_tenant`, permitiendo que cada inquilino gestione sus propios códigos y correlativos sin colisiones. Adicionalmente, se implementó el esquema `seguridad` con la función de predicado `seguridad.fn_filtro_tenant` y la política `seguridad.politica_aislamiento_tenant` (con predicados `FILTER` y `BLOCK` basados en `SESSION_CONTEXT(N'id_tenant')`), garantizando a nivel de motor que ninguna consulta o escritura pueda leer ni modificar registros de otro inquilino.
+5. **Estrategia multi-inquilino (*Shared Database, Shared Schema*) y aislamiento con Row-Level Security (RLS):** Con el fin de soportar múltiples astilleros y talleres suscritos dentro de `BD_Keel` conservando intactos los cinco módulos funcionales, se adoptó un esquema compartido con columna discriminadora `id_tenant INT NOT NULL` en las 25 tablas operativas, referenciando a la tabla maestra `tenant`. Las unicidades de negocio (`ruc`, `matricula`, `dni`, `codigo`, `numero` de orden y `(numero, version)` de cotización) se definieron como restricciones `UNIQUE` compuestas junto con `id_tenant`, permitiendo que cada inquilino gestione sus propios códigos y correlativos sin colisiones. Adicionalmente, se implementó el esquema `seguridad` con la función de predicado `seguridad.fn_filtro_tenant` y la política `seguridad.politica_aislamiento_tenant` (con predicados `FILTER` y `BLOCK` basados en `SESSION_CONTEXT(N'id_tenant')`), garantizando a nivel de motor que ninguna consulta o escritura pueda leer ni modificar registros de otro inquilino.
 6. **Coherencia entre tablas con claves foráneas compuestas:** Una clave foránea simple solo verifica que el valor exista, no que pertenezca al mismo padre. Por eso, donde dos columnas de una fila deben referirse a la misma entidad, la foránea es compuesta y apunta a una clave candidata `UNIQUE` del padre:
    - `solicitud`: `(id_tenant, id_cliente)` → `cliente`, `(id_cliente, id_representante)` → `representante` y `(id_cliente, id_embarcacion)` → `embarcacion`. Como las tres comparten `id_cliente`, el motor rechaza una solicitud con el representante o la embarcación de otro cliente.
    - `representante` y `embarcacion`: `(id_tenant, id_cliente)` → `cliente`, de modo que no pueden colgar de un cliente de otro inquilino.
    - `movimiento_almacen`: `(id_detalle_compra, id_articulo)` → `detalle_compra`, de modo que un ingreso siempre es del artículo de su línea de compra.
 7. **Valores derivados mantenidos por el motor:** `detalle_compra.cantidad_recibida`, `orden_compra.estado` y `articulo.stock_actual` no se escriben a mano: los recalcula el trigger `tr_movimiento_almacen_aplicar` a partir del kardex. Así, lo recibido siempre coincide con la suma de los movimientos `Ingreso` y el stock con la suma firmada de todos los movimientos.
 
-#### Diccionario de datos físico de las 25 tablas
+#### Diccionario de datos físico de las 26 tablas
 
-A continuación, se detalla la especificación formal de las **25 tablas físicas** compiladas en la base de datos `BD_Keel`: la tabla raíz `tenant` del núcleo SaaS multi-inquilino y las 24 tablas operativas organizadas conforme a los cinco módulos funcionales del sistema.
+A continuación, se detalla la especificación formal de las **26 tablas físicas** compiladas en la base de datos `BD_Keel`: la tabla raíz `tenant` del núcleo SaaS multi-inquilino y las 25 tablas operativas organizadas conforme a los cinco módulos funcionales del sistema.
 
 ##### Núcleo Multi-Tenant: Administración SaaS
 
@@ -2016,6 +2016,16 @@ Documenta la revisión técnica preliminar a bordo efectuada por un especialista
 | `costo` | `DECIMAL(10,2)` | No | | `DEFAULT 0.00`, `CHECK (costo >= 0)` | Costo pactado por la visita de inspección previa. |
 
 ##### Módulo 2: Comercialización y Presupuestos
+
+**Tabla `cotizacion_historial`**
+
+| Columna | Tipo de dato | Uso |
+| :--- | :--- | :--- |
+| `id_historial` | `INT IDENTITY(1,1)` | Clave primaria del evento. |
+| `id_tenant`, `id_cotizacion` | `INT` | Clave foránea compuesta hacia `cotizacion`. `id_tenant` también referencia a `tenant`. |
+| `estado_anterior`, `estado_nuevo` | `VARCHAR(30)` | Transición entre estados válidos. El estado anterior es `NULL` al insertar. |
+| `fecha_cambio` | `DATETIME2(0)` | Fecha del evento, con valor predeterminado `SYSDATETIME()`. |
+| `usuario` | `VARCHAR(128)` | Usuario de SQL Server que realizó el cambio. |
 
 ###### 7. Tabla: `cotizacion`
 Registra la propuesta económica formal enviada al cliente, permitiendo el control estricto de versiones y cotizaciones adicionales surgidas durante la ejecución de obra.
@@ -2354,9 +2364,9 @@ Para solventar esta restricción arquitectónica y asegurar una estabilidad tran
 
 Con el propósito de mitigar escaneos completos de tabla (*Table Scans*), optimizar el predicado de seguridad **Row-Level Security (RLS)** y reducir el costo computacional de las consultas multi-tabla asociadas a las historias de usuario de Keel (como la consulta del historial de reparaciones de una nave en HU03, el seguimiento de avance en HU13 o el kardex de materiales en HU16), se diseñó e implementó un esquema de indexación física adaptado al patrón multi-tenant:
 
-1. **Índices agrupados primarios (*Clustered Indexes*):** Cada una de las **25 tablas** cuenta con un índice agrupado sobre su respectiva clave primaria (`pk_*`). Este índice define el orden físico de almacenamiento de las filas en las páginas de datos de 8 KB de SQL Server, permitiendo búsquedas directas por clave en tiempo constante o logarítmico $\mathcal{O}(\log N)$.
+1. **Índices agrupados primarios (*Clustered Indexes*):** Cada una de las **26 tablas** cuenta con un índice agrupado sobre su respectiva clave primaria (`pk_*`). Este índice define el orden físico de almacenamiento de las filas en las páginas de datos de 8 KB de SQL Server, permitiendo búsquedas directas por clave en tiempo constante o logarítmico $\mathcal{O}(\log N)$.
 2. **Índices de unicidad (*Unique Indexes*):** Se definieron **13 restricciones únicas**: dos globales en `tenant` (`uq_tenant_ruc`, `uq_tenant_subdominio`); siete compuestas con `id_tenant` como columna líder para aislar los identificadores de negocio de cada empresa reparadora (`uq_cliente_tenant_ruc`, `uq_embarcacion_tenant_matricula`, `uq_empleado_tenant_dni`, `uq_articulo_tenant_codigo`, `uq_proveedor_tenant_ruc`, `uq_orden_tenant_numero` y `uq_cotizacion_tenant_num_ver`); y cuatro claves candidatas que sirven de destino a las foráneas compuestas (`uq_cliente_tenant_id`, `uq_representante_cliente`, `uq_embarcacion_cliente` y `uq_det_comp_articulo`).
-3. **Índices no agrupados multi-tenant sobre claves foráneas (*Non-Clustered Indexes*):** SQL Server no crea índices automáticos sobre las claves foráneas. Por ello, se implementaron **26 índices no agrupados (`ix_*`)** anteponiendo siempre `id_tenant` como primera columna del índice (`(id_tenant, <fk_columna>)`), de modo que el optimizador ejecute `Index Seek` segmentado por inquilino al evaluar la política RLS junto con los `INNER JOIN` y `LEFT JOIN`:
+3. **Índices no agrupados multi-tenant sobre claves foráneas (*Non-Clustered Indexes*):** SQL Server no crea índices automáticos sobre las claves foráneas. Por ello, se implementaron **33 índices no agrupados (`ix_*`)** anteponiendo siempre `id_tenant` como primera columna del índice (`(id_tenant, <fk_columna>)`), de modo que el optimizador ejecute `Index Seek` segmentado por inquilino al evaluar la política RLS junto con los `INNER JOIN` y `LEFT JOIN`:
    - `ix_embarcacion_cliente` e `ix_equipo_embarcacion`: Acelera la navegación dentro del tenant desde el cliente hacia sus embarcaciones y sistemas.
    - `ix_solicitud_embarcacion` e `ix_orden_servicio_embarcacion`: Optimiza la consolidación del expediente histórico de servicios de cada nave del inquilino.
    - `ix_trabajo_orden` e `ix_avance_trabajo`: Permite que la pantalla del jefe técnico cargue en milisegundos el árbol de tareas y progresos de una orden abierta del tenant.
@@ -2388,7 +2398,7 @@ El diagrama refleja con fidelidad la topología multi-inquilino del modelo de da
 - **Autorreferencia:** `trabajo.id_trabajo_previo` es una `FK` hacia la propia tabla `trabajo` (precedencia entre trabajos); se muestra como columna `FK` y no como línea.
 - **Tablas asociativas:** `participacion_trabajo` muestra `PK` y `FK` en `id_trabajo` e `id_empleado`, es decir, una clave primaria compuesta cuyas dos columnas son a la vez FK hacia `trabajo` y `empleado`.
 
-En total el diagrama muestra 25 tablas, 251 columnas y 45 líneas, que con las 24 FK hacia `tenant` y la autorreferencia suman las 70 restricciones `FOREIGN KEY` de la base.
+La versión del diagrama previa al historial muestra 25 tablas, 251 columnas y 45 líneas, que con las 24 FK hacia `tenant` y la autorreferencia suman las 70 restricciones `FOREIGN KEY` de la base.
 
 #### Diagrama en ERD Editor (Visual Studio Code)
 
@@ -2454,10 +2464,10 @@ Los scripts de ambas bases están en la raíz del repositorio y se ejecutan en e
 
 | Orden | Script | Contenido |
 | :---: | :--- | :--- |
-| 1 | `create_bd_keel.sql` | DDL: base `BD_Keel`, 25 tablas, 70 claves foráneas, 61 restricciones `CHECK`, 13 `UNIQUE`, 26 índices no agrupados, 3 triggers y la política RLS. Recrea la base desde cero. |
+| 1 | `create_bd_keel.sql` | DDL: base `BD_Keel`, 26 tablas, 72 claves foráneas, 63 restricciones `CHECK`, 14 `UNIQUE`, 33 índices no agrupados `ix_*`, 4 triggers y la política RLS. Recrea la base desde cero. |
 | 2 | `carga_datos_bd_keel.sql` | DML: dos reparaciones del inquilino 1 (una cerrada y otra en curso) y una orden abierta del inquilino 2. Se ejecuta en una sola transacción; si algo falla no queda nada a medias. |
 | 3 | `consultas_bd_keel.sql` | Consultas de verificación del escenario (C0–C12) y pruebas negativas de integridad. No modifica datos. |
-| 4 | `consultas_integrantes_bd_keel.sql` | Las 20 consultas de la sección 4.4.1: 12 consultas, 4 procedimientos almacenados y 4 funciones, cinco por integrante. Las demostraciones de los procedimientos se revierten. |
+| 4 | `consultas_integrantes_bd_keel.sql` | Las 20 consultas de la sección 4.4.1: 11 consultas, 5 procedimientos almacenados y 4 funciones, cinco elementos por integrante. Las demostraciones que modifican datos se revierten. |
 
 ```bat
 sqlcmd -S .\SQLEXPRESS -E -b -i create_bd_keel.sql
@@ -2465,6 +2475,23 @@ sqlcmd -S .\SQLEXPRESS -E -b -i carga_datos_bd_keel.sql
 sqlcmd -S .\SQLEXPRESS -E -W -s "|" -i consultas_bd_keel.sql
 sqlcmd -S .\SQLEXPRESS -E -W -s "|" -i consultas_integrantes_bd_keel.sql
 ```
+
+#### Historial de cotizaciones
+
+`tr_cotizacion_historial` registra el estado inicial y cada transición posterior. El historial guarda el usuario de SQL Server y la fecha del cambio. La clave foránea compuesta (`id_tenant`, `id_cotizacion`) vincula cada evento con una cotización de su propio inquilino. La misma política RLS filtra lecturas y bloquea escrituras de otros inquilinos.
+
+La carga produce ocho eventos en Frio Marino y uno en Costa Norte. La prueba P3 verifica las transiciones del escenario, modifica dos cotizaciones en una sola sentencia y comprueba que editar solo las condiciones no agrega eventos. Las 16 pruebas de integridad devuelven `OK` en la [salida de verificación](evidencias/salida_consultas_bd_keel.txt).
+
+Se comparó el mismo `UPDATE` de una cotización con el trigger desactivado y activado antes de agregar el índice del historial. Cada actualización se revirtió. Para medir la consulta, se agregaron temporalmente 3.000 cotizaciones al escenario y se produjeron tres eventos por cada una. Sobre esos 9.009 eventos se buscó el historial de una cotización y se ordenó por fecha e identificador.
+
+| Operación | Lecturas lógicas | CPU (ms) | Plan real |
+| :--- | :--- | ---: | :--- |
+| `UPDATE` sin trigger | `cotizacion` 4, `cotizacion_historial` 0 | 1 | [Actualización](evidencias/plan_trigger_historial_sin_trigger.sqlplan) |
+| `UPDATE` con trigger | `cotizacion` 6, `cotizacion_historial` 2, `tenant` 2 | 10 | [Actualización](evidencias/plan_trigger_historial_con_trigger_1.sqlplan) y [trigger](evidencias/plan_trigger_historial_con_trigger_2.sqlplan) |
+| Consulta sin índice | `cotizacion_historial` 58 | 4 | [Clustered Index Scan](evidencias/plan_trigger_historial_antes_indice.sqlplan) |
+| Consulta con índice | `cotizacion_historial` 2 | 0 | [Index Seek](evidencias/plan_trigger_historial_despues_indice.sqlplan) |
+
+El trigger añade una escritura y las comprobaciones de referencia. El índice `ix_cotizacion_historial_cot` acota la búsqueda al inquilino y la cotización y contiene las columnas que devuelve la consulta. Con el conjunto de prueba, las lecturas bajaron de 58 a 2.
 
 #### Escenario de la carga
 
@@ -2508,7 +2535,7 @@ INSERT INTO dbo.movimiento_almacen (id_tenant, id_articulo, id_empleado_recibe, 
 (@t1, @a_filt, @e_alm, @dc_filt, 'Ingreso', 2, '2026-11-09 09:40', 'Recepción 2, guía 001-004538');
 ```
 
-Tras la carga, las 25 tablas tienen datos (bloque C2 de `consultas_bd_keel.sql`):
+Tras la carga, las 26 tablas tienen datos, incluido `cotizacion_historial` con nueve filas (bloque C2 de `consultas_bd_keel.sql`):
 
 | Tabla | Filas | Tabla | Filas | Tabla | Filas |
 | :--- | :---: | :--- | :---: | :--- | :---: |
@@ -2591,13 +2618,13 @@ Las fechas se guardan con la zona horaria de Lima (`F(...)` agrega `-05:00`) y l
 
 ### 4.4.1. Consultas para la base de datos relacional
 
-Cada integrante implementó cinco elementos sobre el módulo que diseñó: tres consultas, un procedimiento almacenado y una función, todos en `consultas_integrantes_bd_keel.sql`. Las consultas usan las técnicas vistas en el curso sobre el escenario de la sección 4.3.1: agregaciones, `CASE`, subconsultas correlacionadas, `OUTER/CROSS APPLY`, expresiones de tabla comunes, funciones de ventana (`LAG`, `DENSE_RANK`, `SUM ... OVER`) y `GROUPING SETS`. Los procedimientos validan con mensajes claros lo que las restricciones rechazarían con un error técnico y usan transacciones con `XACT_ABORT`; las funciones encapsulan cálculos que reutilizan otras consultas.
+Cada integrante implementó cinco elementos sobre el módulo que diseñó en `consultas_integrantes_bd_keel.sql`. Las consultas usan agregaciones, subconsultas correlacionadas, `APPLY`, funciones de ventana y `GROUPING SETS`. Los procedimientos transaccionales validan reglas de negocio y usan `XACT_ABORT`. La Q01 usa un procedimiento de solo lectura para reportar el embudo comercial. Las funciones encapsulan cálculos que reutilizan otras consultas.
 
 Todas se ejecutan como el inquilino 1, así que RLS filtra cada consulta. Las que dependen de "hoy" usan la fecha de corte 2026-11-28 para que el resultado sea reproducible. Los resultados son la salida real de la ejecución del 2026-12-09 en el equipo `Len` (instancia `Len\SQLEXPRESS`); el texto completo está en `evidencias/salida_consultas_integrantes_bd_keel.txt`.
 
 | Código | Integrante | Tipo | Propósito |
 | :---: | :--- | :--- | :--- |
-| Q01 | Lenin Castro | Consulta | Embudo comercial por cliente |
+| Q01 | Lenin Castro | Procedimiento | Embudo comercial por cliente |
 | Q02 | Lenin Castro | Consulta | Negociación: variación entre versiones de una cotización |
 | Q03 | Lenin Castro | Consulta | Tiempo de respuesta comercial |
 | Q04 | Lenin Castro | Procedimiento almacenado | `sp_registrar_solicitud` |
@@ -2622,21 +2649,11 @@ Todas se ejecutan como el inquilino 1, así que RLS filtra cada consulta. Las qu
 
 ##### Q01. Embudo comercial por cliente
 
-**Propósito.** Ver cuántas solicitudes de cada cliente llegaron a cotización aprobada y a orden, y cuánto se aprobó (versiones vigentes y adicionales). **Esperado:** Pesquera Diamante 1 solicitud, 1 aprobada, 1 orden, 5770.20; Pesquera Bahía Azul 1 solicitud, 1 aprobada, 1 orden, 2666.80.
+`dbo.sp_reporte_embudo_comercial` recibe las fechas inicial y final (inclusive) y el mínimo de solicitudes por cliente (1 por defecto). `HAVING` aplica el mínimo al recuento de solicitudes distintas. Una subconsulta con `MAX(version)` identifica la versión vigente de cada cotización principal. El monto suma las principales vigentes y los adicionales que estén aprobados. El procedimiento lee el inquilino desde `SESSION_CONTEXT` y usa `TRY…CATCH` con `THROW` para devolver errores de validación.
 
 ```sql
-SELECT cl.razon_social AS cliente,
-       COUNT(DISTINCT s.id_solicitud) AS solicitudes,
-       COUNT(DISTINCT CASE WHEN c.estado = 'Aprobada' AND c.tipo = 'Principal' THEN s.id_solicitud END) AS con_cotizacion_aprobada,
-       COUNT(DISTINCT os.id_orden) AS ordenes,
-       CAST(100.0 * COUNT(DISTINCT os.id_orden) / NULLIF(COUNT(DISTINCT s.id_solicitud), 0) AS DECIMAL(5,1)) AS conversion_pct,
-       ISNULL(SUM(CASE WHEN c.estado = 'Aprobada' THEN c.total END), 0) AS monto_aprobado
-FROM dbo.cliente cl
-LEFT JOIN dbo.solicitud s       ON s.id_cliente = cl.id_cliente
-LEFT JOIN dbo.cotizacion c      ON c.id_solicitud = s.id_solicitud
-LEFT JOIN dbo.orden_servicio os ON os.id_cotizacion = c.id_cotizacion
-GROUP BY cl.razon_social
-ORDER BY monto_aprobado DESC;
+EXEC dbo.sp_reporte_embudo_comercial @fecha_desde = '20261101', @fecha_hasta = '20261130';
+-- En el script, el caso con fechas invertidas devuelve el error 50104.
 ```
 
 **Resultado obtenido:**
@@ -2645,6 +2662,21 @@ ORDER BY monto_aprobado DESC;
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | Pesquera Diamante S.A. | 1 | 1 | 1 | 100.0 | 5770.20 |
 | Pesquera Bahía Azul S.A.C. | 1 | 1 | 1 | 100.0 | 2666.80 |
+
+**Plan de ejecución.** Se ejecutó la llamada válida con caché caliente y `SET STATISTICS IO/TIME ON` en SQL Server 2025. El índice `ix_solicitud_tenant_fecha` permite buscar por inquilino y rango de fechas sin leer la fila completa para obtener el cliente.
+
+| Indicador | Antes | Después |
+| :--- | ---: | ---: |
+| Lecturas lógicas de `solicitud` | 14 | 14 |
+| Lecturas lógicas de `cotizacion` | 16 | 16 |
+| Lecturas lógicas de `orden_servicio` | 8 | 8 |
+| Lecturas lógicas de `cliente` | 4 | 4 |
+| CPU de la llamada (ms) | 2 | 3 |
+| Operador de acceso a `solicitud` | `Index Seek` por cliente | `Index Seek` por cliente |
+
+El optimizador conservó `ix_solicitud_cliente` y las búsquedas sobre la clave primaria. Con tres solicitudes en toda la base, el índice nuevo no redujo las lecturas. La diferencia de 1 ms en una ejecución es insuficiente para afirmar una mejora o regresión.
+
+Planes reales [antes del índice](evidencias/plan_q01_antes.sqlplan) y [después del índice](evidencias/plan_q01_despues.sqlplan).
 
 ##### Q02. Negociación: variación entre versiones de una cotización
 
@@ -4039,7 +4071,7 @@ print("Consultas de BD_Keel_NoSQL completadas.");
 
 ### Conclusiones
 
-1. **El modelo relacional sostiene la operación transaccional de Keel.** Las 25 tablas de `BD_Keel` cubren el ciclo completo de una reparación naval, desde la solicitud hasta el cierre con pago, y la carga de dos reparaciones (una cerrada y otra en curso) lo recorre sin atajos. Las 20 consultas de la sección 4.4.1 responden preguntas reales de cada módulo sobre esos datos.
+1. **El modelo relacional sostiene la operación transaccional de Keel.** Las 26 tablas de `BD_Keel` cubren el ciclo completo de una reparación naval, desde la solicitud hasta el cierre con pago, y la carga de dos reparaciones (una cerrada y otra en curso) lo recorre sin atajos. Las 20 consultas de la sección 4.4.1 responden preguntas reales de cada módulo sobre esos datos.
 2. **Las reglas de negocio quedaron en el motor, no solo en la aplicación.** Las FK compuestas impiden mezclar clientes, representantes y naves; el trigger del kardex calcula stock, cantidades recibidas y estado de las compras; y el trigger de cierre impide cerrar una orden sin cobrar. Las 13 pruebas negativas demuestran que los casos señalados en la evaluación parcial ahora se rechazan.
 3. **El aislamiento multi-inquilino es verificable.** Con `id_tenant` en cada clave única y en cada FK, más la política RLS, dos empresas pueden registrar el mismo RUC y el mismo número de orden sin verse entre sí (C12 y N13).
 4. **MongoDB complementa a SQL Server en lo que el modelo relacional representa mal.** Las inspecciones con mediciones variables, las bitácoras de campo con fotos y checklists SSOMA distintos por riesgo, y el informe técnico como documento de lectura se guardan como documentos; el `$jsonSchema` en modo `strict`/`error` conserva la calidad de los datos, como lo comprueba N09. Esta conclusión coincide con la literatura: ninguno de los dos modelos reemplaza al otro y cada uno tiene ventajas en escenarios concretos (Khan et al., 2023; Bernal y Molina, 2022).
@@ -4051,7 +4083,7 @@ print("Consultas de BD_Keel_NoSQL completadas.");
 1. **Llevar los procedimientos a la API de Keel.** Las pantallas de registro de solicitudes, avances, salidas de almacén y cierre deberían llamar a los procedimientos almacenados en lugar de escribir directamente en las tablas, para que las validaciones sean las mismas en web y móvil.
 2. **Desplegar MongoDB como réplica.** El servidor de desarrollo es *standalone* y no admite transacciones de varios documentos; en producción conviene un *replica set* para tener transacciones, alta disponibilidad y *change streams* que sincronicen ambas bases.
 3. **Automatizar la sincronización SQL → MongoDB.** Hoy los documentos se cargan por script. En producción, el cierre de un trabajo o la emisión de un informe deberían generar el documento correspondiente desde la aplicación o desde una cola de eventos.
-4. **Medir el rendimiento con volumen.** Los índices están justificados por las consultas, pero conviene repetir los `explain()` y los planes de ejecución de SQL Server con miles de órdenes por inquilino antes del piloto.
+4. **Medir el rendimiento con volumen.** Repetir la medición de la Q01 con rangos de fechas de distinta selectividad y miles de solicitudes por inquilino. Para el historial, medir también lotes de actualización de cotizaciones con el índice activo.
 5. **Respaldo y auditoría.** Definir copias programadas de ambas bases y registrar quién modifica pagos, cierres y movimientos de almacén, que son las operaciones con impacto económico.
 
 ## Video About-the-Team

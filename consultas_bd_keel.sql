@@ -30,7 +30,7 @@ GO
 
 -- ----------------------------------------------------------------------------
 -- C1. Objetos del esquema
--- Esperado: 25 tablas, 70 FK, 61 CHECK, 13 UNIQUE, 26 índices ix_*, 3 triggers
+-- Esperado: 26 tablas, 72 FK, 63 CHECK, 14 UNIQUE, 33 índices ix_*, 4 triggers
 -- y 1 política RLS.
 -- ----------------------------------------------------------------------------
 PRINT '== C1. Objetos del esquema';
@@ -46,7 +46,7 @@ GO
 
 -- ----------------------------------------------------------------------------
 -- C2. Filas cargadas por tabla
--- Esperado: las 25 tablas con al menos una fila.
+-- Esperado: las 26 tablas con al menos una fila.
 -- ----------------------------------------------------------------------------
 PRINT '== C2. Filas por tabla';
 SELECT t.name AS tabla, SUM(p.rows) AS filas
