@@ -889,7 +889,8 @@ CREATE NONCLUSTERED INDEX ix_orden_servicio_cotizacion ON dbo.orden_servicio(id_
 CREATE NONCLUSTERED INDEX ix_orden_servicio_embarcacion ON dbo.orden_servicio(id_tenant, id_embarcacion);
 CREATE NONCLUSTERED INDEX ix_trabajo_orden ON dbo.trabajo(id_tenant, id_orden);
 CREATE NONCLUSTERED INDEX ix_trabajo_responsable ON dbo.trabajo(id_tenant, id_responsable);
-CREATE NONCLUSTERED INDEX ix_participacion_empleado ON dbo.participacion_trabajo(id_tenant, id_empleado);
+-- INCLUDE: el reporte de carga (Q07) suma horas y cuenta funciones sin Key Lookup a la tabla.
+CREATE NONCLUSTERED INDEX ix_participacion_empleado ON dbo.participacion_trabajo(id_tenant, id_empleado) INCLUDE (horas_trabajadas, funcion);
 CREATE NONCLUSTERED INDEX ix_avance_trabajo ON dbo.avance_trabajo(id_tenant, id_trabajo);
 CREATE NONCLUSTERED INDEX ix_orden_compra_proveedor ON dbo.orden_compra(id_tenant, id_proveedor);
 CREATE NONCLUSTERED INDEX ix_detalle_compra_compra ON dbo.detalle_compra(id_tenant, id_compra);
