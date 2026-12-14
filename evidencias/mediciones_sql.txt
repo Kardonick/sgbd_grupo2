@@ -1,0 +1,50 @@
+SQL Server 2025 (17.0.5075.4). Salida de STATISTICS IO/TIME.
+
+Q01 antes del índice
+Table 'orden_servicio'. Scan count 4, logical reads 8
+Table 'cotizacion'. Scan count 6, logical reads 16
+Table 'solicitud'. Scan count 1, logical reads 14
+Table 'cliente'. Scan count 0, logical reads 4
+CPU time = 2 ms,  elapsed time = 3 ms.
+
+Q01 después del índice
+Table 'orden_servicio'. Scan count 4, logical reads 8
+Table 'cotizacion'. Scan count 6, logical reads 16
+Table 'solicitud'. Scan count 1, logical reads 14
+Table 'cliente'. Scan count 0, logical reads 4
+CPU time = 3 ms,  elapsed time = 4 ms.
+
+Actualización sin trigger
+Table 'cotizacion'. Scan count 0, logical reads 4
+CPU time = 1 ms,  elapsed time = 1 ms.
+
+Actualización con trigger
+Table 'cotizacion'. Scan count 0, logical reads 4
+Table 'cotizacion'. Scan count 0, logical reads 2
+Table 'tenant'. Scan count 0, logical reads 2
+Table 'cotizacion_historial'. Scan count 0, logical reads 2
+CPU time = 10 ms,  elapsed time = 10 ms.
+
+Historial antes del índice (9.009 eventos)
+Table 'cotizacion_historial'. Scan count 1, logical reads 58
+CPU time = 4 ms,  elapsed time = 4 ms.
+
+Historial después del índice (9.009 eventos)
+Table 'cotizacion_historial'. Scan count 1, logical reads 2
+CPU time = 0 ms,  elapsed time = 0 ms.
+
+Q01 con 12.002 solicitudes del inquilino 1 y 34 recibidas el 03/11/2026.
+
+Antes del índice por fecha
+Table 'orden_servicio'. Scan count 3, logical reads 6
+Table 'solicitud'. Scan count 1, logical reads 164
+Table 'cotizacion'. Scan count 4, logical reads 18
+Table 'cliente'. Scan count 1, logical reads 2
+CPU time = 5 ms,  elapsed time = 9 ms.
+
+Después del índice por fecha
+Table 'orden_servicio'. Scan count 3, logical reads 6
+Table 'solicitud'. Scan count 1, logical reads 19
+Table 'cotizacion'. Scan count 4, logical reads 18
+Table 'cliente'. Scan count 1, logical reads 2
+CPU time = 3 ms,  elapsed time = 7 ms.

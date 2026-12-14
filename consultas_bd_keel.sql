@@ -30,7 +30,7 @@ GO
 
 -- ----------------------------------------------------------------------------
 -- C1. Objetos del esquema
--- Esperado: 25 tablas, 70 FK, 61 CHECK, 13 UNIQUE, 26 índices ix_*, 3 triggers
+-- Esperado: 26 tablas, 72 FK, 63 CHECK, 14 UNIQUE, 28 índices ix_*, 4 triggers
 -- y 1 política RLS.
 -- ----------------------------------------------------------------------------
 PRINT '== C1. Objetos del esquema';
@@ -46,7 +46,7 @@ GO
 
 -- ----------------------------------------------------------------------------
 -- C2. Filas cargadas por tabla
--- Esperado: las 25 tablas con al menos una fila.
+-- Esperado: las 26 tablas con al menos una fila.
 -- ----------------------------------------------------------------------------
 PRINT '== C2. Filas por tabla';
 SELECT t.name AS tabla, SUM(p.rows) AS filas
@@ -229,7 +229,7 @@ GO
 
 -- ============================================================================
 -- PRUEBAS NEGATIVAS: el motor debe RECHAZAR cada operación.
--- (P1 y P2 son controles positivos: deben ser ACEPTADAS.)
+-- (P1 a P3 son controles positivos: deben ser ACEPTADAS.)
 -- ============================================================================
 PRINT '== N. Pruebas de integridad';
 EXEC sys.sp_set_session_context @key = N'id_tenant', @value = 1;
@@ -300,6 +300,43 @@ EXEC #registrar 'N3', 'Evidencia sin inspección, avance, prueba ni observación
 SET @s = N'INSERT dbo.evidencia (id_tenant,id_prueba,tipo,archivo_url,descripcion)
            VALUES (1,' + CAST(@prueba AS NVARCHAR) + N',''Medicion'',''https://files.keel.pe/ok.csv'',''Con origen'')';
 EXEC #registrar 'P2', 'Evidencia ligada a una prueba', 'ACEPTADA', @s;
+
+-- P3. Historial de las cotizaciones y actualización de varias filas
+SET @s = N'
+    IF (SELECT COUNT(*) FROM dbo.cotizacion_historial) <> 8 OR EXISTS (
+        SELECT numero, version, estado_anterior, estado_nuevo
+        FROM (VALUES
+            (''COT-2026-0041'', 1, NULL,        ''Enviada''),
+            (''COT-2026-0041'', 1, ''Enviada'', ''Rechazada''),
+            (''COT-2026-0041'', 2, NULL,        ''Enviada''),
+            (''COT-2026-0041'', 2, ''Enviada'', ''Aprobada''),
+            (''ADI-2026-0007'', 1, NULL,        ''Enviada''),
+            (''ADI-2026-0007'', 1, ''Enviada'', ''Aprobada''),
+            (''COT-2026-0052'', 1, NULL,        ''Enviada''),
+            (''COT-2026-0052'', 1, ''Enviada'', ''Aprobada'')
+        ) esperado(numero, version, estado_anterior, estado_nuevo)
+        EXCEPT
+        SELECT c.numero, c.version, h.estado_anterior, h.estado_nuevo
+        FROM dbo.cotizacion_historial h
+        JOIN dbo.cotizacion c
+          ON c.id_tenant = h.id_tenant AND c.id_cotizacion = h.id_cotizacion
+    )
+        THROW 50401, N''El historial no coincide con las transiciones de la carga.'', 1;
+
+    UPDATE dbo.cotizacion
+    SET estado = ''Archivada''
+    WHERE numero = ''COT-2026-0041'';
+
+    IF (SELECT COUNT(*) FROM dbo.cotizacion_historial WHERE estado_nuevo = ''Archivada'') <> 2
+        THROW 50402, N''No se registró un evento por cada cotización actualizada.'', 1;
+
+    UPDATE dbo.cotizacion
+    SET condiciones = condiciones + '' Prueba de historial.''
+    WHERE numero = ''COT-2026-0041'';
+
+    IF (SELECT COUNT(*) FROM dbo.cotizacion_historial) <> 10
+        THROW 50403, N''Se registraron eventos sin un cambio de estado.'', 1;';
+EXEC #registrar 'P3', 'Historial inicial, cambios en varias filas y edición sin cambio de estado', 'ACEPTADA', @s;
 
 -- N4. Salida donde entrega y recibe la misma persona
 SET @s = N'INSERT dbo.movimiento_almacen (id_tenant,id_articulo,id_trabajo,id_empleado_entrega,id_empleado_recibe,tipo,cantidad)

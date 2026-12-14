@@ -4,7 +4,7 @@
 -- Requisito previo: create_bd_keel.sql y carga_datos_bd_keel.sql.
 --
 -- Cada integrante implementa cinco (5) elementos sobre el módulo que diseñó:
--- tres consultas, un procedimiento almacenado y una función.
+-- consultas, procedimientos almacenados y una función.
 --   Q01-Q05  Lenin Giomar Castro Aguirre   Módulos 1 y 2: clientes, solicitudes y cotizaciones
 --   Q06-Q10  Franz Pool Nuñez Villazana    Módulo 3: órdenes, trabajos y avances
 --   Q11-Q15  Roy Farid Puris Ricaldi       Módulo 4: almacén, kardex y compras
@@ -91,6 +91,85 @@ BEGIN
     INSERT INTO dbo.solicitud (id_tenant, id_cliente, id_representante, id_embarcacion, fecha_recepcion, canal, problema_reportado, urgencia)
     VALUES (@tenant, @id_cliente, @id_representante, @id_embarcacion, SYSDATETIME(), @canal, @problema, @urgencia);
     SET @id_solicitud = SCOPE_IDENTITY();
+END;
+GO
+
+-- ----------------------------------------------------------------------------
+-- Q01 (procedimiento). sp_reporte_embudo_comercial: solicitudes, órdenes y
+-- montos aprobados por cliente en un rango de fechas.
+-- ----------------------------------------------------------------------------
+CREATE OR ALTER PROCEDURE dbo.sp_reporte_embudo_comercial
+    @fecha_desde DATE,
+    @fecha_hasta DATE,
+    @min_solicitudes INT = 1
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    BEGIN TRY
+        IF @fecha_desde IS NULL OR @fecha_hasta IS NULL OR @fecha_desde > @fecha_hasta
+            THROW 50104, N'Indique un rango de fechas válido para el reporte.', 1;
+        IF @min_solicitudes IS NULL OR @min_solicitudes < 1
+            THROW 50105, N'El mínimo de solicitudes debe ser mayor o igual a 1.', 1;
+
+        DECLARE @tenant INT = TRY_CAST(SESSION_CONTEXT(N'id_tenant') AS INT);
+        IF @tenant IS NULL
+            THROW 50106, N'Defina el inquilino con sp_set_session_context antes de consultar.', 1;
+
+        DECLARE @fin_del_dia DATETIME2(0) =
+            DATEADD(SECOND, 86399, CONVERT(DATETIME2(0), @fecha_hasta));
+
+        WITH solicitudes_del_periodo AS (
+            SELECT id_tenant, id_solicitud, id_cliente
+            FROM dbo.solicitud
+            WHERE id_tenant = @tenant
+              AND fecha_recepcion >= @fecha_desde
+              AND fecha_recepcion <= @fin_del_dia
+        ),
+        cotizaciones_aprobadas AS (
+            SELECT c.id_solicitud,
+                   MAX(CASE WHEN c.tipo = 'Principal' THEN 1 ELSE 0 END) AS principal_aprobada,
+                   SUM(c.total) AS monto_aprobado
+            FROM dbo.cotizacion c
+            JOIN solicitudes_del_periodo s
+              ON s.id_tenant = c.id_tenant AND s.id_solicitud = c.id_solicitud
+            WHERE c.estado = 'Aprobada'
+              AND (c.tipo = 'Adicional' OR c.version = (
+                    SELECT MAX(v.version)
+                    FROM dbo.cotizacion v
+                    WHERE v.id_tenant = c.id_tenant
+                      AND v.numero = c.numero
+                      AND v.tipo = 'Principal'
+              ))
+            GROUP BY c.id_solicitud
+        ),
+        ordenes_por_solicitud AS (
+            SELECT c.id_solicitud, COUNT(*) AS ordenes
+            FROM dbo.cotizacion c
+            JOIN solicitudes_del_periodo s
+              ON s.id_tenant = c.id_tenant AND s.id_solicitud = c.id_solicitud
+            JOIN dbo.orden_servicio os
+              ON os.id_tenant = c.id_tenant AND os.id_cotizacion = c.id_cotizacion
+            GROUP BY c.id_solicitud
+        )
+        SELECT cl.razon_social AS cliente,
+               COUNT(DISTINCT s.id_solicitud) AS solicitudes,
+               SUM(ISNULL(c.principal_aprobada, 0)) AS con_cotizacion_aprobada,
+               SUM(ISNULL(o.ordenes, 0)) AS ordenes,
+               CAST(100.0 * SUM(ISNULL(o.ordenes, 0))
+                    / NULLIF(COUNT(DISTINCT s.id_solicitud), 0) AS DECIMAL(5,1)) AS conversion_pct,
+               SUM(ISNULL(c.monto_aprobado, 0)) AS monto_aprobado
+        FROM solicitudes_del_periodo s
+        JOIN dbo.cliente cl ON cl.id_tenant = s.id_tenant AND cl.id_cliente = s.id_cliente
+        LEFT JOIN cotizaciones_aprobadas c ON c.id_solicitud = s.id_solicitud
+        LEFT JOIN ordenes_por_solicitud o ON o.id_solicitud = s.id_solicitud
+        GROUP BY cl.id_cliente, cl.razon_social
+        HAVING COUNT(DISTINCT s.id_solicitud) >= @min_solicitudes
+        ORDER BY monto_aprobado DESC, cl.razon_social;
+    END TRY
+    BEGIN CATCH
+        THROW;
+    END CATCH;
 END;
 GO
 
@@ -304,24 +383,22 @@ GO
 
 -- ----------------------------------------------------------------------------
 -- Q01 (Castro). Embudo comercial por cliente
--- Propósito: ver cuántas solicitudes de cada cliente llegaron a cotización
--- aprobada y a orden, y cuánto se aprobó (versiones vigentes y adicionales).
--- Esperado: Pesquera Diamante 1 solicitud, 1 aprobada, 1 orden, 5770.20;
--- Pesquera Bahía Azul 1 solicitud, 1 aprobada, 1 orden, 2666.80.
+-- Esperado: Pesquera Diamante y Pesquera Bahía Azul tienen una solicitud,
+-- una aprobación y una orden cada una. Montos: 5770.20 y 2666.80.
+-- El segundo llamado rechaza las fechas invertidas (50104).
 -- ----------------------------------------------------------------------------
 PRINT '== Q01. Embudo comercial por cliente (Castro)';
-SELECT cl.razon_social AS cliente,
-       COUNT(DISTINCT s.id_solicitud) AS solicitudes,
-       COUNT(DISTINCT CASE WHEN c.estado = 'Aprobada' AND c.tipo = 'Principal' THEN s.id_solicitud END) AS con_cotizacion_aprobada,
-       COUNT(DISTINCT os.id_orden) AS ordenes,
-       CAST(100.0 * COUNT(DISTINCT os.id_orden) / NULLIF(COUNT(DISTINCT s.id_solicitud), 0) AS DECIMAL(5,1)) AS conversion_pct,
-       ISNULL(SUM(CASE WHEN c.estado = 'Aprobada' THEN c.total END), 0) AS monto_aprobado
-FROM dbo.cliente cl
-LEFT JOIN dbo.solicitud s       ON s.id_cliente = cl.id_cliente
-LEFT JOIN dbo.cotizacion c      ON c.id_solicitud = s.id_solicitud
-LEFT JOIN dbo.orden_servicio os ON os.id_cotizacion = c.id_cotizacion
-GROUP BY cl.razon_social
-ORDER BY monto_aprobado DESC;
+EXEC dbo.sp_reporte_embudo_comercial @fecha_desde = '20261101', @fecha_hasta = '20261130';
+
+BEGIN TRY
+    EXEC dbo.sp_reporte_embudo_comercial @fecha_desde = '20261130', @fecha_hasta = '20261101';
+    THROW 50107, N'La Q01 aceptó un rango de fechas invertido.', 1;
+END TRY
+BEGIN CATCH
+    IF ERROR_NUMBER() <> 50104
+        THROW;
+    PRINT ERROR_MESSAGE();
+END CATCH;
 GO
 
 -- ----------------------------------------------------------------------------
@@ -753,12 +830,13 @@ GO
 
 -- ----------------------------------------------------------------------------
 -- Objetos creados por este script
--- Esperado: 4 procedimientos y 4 funciones.
+-- Esperado: 5 procedimientos y 4 funciones.
 -- ----------------------------------------------------------------------------
 PRINT '== Objetos programables';
 SELECT o.type_desc AS tipo, o.name AS objeto
 FROM sys.objects o
-WHERE o.name IN ('sp_registrar_solicitud', 'sp_registrar_avance', 'sp_registrar_salida', 'sp_cerrar_orden',
+WHERE o.name IN ('sp_reporte_embudo_comercial', 'sp_registrar_solicitud',
+                 'sp_registrar_avance', 'sp_registrar_salida', 'sp_cerrar_orden',
                  'fn_historial_embarcacion', 'fn_porcentaje_avance_orden', 'fn_kardex_articulo', 'fn_saldo_orden')
 ORDER BY o.type_desc, o.name;
 GO
