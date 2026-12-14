@@ -881,6 +881,9 @@ CREATE NONCLUSTERED INDEX ix_solicitud_embarcacion ON dbo.solicitud(id_tenant, i
 CREATE NONCLUSTERED INDEX ix_inspeccion_solicitud ON dbo.inspeccion(id_tenant, id_solicitud);
 CREATE NONCLUSTERED INDEX ix_cotizacion_solicitud ON dbo.cotizacion(id_tenant, id_solicitud);
 CREATE NONCLUSTERED INDEX ix_cotizacion_orden ON dbo.cotizacion(id_tenant, id_orden);
+CREATE NONCLUSTERED INDEX ix_cotizacion_historial_cot
+    ON dbo.cotizacion_historial(id_tenant, id_cotizacion, fecha_cambio)
+    INCLUDE (estado_anterior, estado_nuevo, usuario);
 CREATE NONCLUSTERED INDEX ix_detalle_cot_cotizacion ON dbo.detalle_cotizacion(id_tenant, id_cotizacion);
 CREATE NONCLUSTERED INDEX ix_orden_servicio_cotizacion ON dbo.orden_servicio(id_tenant, id_cotizacion);
 CREATE NONCLUSTERED INDEX ix_orden_servicio_embarcacion ON dbo.orden_servicio(id_tenant, id_embarcacion);
