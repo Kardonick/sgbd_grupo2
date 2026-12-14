@@ -40,6 +40,9 @@ Lima, diciembre de 2026
 | 1.9 | 09/12/2026 | Roy Farid Puris Ricaldi | Student Outcome, conclusiones y recomendaciones, bibliografía académica y anexos de la entrega final. |
 | 1.10 | 09/12/2026 | Roy Farid Puris Ricaldi | Rediseño con Archify del diagrama entidad-relación lógico (3.3.1), del físico (4.2.1) y del diagrama de documentos (4.2.2), a partir de la especificación Mermaid, del catálogo de SQL Server y de los `$jsonSchema` de MongoDB; versión del diagrama físico en ERD Editor (4.2.1). |
 | 1.11 | 13/12/2026 | Roy Farid Puris Ricaldi | Áreas de desarrollo y plan de crecimiento de Roy Farid Puris Ricaldi en el Student Outcome 7.c2. |
+| 1.12 | 13/12/2026 | Lenin Giomar Castro Aguirre | Procedimiento `sp_reporte_embudo_comercial` (Q01), tabla `cotizacion_historial` y trigger `tr_cotizacion_historial`, medición de los planes de ejecución y plan de crecimiento en el Student Outcome 7.c2. |
+| 1.13 | 13/12/2026 | Roy Farid Puris Ricaldi | Entidad `CotizacionHistorial` en el modelo conceptual y lógico (3.1, 3.2 y 3.3.1); diagramas lógico y físico (Archify y ERD Editor) regenerados con 26 tablas y 72 claves foráneas, y cifras actualizadas en 4.2.1 y en las conclusiones. |
+| 1.14 | 13/12/2026 | Dair David Ramos Jacay | Normalización del modelo relacional en 1FN, 2FN y 3FN (3.3.2) y verificación de la 3FN en el esquema físico (4.2.1). |
 
 *Cada fila lleva un solo autor. Agregar una fila por cada versión relevante (secciones nuevas, correcciones por retroalimentación del docente, etc.).*
 
@@ -100,8 +103,8 @@ ABET - EAC - Student Outcome 7: la capacidad de adquirir y aplicar nuevos conoci
 
 | Criterio específico | Acciones realizadas | Conclusiones |
 | :---- | :---- | :---- |
-| 7.c1. Actualiza conceptos y conocimientos necesarios para su desarrollo profesional y, en especial, para su proyecto en soluciones de ingeniería de software. | **Lenin Giomar Castro Aguirre.** TF1: diseñó las consultas del módulo comercial (embudo por cliente, versiones de cotización con `LAG`, tiempos de respuesta), el procedimiento `sp_registrar_solicitud` y la función `fn_historial_embarcacion`; en MongoDB aprendió `$unwind`/`$group` y la lectura de `explain()` para comprobar el uso de índices.<br><br>**Franz Pool Nuñez Villazana.** TP1: perfil del startup y primera versión del informe. TF1: consultas de avance y horas-hombre, el procedimiento `sp_registrar_avance` con validaciones de negocio y la función `fn_porcentaje_avance_orden`; en MongoDB, actualizaciones atómicas (`$push`, `$set`) y su interacción con la validación `$jsonSchema`.<br><br>**Roy Farid Puris Ricaldi.** TP1: capítulos I a III. EP y TF1: correcciones de integridad con FK compuestas, triggers de kardex y recepción parcial; scripts de carga coherentes entre ambas bases; consultas de inventario con funciones de ventana, `sp_registrar_salida` y `fn_kardex_articulo`; en MongoDB, `$unionWith` y pruebas del validador.<br><br>**Dair David Ramos Jacay.** TP1: evaluación del SGBD relacional y diagrama físico. TF1: arquitectura multi-inquilino con RLS, enfoque no relacional (colecciones, `$jsonSchema`, patrones), consultas de calidad, SSOMA y cobranza, `sp_cerrar_orden` y `fn_saldo_orden`; en MongoDB, `$objectToArray` y `$dateDiff`. | TP1: el equipo pasó de la entrevista a un modelo relacional normalizado. EP: la retroalimentación mostró que un modelo que se ve correcto puede aceptar datos incoherentes. TF1: el equipo aprendió a llevar las reglas de negocio al motor (FK compuestas, `CHECK`, triggers, RLS, `$jsonSchema`) y a demostrarlas con pruebas negativas, y a elegir para cada dato el modelo que mejor lo representa. |
-| 7.c2. Reconoce la necesidad del aprendizaje permanente para el desempeño profesional y el desarrollo de proyectos en soluciones de ingeniería de software. | **Lenin Giomar Castro Aguirre.** Como líder técnico revisó la retroalimentación de la evaluación parcial y coordinó el reclamo y la distribución del trabajo; reconoce que el diseño debe validarse con datos reales y no solo con el modelo.<br><br>**Franz Pool Nuñez Villazana.** Incorporó `THROW`, `XACT_ABORT` y transacciones explícitas, temas nuevos para el equipo, para que su procedimiento deje la base consistente ante un error.<br><br>**Roy Farid Puris Ricaldi.** Estudió la documentación oficial de Row-Level Security, triggers y del validador de MongoDB 9 para corregir las observaciones de la EP con pruebas reproducibles. Le interesa desarrollarse en ingeniería y administración de bases de datos, sobre todo en integridad de datos y rendimiento de consultas, y en la automatización de su despliegue. Su plan de crecimiento: en el próximo ciclo, preparar la certificación Microsoft DP-300 (*Azure Database Administrator Associate*) practicando la lectura de planes de ejecución e índices sobre `BD_Keel`; luego, versionar los scripts de la base como migraciones con pruebas automáticas en GitHub Actions, a partir del flujo GitFlow que ya usa el equipo; y, a mediano plazo, rendir la certificación MongoDB Associate Developer.<br><br>**Dair David Ramos Jacay.** Contrastó la elección de MongoDB con literatura académica reciente sobre SQL y NoSQL (Khan et al., 2023; Bernal y Molina, 2022) para justificar el enfoque híbrido. | Cada entrega exigió herramientas que el equipo no dominaba al inicio (RLS, funciones de ventana, *Aggregation Framework*, validación de esquemas). El equipo concluye que el aprendizaje permanente, apoyado en documentación oficial y literatura revisada por pares, es parte del trabajo del ingeniero de software y no una etapa previa a él. |
+| 7.c1. Actualiza conceptos y conocimientos necesarios para su desarrollo profesional y, en especial, para su proyecto en soluciones de ingeniería de software. | **Lenin Giomar Castro Aguirre.** TF1: diseñó las consultas del módulo comercial (embudo por cliente, versiones de cotización con `LAG`, tiempos de respuesta), los procedimientos `sp_registrar_solicitud` y `sp_reporte_embudo_comercial`, la función `fn_historial_embarcacion` y el trigger de historial de cotizaciones; en MongoDB aprendió `$unwind`/`$group` y la lectura de `explain()` para comprobar el uso de índices.<br><br>**Franz Pool Nuñez Villazana.** TP1: perfil del startup y primera versión del informe. TF1: consultas de avance y horas-hombre, el procedimiento `sp_registrar_avance` con validaciones de negocio y la función `fn_porcentaje_avance_orden`; en MongoDB, actualizaciones atómicas (`$push`, `$set`) y su interacción con la validación `$jsonSchema`.<br><br>**Roy Farid Puris Ricaldi.** TP1: capítulos I a III. EP y TF1: correcciones de integridad con FK compuestas, triggers de kardex y recepción parcial; scripts de carga coherentes entre ambas bases; consultas de inventario con funciones de ventana, `sp_registrar_salida` y `fn_kardex_articulo`; en MongoDB, `$unionWith` y pruebas del validador.<br><br>**Dair David Ramos Jacay.** TP1: evaluación del SGBD relacional y diagrama físico. TF1: arquitectura multi-inquilino con RLS, enfoque no relacional (colecciones, `$jsonSchema`, patrones), consultas de calidad, SSOMA y cobranza, `sp_cerrar_orden` y `fn_saldo_orden`; en MongoDB, `$objectToArray` y `$dateDiff`. | TP1: el equipo pasó de la entrevista a un modelo relacional normalizado. EP: la retroalimentación mostró que un modelo que se ve correcto puede aceptar datos incoherentes. TF1: el equipo aprendió a llevar las reglas de negocio al motor (FK compuestas, `CHECK`, triggers, RLS, `$jsonSchema`) y a demostrarlas con pruebas negativas, y a elegir para cada dato el modelo que mejor lo representa. |
+| 7.c2. Reconoce la necesidad del aprendizaje permanente para el desempeño profesional y el desarrollo de proyectos en soluciones de ingeniería de software. | **Lenin Giomar Castro Aguirre.** Como líder técnico revisó la retroalimentación de la evaluación parcial y coordinó el reclamo y la distribución del trabajo; reconoce que el diseño debe validarse con datos reales y no solo con el modelo. Le interesa seguir desarrollándose en DevOps y ampliar la experiencia que ha ganado en distintos proyectos. Durante el ciclo 2027-1, quiere hacerse cargo del proceso de entrega de un proyecto en equipo y darle seguimiento después del despliegue. Al cierre del ciclo, se propone automatizar las pruebas y la publicación de al menos dos versiones y documentar un ejercicio de recuperación ante un despliegue fallido.<br><br>**Franz Pool Nuñez Villazana.** Incorporó `THROW`, `XACT_ABORT` y transacciones explícitas, temas nuevos para el equipo, para que su procedimiento deje la base consistente ante un error.<br><br>**Roy Farid Puris Ricaldi.** Estudió la documentación oficial de Row-Level Security, triggers y del validador de MongoDB 9 para corregir las observaciones de la EP con pruebas reproducibles. Le interesa desarrollarse en ingeniería y administración de bases de datos, sobre todo en integridad de datos y rendimiento de consultas, y en la automatización de su despliegue. Su plan de crecimiento: en el próximo ciclo, preparar la certificación Microsoft DP-300 (*Azure Database Administrator Associate*) practicando la lectura de planes de ejecución e índices sobre `BD_Keel`; luego, versionar los scripts de la base como migraciones con pruebas automáticas en GitHub Actions, a partir del flujo GitFlow que ya usa el equipo; y, a mediano plazo, rendir la certificación MongoDB Associate Developer.<br><br>**Dair David Ramos Jacay.** Contrastó la elección de MongoDB con literatura académica reciente sobre SQL y NoSQL (Khan et al., 2023; Bernal y Molina, 2022) para justificar el enfoque híbrido. | Cada entrega exigió herramientas que el equipo no dominaba al inicio (RLS, funciones de ventana, *Aggregation Framework*, validación de esquemas). El equipo concluye que el aprendizaje permanente, apoyado en documentación oficial y literatura revisada por pares, es parte del trabajo del ingeniero de software y no una etapa previa a él. |
 
 # Capítulo I: Introducción
 
@@ -443,7 +446,7 @@ Además, el entrevistado pidió que registrar la información sea rápido y no g
 
 ## 3.1. Entidades
 
-A partir de la entrevista, de los requisitos y de la arquitectura SaaS multi-inquilino de Keel, se identificaron **25 entidades**. Se parte de la entidad raíz `Tenant` (empresa reparadora suscrita) y el resto se ordena según la etapa del proceso en la que aparecen dentro de los cinco módulos del sistema.
+A partir de la entrevista, de los requisitos y de la arquitectura SaaS multi-inquilino de Keel, se identificaron **26 entidades**. Se parte de la entidad raíz `Tenant` (empresa reparadora suscrita) y el resto se ordena según la etapa del proceso en la que aparecen dentro de los cinco módulos del sistema.
 
 | Entidad | Descripción |
 | :---- | :---- |
@@ -456,6 +459,7 @@ A partir de la entrevista, de los requisitos y de la arquitectura SaaS multi-inq
 | Inspeccion | Revisión técnica previa que permite definir el alcance y cotizar. |
 | Cotizacion | Propuesta económica enviada al cliente. Cada cambio genera una nueva versión, y los trabajos adicionales que aparecen durante la ejecución se cotizan por separado. |
 | DetalleCotizacion | Cada línea de una cotización. |
+| CotizacionHistorial | Registro de cada cambio de estado de una cotización, con la fecha y el usuario, para auditar la negociación. |
 | OrdenServicio | Orden que se abre al aprobarse una cotización y agrupa todo el trabajo de una reparación. |
 | Trabajo | Parte del alcance de una orden que se asigna a un responsable. |
 | Empleado | Persona que trabaja en la empresa reparadora: técnicos, jefe técnico, almacén, compras, SSOMA, operaciones y administración. |
@@ -613,6 +617,18 @@ Para cada entidad se listan sus atributos principales. PK indica la clave primar
 | `unidad` | Unidad de medida, por ejemplo horas o kilos. |
 | `precio_unitario` | Precio por unidad. |
 | `subtotal` | Cantidad por precio unitario. |
+
+#### CotizacionHistorial
+
+| Atributo | Descripción |
+| :---- | :---- |
+| `id_historial` (PK) | Identificador del evento. |
+| `id_tenant` (FK) | Tenant al que pertenece el registro. |
+| `id_cotizacion` (FK) | Cotización cuyo estado cambió. |
+| `estado_anterior` | Estado previo; vacío cuando la cotización se registra por primera vez. |
+| `estado_nuevo` | Estado que tomó la cotización. |
+| `fecha_cambio` | Fecha y hora del cambio. |
+| `usuario` | Usuario que hizo el cambio. |
 
 #### OrdenServicio
 
@@ -857,7 +873,7 @@ Para cada entidad se listan sus atributos principales. PK indica la clave primar
 
 ### 3.3.1. Diagrama entidad-relación lógico
 
-El diagrama muestra las **25 entidades** (la entidad raíz `Tenant` y las 24 entidades operativas de los cinco módulos) con sus atributos y las relaciones entre ellas. Se dibujó con **Archify**, con la misma notación que el diagrama físico de la sección 4.2.1, a partir de la especificación del modelo lógico en Mermaid (incluida en la versión Markdown del informe del repositorio), de modo que entidades, atributos, verbos y cardinalidades son los mismos.
+El diagrama muestra las **26 entidades** (la entidad raíz `Tenant` y las 25 entidades operativas de los cinco módulos) con sus atributos y las relaciones entre ellas. Se dibujó con **Archify**, con la misma notación que el diagrama físico de la sección 4.2.1, a partir de la especificación del modelo lógico en Mermaid (incluida en la versión Markdown del informe del repositorio), de modo que entidades, atributos, verbos y cardinalidades son los mismos.
 
 <p align="center"><img src="images/diagrama-er-logico.png" alt="Diagrama entidad-relación lógico de Keel dibujado con Archify" width="100%"></p>
 
@@ -868,7 +884,7 @@ Lectura del diagrama:
 - **Bandas de color:** agrupan las entidades por módulo: Núcleo SaaS, M1 Clientes y solicitudes, M2 Cotizaciones, M3 Operación técnica, M4 Almacén y compras y M5 Calidad, cierre y pagos.
 - **Atributos:** cada entidad lista sus atributos con su tipo lógico (`int`, `string`, `decimal`, `date`, `bool`); `PK` marca el identificador y `FK` el atributo que referencia a otra entidad.
 - **Relaciones:** se dibujan en notación pata de gallo con el verbo que las nombra (por ejemplo, *Cliente posee Embarcacion*). La barra indica «uno», la pata de gallo «muchos» y el círculo que ese extremo es opcional (cero).
-- **Relaciones no dibujadas:** `Tenant` se relaciona 1:N con las otras 24 entidades (todas tienen `id_tenant`), y `Trabajo` precede a otro `Trabajo` (atributo `id_trabajo_previo`). Esas 25 relaciones están en la especificación, pero no se dibujan como línea para no saturar el diagrama.
+- **Relaciones no dibujadas:** `Tenant` se relaciona 1:N con las otras 25 entidades (todas tienen `id_tenant`), y `Trabajo` precede a otro `Trabajo` (atributo `id_trabajo_previo`). Esas 26 relaciones están en la especificación, pero no se dibujan como línea para no saturar el diagrama.
 
 <details>
 <summary>Ver la especificación del diagrama en Mermaid</summary>
@@ -883,6 +899,7 @@ erDiagram
     Tenant ||--o{ Inspeccion : "aisla"
     Tenant ||--o{ Cotizacion : "aisla"
     Tenant ||--o{ DetalleCotizacion : "aisla"
+    Tenant ||--o{ CotizacionHistorial : "aisla"
     Tenant ||--o{ OrdenServicio : "aisla"
     Tenant ||--o{ Trabajo : "aisla"
     Tenant ||--o{ Empleado : "emplea"
@@ -909,6 +926,7 @@ erDiagram
     Solicitud ||--o{ Cotizacion : "genera"
     Representante |o--o{ Cotizacion : "aprueba"
     Cotizacion ||--|{ DetalleCotizacion : "contiene"
+    Cotizacion ||--|{ CotizacionHistorial : "registra"
     Articulo |o--o{ DetalleCotizacion : "aparece en"
     Cotizacion ||--o| OrdenServicio : "origina"
     OrdenServicio |o--o{ Cotizacion : "adicionales"
@@ -1054,6 +1072,15 @@ erDiagram
         string unidad
         decimal precio_unitario
         decimal subtotal
+    }
+    CotizacionHistorial {
+        int id_historial PK
+        int id_tenant FK
+        int id_cotizacion FK
+        string estado_anterior
+        string estado_nuevo
+        date fecha_cambio
+        string usuario
     }
     OrdenServicio {
         int id_orden PK
@@ -1252,7 +1279,7 @@ erDiagram
 
 ### 3.3.2. Normalización del modelo relacional (1FN, 2FN y 3FN)
 
-El modelo entidad-relación lógico de `BD_Keel` (25 entidades) se diseñó aplicando progresivamente las reglas de normalización hasta alcanzar la **Tercera Forma Normal (3FN)**, eliminando grupos repetitivos, dependencias parciales y dependencias transitivas:
+El modelo entidad-relación lógico de `BD_Keel` (26 entidades) se diseñó aplicando progresivamente las reglas de normalización hasta alcanzar la **Tercera Forma Normal (3FN)**, eliminando grupos repetitivos, dependencias parciales y dependencias transitivas:
 
 1. **Primera Forma Normal (1FN — Atomicidad y eliminación de grupos repetitivos):**
    - Cada atributo almacena un único valor atómico y no existen listas ni columnas repetidas dentro de una misma entidad (por ejemplo, `tecnico_1`, `tecnico_2`, `item_1`, `item_2`).
@@ -1267,7 +1294,7 @@ El modelo entidad-relación lógico de `BD_Keel` (25 entidades) se diseñó apli
 3. **Tercera Forma Normal (3FN — Eliminación de dependencias transitivas):**
    - Ningún atributo no clave depende funcionalmente de otro atributo no clave; cada entidad describe exclusivamente hechos sobre su propio identificador:
      - **Módulo 1 (Clientes y activos):** `Solicitud` almacena referencias (`id_cliente`, `id_representante`, `id_embarcacion`) en lugar de arrastrar `razon_social`, `ruc` del cliente, `correo` del representante o `matricula` de la embarcación. `Equipo` depende de `id_embarcacion` y no repite los datos del propietario.
-     - **Módulo 2 (Cotizaciones):** cada versión de `Cotizacion` registra su cabecera y el `id_representante_aprueba` sin duplicar los datos personales del representante ni de la `Solicitud` de origen; las partidas se aíslan en `DetalleCotizacion`.
+     - **Módulo 2 (Cotizaciones):** cada versión de `Cotizacion` registra su cabecera y el `id_representante_aprueba` sin duplicar los datos personales del representante ni de la `Solicitud` de origen; las partidas se aíslan en `DetalleCotizacion`, y `CotizacionHistorial` guarda solo la cotización y la transición de estado, sin copiar su cabecera.
      - **Módulo 3 (Ejecución):** `OrdenServicio` referencia `id_cotizacion`, `id_embarcacion` e `id_jefe_tecnico` sin copiar datos de la nave ni del jefe técnico; `Trabajo` referencia `id_responsable` e `id_trabajo_previo` y delega los reportes históricos a `AvanceTrabajo`.
      - **Módulo 4 (Almacén y compras):** `OrdenCompra` referencia `id_proveedor` sin duplicar `razon_social`, `ruc` o `contacto` del proveedor; `MovimientoAlmacen` referencia `id_articulo`, `id_empleado_entrega` e `id_empleado_recibe` en lugar de almacenar nombres de empleados o descripciones de artículos en cada movimiento del kardex.
      - **Módulo 5 (Calidad, cierre y pagos):** `Evidencia`, `Prueba`, `ObservacionSSOMA`, `InformeTecnico`, `ObservacionCliente` y `Pago` referencian únicamente las claves foráneas correspondientes sin duplicar atributos maestros de la orden, el cliente o el responsable.
@@ -1801,7 +1828,7 @@ SELECT (SELECT COUNT(*) FROM sys.tables WHERE is_ms_shipped = 0)    AS tablas,
 
 *Figura: salida de consola de la ejecución en el equipo `Len` (`hostname`, `whoami`, creación, carga e identificación de la instancia). La imagen se generó a partir de la salida real de `sqlcmd`; el texto completo está en `evidencias/salida_*.txt`.*
 
-Los resultados confirman las **25 tablas físicas** (`tenant` más las 24 tablas operativas), las **70 restricciones de clave foránea** (46 relaciones del dominio naval y 24 vínculos de aislamiento hacia `tenant`), los **3 triggers** de consistencia y la política **`seguridad.politica_aislamiento_tenant`** de seguridad a nivel de filas.
+Los resultados confirman las **26 tablas físicas** (`tenant` más las 25 tablas operativas), las **72 restricciones de clave foránea** (47 relaciones del dominio naval y 25 vínculos hacia `tenant`), los **4 triggers** de consistencia y auditoría, y la política **`seguridad.politica_aislamiento_tenant`** de seguridad a nivel de filas.
 
 ### 4.1.2. Evaluación y elección del sistema de gestión de base de datos no relacional
 
@@ -1919,7 +1946,7 @@ El **diagrama entidad-relación físico** materializa el modelo lógico desarrol
    - **Valores temporales y fechas:** Se adoptó `DATE` para fechas de calendario puras (emisión, vigencia, inicio previsto, entrega) sin componente horario, ahorrando espacio de almacenamiento (3 bytes por fila). Para registros de auditoría y reportes en tiempo real que requieren marca de tiempo precisa, se utilizó `DATETIME2(0)` (5 bytes de almacenamiento, precisión de segundos enteros), eliminando la ambigüedad histórica del tipo heredado `DATETIME`.
    - **Indicadores booleanos:** Representados mediante el tipo nativo `BIT` (1 para verdadero, 0 para falso), optimizado internamente por SQL Server agrupando hasta 8 columnas `BIT` en un solo byte físico de página.
 4. **Política de nulabilidad estricta:** Todas las columnas indispensables para la existencia lógica de un registro fueron catalogadas como `NOT NULL`. La presencia de valores `NULL` quedó estrictamente restringida a estados temporales naturales del ciclo de vida del negocio: fechas de cierre de órdenes en curso, cotizaciones aún no aprobadas, trabajos sin dependencias previas o evidencias pendientes de resolución.
-5. **Estrategia multi-inquilino (*Shared Database, Shared Schema*) y aislamiento con Row-Level Security (RLS):** Con el fin de soportar múltiples astilleros y talleres suscritos dentro de `BD_Keel` conservando intactos los cinco módulos funcionales, se adoptó un esquema compartido con columna discriminadora `id_tenant INT NOT NULL` en las 24 tablas operativas, referenciando a la tabla maestra `tenant`. Las unicidades de negocio (`ruc`, `matricula`, `dni`, `codigo`, `numero` de orden y `(numero, version)` de cotización) se definieron como restricciones `UNIQUE` compuestas junto con `id_tenant`, permitiendo que cada inquilino gestione sus propios códigos y correlativos sin colisiones. Adicionalmente, se implementó el esquema `seguridad` con la función de predicado `seguridad.fn_filtro_tenant` y la política `seguridad.politica_aislamiento_tenant` (con predicados `FILTER` y `BLOCK` basados en `SESSION_CONTEXT(N'id_tenant')`), garantizando a nivel de motor que ninguna consulta o escritura pueda leer ni modificar registros de otro inquilino.
+5. **Estrategia multi-inquilino (*Shared Database, Shared Schema*) y aislamiento con Row-Level Security (RLS):** Con el fin de soportar múltiples astilleros y talleres suscritos dentro de `BD_Keel` conservando intactos los cinco módulos funcionales, se adoptó un esquema compartido con columna discriminadora `id_tenant INT NOT NULL` en las 25 tablas operativas, referenciando a la tabla maestra `tenant`. Las unicidades de negocio (`ruc`, `matricula`, `dni`, `codigo`, `numero` de orden y `(numero, version)` de cotización) se definieron como restricciones `UNIQUE` compuestas junto con `id_tenant`, permitiendo que cada inquilino gestione sus propios códigos y correlativos sin colisiones. Adicionalmente, se implementó el esquema `seguridad` con la función de predicado `seguridad.fn_filtro_tenant` y la política `seguridad.politica_aislamiento_tenant` (con predicados `FILTER` y `BLOCK` basados en `SESSION_CONTEXT(N'id_tenant')`), garantizando a nivel de motor que ninguna consulta o escritura pueda leer ni modificar registros de otro inquilino.
 6. **Coherencia entre tablas con claves foráneas compuestas:** Una clave foránea simple solo verifica que el valor exista, no que pertenezca al mismo padre. Por eso, donde dos columnas de una fila deben referirse a la misma entidad, la foránea es compuesta y apunta a una clave candidata `UNIQUE` del padre:
    - `solicitud`: `(id_tenant, id_cliente)` → `cliente`, `(id_cliente, id_representante)` → `representante` y `(id_cliente, id_embarcacion)` → `embarcacion`. Como las tres comparten `id_cliente`, el motor rechaza una solicitud con el representante o la embarcación de otro cliente.
    - `representante` y `embarcacion`: `(id_tenant, id_cliente)` → `cliente`, de modo que no pueden colgar de un cliente de otro inquilino.
@@ -1928,7 +1955,7 @@ El **diagrama entidad-relación físico** materializa el modelo lógico desarrol
 
 #### Verificación de Tercera Forma Normal (3FN) en el esquema físico
 
-Al materializar el modelo lógico en las **25 tablas físicas** de `BD_Keel` se preservó la **Tercera Forma Normal (3FN)** establecida en la sección 3.3.2 y se documentaron explícitamente las únicas decisiones de persistencia de valores históricos o derivados para garantizar trazabilidad financiera e integridad en el motor:
+Al materializar el modelo lógico en las **26 tablas físicas** de `BD_Keel` se preservó la **Tercera Forma Normal (3FN)** establecida en la sección 3.3.2 y se documentaron explícitamente las únicas decisiones de persistencia de valores históricos o derivados para garantizar trazabilidad financiera e integridad en el motor:
 
 1. **Conformidad 1FN, 2FN y 3FN en las tablas físicas:**
    - **1FN:** todas las columnas usan tipos escalares atómicos (`INT`, `CHAR`, `VARCHAR`, `DECIMAL`, `DATE`, `DATETIME2(0)`, `BIT`) y las relaciones 1:N y M:N se resuelven mediante tablas hijas y asociativas (`participacion_trabajo`, `detalle_cotizacion`, `detalle_compra`, `avance_trabajo`, `prueba`, `evidencia`, `observacion_cliente`).
@@ -1939,9 +1966,9 @@ Al materializar el modelo lógico en las **25 tablas físicas** de `BD_Keel` se 
 3. **Atributos derivados controlados por triggers (rendimiento sin anomalías de actualización):**
    - Por requisitos de consulta en tiempo real (stock mínimo en almacén, estado de recepción de compras y totales de presupuestos), `articulo.stock_actual`, `detalle_compra.cantidad_recibida`, `orden_compra.estado`, `cotizacion.subtotal/igv/total` y `orden_compra.total` almacenan valores agregados. En lugar de dejarlos expuestos a inconsistencias, los triggers `tr_movimiento_almacen_aplicar` y `tr_detalle_compra_recibida` recalculan automáticamente `stock_actual`, `cantidad_recibida` y `orden_compra.estado` a partir del kardex y bloquean modificaciones manuales incompatibles (verificado en las pruebas `N6`, `N7` y `N9`).
 
-#### Diccionario de datos físico de las 25 tablas
+#### Diccionario de datos físico de las 26 tablas
 
-A continuación, se detalla la especificación formal de las **25 tablas físicas** compiladas en la base de datos `BD_Keel`: la tabla raíz `tenant` del núcleo SaaS multi-inquilino y las 24 tablas operativas organizadas conforme a los cinco módulos funcionales del sistema.
+A continuación, se detalla la especificación formal de las **26 tablas físicas** compiladas en la base de datos `BD_Keel`: la tabla raíz `tenant` del núcleo SaaS multi-inquilino y las 25 tablas operativas organizadas conforme a los cinco módulos funcionales del sistema.
 
 ##### Núcleo Multi-Tenant: Administración SaaS
 
@@ -2052,6 +2079,16 @@ Documenta la revisión técnica preliminar a bordo efectuada por un especialista
 | `costo` | `DECIMAL(10,2)` | No | | `DEFAULT 0.00`, `CHECK (costo >= 0)` | Costo pactado por la visita de inspección previa. |
 
 ##### Módulo 2: Comercialización y Presupuestos
+
+**Tabla `cotizacion_historial`**
+
+| Columna | Tipo de dato | Uso |
+| :--- | :--- | :--- |
+| `id_historial` | `INT IDENTITY(1,1)` | Clave primaria del evento. |
+| `id_tenant`, `id_cotizacion` | `INT` | Clave foránea compuesta hacia `cotizacion`. `id_tenant` también referencia a `tenant`. |
+| `estado_anterior`, `estado_nuevo` | `VARCHAR(30)` | Transición entre estados válidos. El estado anterior es `NULL` al insertar. |
+| `fecha_cambio` | `DATETIME2(0)` | Fecha del evento, con valor predeterminado `SYSDATETIME()`. |
+| `usuario` | `VARCHAR(128)` | Usuario de SQL Server que realizó el cambio. |
 
 ###### 7. Tabla: `cotizacion`
 Registra la propuesta económica formal enviada al cliente, permitiendo el control estricto de versiones y cotizaciones adicionales surgidas durante la ejecución de obra.
@@ -2390,9 +2427,9 @@ Para solventar esta restricción arquitectónica y asegurar una estabilidad tran
 
 Con el propósito de mitigar escaneos completos de tabla (*Table Scans*), optimizar el predicado de seguridad **Row-Level Security (RLS)** y reducir el costo computacional de las consultas multi-tabla asociadas a las historias de usuario de Keel (como la consulta del historial de reparaciones de una nave en HU03, el seguimiento de avance en HU13 o el kardex de materiales en HU16), se diseñó e implementó un esquema de indexación física adaptado al patrón multi-tenant:
 
-1. **Índices agrupados primarios (*Clustered Indexes*):** Cada una de las **25 tablas** cuenta con un índice agrupado sobre su respectiva clave primaria (`pk_*`). Este índice define el orden físico de almacenamiento de las filas en las páginas de datos de 8 KB de SQL Server, permitiendo búsquedas directas por clave en tiempo constante o logarítmico $\mathcal{O}(\log N)$.
+1. **Índices agrupados primarios (*Clustered Indexes*):** Cada una de las **26 tablas** cuenta con un índice agrupado sobre su respectiva clave primaria (`pk_*`). Este índice define el orden físico de almacenamiento de las filas en las páginas de datos de 8 KB de SQL Server, permitiendo búsquedas directas por clave en tiempo constante o logarítmico $\mathcal{O}(\log N)$.
 2. **Índices de unicidad (*Unique Indexes*):** Se definieron **13 restricciones únicas**: dos globales en `tenant` (`uq_tenant_ruc`, `uq_tenant_subdominio`); siete compuestas con `id_tenant` como columna líder para aislar los identificadores de negocio de cada empresa reparadora (`uq_cliente_tenant_ruc`, `uq_embarcacion_tenant_matricula`, `uq_empleado_tenant_dni`, `uq_articulo_tenant_codigo`, `uq_proveedor_tenant_ruc`, `uq_orden_tenant_numero` y `uq_cotizacion_tenant_num_ver`); y cuatro claves candidatas que sirven de destino a las foráneas compuestas (`uq_cliente_tenant_id`, `uq_representante_cliente`, `uq_embarcacion_cliente` y `uq_det_comp_articulo`).
-3. **Índices no agrupados multi-tenant sobre claves foráneas (*Non-Clustered Indexes*):** SQL Server no crea índices automáticos sobre las claves foráneas. Por ello, se implementaron **26 índices no agrupados (`ix_*`)** anteponiendo siempre `id_tenant` como primera columna del índice (`(id_tenant, <fk_columna>)`), de modo que el optimizador ejecute `Index Seek` segmentado por inquilino al evaluar la política RLS junto con los `INNER JOIN` y `LEFT JOIN`:
+3. **Índices no agrupados multi-tenant sobre claves foráneas (*Non-Clustered Indexes*):** SQL Server no crea índices automáticos sobre las claves foráneas. Por ello, se implementaron **28 índices no agrupados (`ix_*`)** anteponiendo siempre `id_tenant` como primera columna del índice (`(id_tenant, <fk_columna>)`), de modo que el optimizador ejecute `Index Seek` segmentado por inquilino al evaluar la política RLS junto con los `INNER JOIN` y `LEFT JOIN`:
    - `ix_embarcacion_cliente` e `ix_equipo_embarcacion`: Acelera la navegación dentro del tenant desde el cliente hacia sus embarcaciones y sistemas.
    - `ix_solicitud_embarcacion` e `ix_orden_servicio_embarcacion`: Optimiza la consolidación del expediente histórico de servicios de cada nave del inquilino.
    - `ix_trabajo_orden` e `ix_avance_trabajo`: Permite que la pantalla del jefe técnico cargue en milisegundos el árbol de tareas y progresos de una orden abierta del tenant.
@@ -2407,10 +2444,10 @@ A continuación, se presenta el **diagrama entidad-relación físico** de la bas
 
 #### Descripción y distribución visual de los módulos en el diagrama
 
-El diagrama refleja con fidelidad la topología multi-inquilino del modelo de datos de Keel. Para facilitar su interpretación técnica, la tabla transversal **`tenant`** se articula con los **cinco conglomerados o clústeres funcionales interconectados** que agrupan las 24 tablas operativas:
+El diagrama refleja con fidelidad la topología multi-inquilino del modelo de datos de Keel. Para facilitar su interpretación técnica, la tabla transversal **`tenant`** se articula con los **cinco conglomerados o clústeres funcionales interconectados** que agrupan las 25 tablas operativas:
 
 1. **Clúster Comercial y de Clientes:** Compuesto por `cliente`, `representante`, `embarcacion`, `equipo`, `solicitud` e `inspeccion`. Este módulo modela el ingreso de las solicitudes comerciales de cada tenant y su vinculación con los activos navales a ser intervenidos. Cada cliente se conecta con cardinalidad 1 a N con sus representantes y sus embarcaciones, las cuales a su vez albergan sus equipos críticos de refrigeración y maquinaria.
-2. **Clúster de Presupuestos y Cotizaciones:** Nucleado en `cotizacion` y `detalle_cotizacion`. Gobierna la estructura financiera previa al servicio. Se conecta con `solicitud` para reflejar la cotización inicial y con `orden_servicio` mediante una relación bidireccional que permite la facturación de adicionales imprevistos reportados por los técnicos.
+2. **Clúster de Presupuestos y Cotizaciones:** Nucleado en `cotizacion`, `detalle_cotizacion` y `cotizacion_historial`. Gobierna la estructura financiera previa al servicio, y el historial guarda cada cambio de estado de la cotización. Se conecta con `solicitud` para reflejar la cotización inicial y con `orden_servicio` mediante una relación bidireccional que permite la facturación de adicionales imprevistos reportados por los técnicos.
 3. **Clúster Operativo y Gestión de Proyectos:** Integrado por `orden_servicio`, `trabajo`, `empleado`, `participacion_trabajo` y `avance_trabajo`. Es el núcleo operativo de Keel. La orden de servicio actúa como entidad ordenadora, dividiéndose en múltiples trabajos técnicos que cuentan con dependencias jerárquicas de precedencia (`id_trabajo_previo`), asignación de cuadrillas con horas trabajadas (`participacion_trabajo`) y reportes móviles de progreso físico con porcentaje de avance (`avance_trabajo`).
 4. **Clúster de Logística, Almacén y Adquisiciones:** Conformado por `articulo`, `movimiento_almacen`, `proveedor`, `orden_compra` y `detalle_compra`. Modela el flujo físico y valorizado de materiales del tenant. La tabla `movimiento_almacen` enlaza el inventario directamente con los trabajos operativos en que son consumidos los repuestos, mientras que `orden_compra` y `detalle_compra` gestionan las reposiciones con proveedores externos ante roturas de stock mínimo.
 5. **Clúster de Calidad, SSOMA, Cierre y Cobranza:** Conformado por `prueba`, `observacion_ssoma`, `evidencia`, `informe_tecnico`, `observacion_cliente` y `pago`. Garantiza que ninguna reparación sea entregada o dada por cerrada sin antes contar con protocolos de prueba validados, controles de seguridad ambiental y laboral cerrados, evidencia fotográfica y documental vinculada, informe técnico de conformidad emitido y los pagos debidamente conciliados y verificados por el área administrativa.
@@ -2420,21 +2457,21 @@ El diagrama refleja con fidelidad la topología multi-inquilino del modelo de da
 - **Bandas de color:** cada banda agrupa las tablas de un módulo funcional (Núcleo SaaS, M1 a M5) y lleva su nombre en la esquina superior.
 - **Marcas de columna:** `PK` clave primaria, `FK` clave foránea y `UK` columna que forma parte de una restricción `UNIQUE`. A la derecha va el tipo físico (`int`, `varchar(n)`, `decimal(p,s)`, `datetime2`, etc.), y la palabra `null` marca las columnas que admiten `NULL`; las demás son `NOT NULL`.
 - **Líneas:** cada línea es una restricción `FOREIGN KEY` dibujada en notación pata de gallo (*crow's foot*): la pata múltiple queda en la tabla hija (N) y la barra simple en la tabla padre (1). El círculo indica que ese extremo es opcional: en el lado hijo, que un padre puede no tener hijos; en el lado padre, que la columna FK admite `NULL`. Las FK compuestas (`id_tenant` + identificador) se dibujan como una sola relación.
-- **Relaciones con `tenant`:** las 24 tablas de negocio tienen `FK id_tenant → tenant(id_tenant)`. Esas 24 líneas no se dibujan para no saturar el diagrama; la columna `id_tenant` aparece marcada como `FK` en cada tabla.
+- **Relaciones con `tenant`:** las 25 tablas de negocio tienen `FK id_tenant → tenant(id_tenant)`. Esas 25 líneas no se dibujan para no saturar el diagrama; la columna `id_tenant` aparece marcada como `FK` en cada tabla.
 - **Autorreferencia:** `trabajo.id_trabajo_previo` es una `FK` hacia la propia tabla `trabajo` (precedencia entre trabajos); se muestra como columna `FK` y no como línea.
 - **Tablas asociativas:** `participacion_trabajo` muestra `PK` y `FK` en `id_trabajo` e `id_empleado`, es decir, una clave primaria compuesta cuyas dos columnas son a la vez FK hacia `trabajo` y `empleado`.
 
-En total el diagrama muestra 25 tablas, 251 columnas y 45 líneas, que con las 24 FK hacia `tenant` y la autorreferencia suman las 70 restricciones `FOREIGN KEY` de la base.
+En total el diagrama muestra 26 tablas, 258 columnas y 46 líneas, que con las 25 FK hacia `tenant` y la autorreferencia suman las 72 restricciones `FOREIGN KEY` de la base.
 
 #### Diagrama en ERD Editor (Visual Studio Code)
 
-El enunciado indica la extensión **ERD Editor** de Visual Studio Code para el diagrama físico, así que el mismo modelo se cargó también en esa herramienta. Se usó su función de importación de DDL (*Import SQL DDL*) con las sentencias `CREATE TABLE` y `ALTER TABLE … FOREIGN KEY` de `create_bd_keel.sql`; ERD Editor reconoció las 25 tablas, sus columnas, claves primarias, restricciones `UNIQUE` y las 70 claves foráneas, y después se ordenaron las tablas por módulo, en el mismo orden que el diagrama anterior. El archivo del diagrama es `diagramas/bd_keel.erd.json`: al abrirlo en Visual Studio Code con la extensión ERD Editor (`dineug.vuerd-vscode`) se edita y se exporta directamente.
+El enunciado indica la extensión **ERD Editor** de Visual Studio Code para el diagrama físico, así que el mismo modelo se cargó también en esa herramienta. Se usó su función de importación de DDL (*Import SQL DDL*) con las sentencias `CREATE TABLE` y `ALTER TABLE … FOREIGN KEY` de `create_bd_keel.sql`; ERD Editor reconoció las 26 tablas, sus columnas, claves primarias, restricciones `UNIQUE` y las 72 claves foráneas, y después se ordenaron las tablas por módulo, en el mismo orden que el diagrama anterior. El archivo del diagrama es `diagramas/bd_keel.erd.json`: al abrirlo en Visual Studio Code con la extensión ERD Editor (`dineug.vuerd-vscode`) se edita y se exporta directamente.
 
 <p align="center"><img src="images/diagrama-er-fisico-erd-editor.png" alt="Diagrama entidad-relación físico de BD_Keel en ERD Editor" width="100%"></p>
 
 *Figura: diagrama entidad-relación físico de `BD_Keel` en ERD Editor, importado del DDL de `create_bd_keel.sql`.*
 
-En este diagrama la llave dorada marca la clave primaria y la llave roja la clave foránea; junto a cada columna se muestran su tipo, `N-N` (`NOT NULL`) o `NULL`, y `UQ` resaltado cuando la columna forma parte de una restricción `UNIQUE`. A diferencia del diagrama de Archify, aquí sí se dibujan las 24 relaciones hacia `tenant` y la autorreferencia de `trabajo`, por eso hay más líneas.
+En este diagrama la llave dorada marca la clave primaria y la llave roja la clave foránea; junto a cada columna se muestran su tipo, `N-N` (`NOT NULL`) o `NULL`, y `UQ` resaltado cuando la columna forma parte de una restricción `UNIQUE`. A diferencia del diagrama de Archify, aquí sí se dibujan las 25 relaciones hacia `tenant` y la autorreferencia de `trabajo`, por eso hay más líneas.
 
 ##### Procedimiento para visualizar el diagrama en SQL Server Management Studio
 
@@ -2443,7 +2480,7 @@ El repositorio incluye también la versión vectorial `images/diagrama-er-fisico
 2. En el panel del Explorador de Objetos (*Object Explorer*), expandir el nodo `Databases` $\rightarrow$ `BD_Keel`.
 3. Desplegar la carpeta **Database Diagrams**. Al acceder por primera vez, aceptar el cuadro de diálogo del motor para crear los objetos de soporte del sistema (`dbo.sysdiagrams`).
 4. Hacer clic derecho sobre **Database Diagrams** y seleccionar **New Database Diagram**.
-5. En el cuadro emergente *Add Table*, seleccionar las **25 tablas** del esquema físico compilado y presionar **Add**.
+5. En el cuadro emergente *Add Table*, seleccionar las **26 tablas** del esquema físico compilado y presionar **Add**.
 6. El motor dibujará automáticamente la totalidad de tablas y conectará las **70 relaciones de clave foránea**. Finalmente, el usuario puede organizar los clústeres funcionales y exportar el diagrama mediante *Copy Diagram to Clipboard* o guardarlo directamente en el catálogo del motor.
 
 ### 4.2.2. Diagrama de documentos
@@ -2490,10 +2527,10 @@ Los scripts de ambas bases están en la raíz del repositorio y se ejecutan en e
 
 | Orden | Script | Contenido |
 | :---: | :--- | :--- |
-| 1 | `create_bd_keel.sql` | DDL: base `BD_Keel`, 25 tablas, 70 claves foráneas, 61 restricciones `CHECK`, 13 `UNIQUE`, 26 índices no agrupados, 3 triggers y la política RLS. Recrea la base desde cero. |
+| 1 | `create_bd_keel.sql` | DDL: base `BD_Keel`, 26 tablas, 72 claves foráneas, 63 restricciones `CHECK`, 14 `UNIQUE`, 28 índices no agrupados `ix_*`, 4 triggers y la política RLS. Recrea la base desde cero. |
 | 2 | `carga_datos_bd_keel.sql` | DML: dos reparaciones del inquilino 1 (una cerrada y otra en curso) y una orden abierta del inquilino 2. Se ejecuta en una sola transacción; si algo falla no queda nada a medias. |
 | 3 | `consultas_bd_keel.sql` | Consultas de verificación del escenario (C0–C12) y pruebas negativas de integridad. No modifica datos. |
-| 4 | `consultas_integrantes_bd_keel.sql` | Las 20 consultas de la sección 4.4.1: 12 consultas, 4 procedimientos almacenados y 4 funciones, cinco por integrante. Las demostraciones de los procedimientos se revierten. |
+| 4 | `consultas_integrantes_bd_keel.sql` | Las 20 consultas de la sección 4.4.1: 11 consultas, 5 procedimientos almacenados y 4 funciones, cinco elementos por integrante. Las demostraciones que modifican datos se revierten. |
 
 ```bat
 sqlcmd -S .\SQLEXPRESS -E -b -i create_bd_keel.sql
@@ -2501,6 +2538,25 @@ sqlcmd -S .\SQLEXPRESS -E -b -i carga_datos_bd_keel.sql
 sqlcmd -S .\SQLEXPRESS -E -W -s "|" -i consultas_bd_keel.sql
 sqlcmd -S .\SQLEXPRESS -E -W -s "|" -i consultas_integrantes_bd_keel.sql
 ```
+
+#### Historial de cotizaciones
+
+`tr_cotizacion_historial` registra el estado inicial y cada transición posterior. El historial guarda el usuario de SQL Server y la fecha del cambio. La clave foránea compuesta (`id_tenant`, `id_cotizacion`) vincula cada evento con una cotización de su propio inquilino. La misma política RLS filtra lecturas y bloquea escrituras de otros inquilinos.
+
+La carga produce ocho eventos en Frio Marino y uno en Costa Norte. La prueba P3 verifica las transiciones del escenario, modifica dos cotizaciones en una sola sentencia y comprueba que editar solo las condiciones no agrega eventos. Las 16 pruebas de integridad devuelven `OK` en la [salida de verificación](evidencias/salida_consultas_bd_keel.txt).
+
+Se comparó el mismo `UPDATE` de una cotización con el trigger desactivado y activado antes de agregar el índice del historial. Cada actualización se revirtió. Para medir la consulta, se agregaron temporalmente 3.000 cotizaciones al escenario y se produjeron tres eventos por cada una. Sobre esos 9.009 eventos se buscó el historial de una cotización y se ordenó por fecha e identificador.
+
+| Operación | Lecturas lógicas | CPU (ms) | Plan real |
+| :--- | :--- | ---: | :--- |
+| `UPDATE` sin trigger | `cotizacion` 4, `cotizacion_historial` 0 | 1 | [Actualización](evidencias/plan_trigger_historial_sin_trigger.sqlplan) |
+| `UPDATE` con trigger | `cotizacion` 6, `cotizacion_historial` 2, `tenant` 2 | 10 | [Actualización](evidencias/plan_trigger_historial_con_trigger_1.sqlplan) y [trigger](evidencias/plan_trigger_historial_con_trigger_2.sqlplan) |
+| Consulta sin índice | `cotizacion_historial` 58 | 4 | [Clustered Index Scan](evidencias/plan_trigger_historial_antes_indice.sqlplan) |
+| Consulta con índice | `cotizacion_historial` 2 | 0 | [Index Seek](evidencias/plan_trigger_historial_despues_indice.sqlplan) |
+
+El trigger añade una escritura y las comprobaciones de referencia. El índice `ix_cotizacion_historial_cot` acota la búsqueda al inquilino y la cotización y contiene las columnas que devuelve la consulta. Con el conjunto de prueba, las lecturas bajaron de 58 a 2.
+
+Capturas de SSMS: [actualización sin trigger](evidencias/captura_historial_sin_trigger.png), [registro con trigger](evidencias/captura_historial_con_trigger.png), [consulta antes del índice](evidencias/captura_historial_antes_indice.png) y [consulta después del índice](evidencias/captura_historial_despues_indice.png).
 
 #### Escenario de la carga
 
@@ -2544,7 +2600,7 @@ INSERT INTO dbo.movimiento_almacen (id_tenant, id_articulo, id_empleado_recibe, 
 (@t1, @a_filt, @e_alm, @dc_filt, 'Ingreso', 2, '2026-11-09 09:40', 'Recepción 2, guía 001-004538');
 ```
 
-Tras la carga, las 25 tablas tienen datos (bloque C2 de `consultas_bd_keel.sql`):
+Tras la carga, las 26 tablas tienen datos, incluido `cotizacion_historial` con nueve filas (bloque C2 de `consultas_bd_keel.sql`):
 
 | Tabla | Filas | Tabla | Filas | Tabla | Filas |
 | :--- | :---: | :--- | :---: | :--- | :---: |
@@ -2627,13 +2683,13 @@ Las fechas se guardan con la zona horaria de Lima (`F(...)` agrega `-05:00`) y l
 
 ### 4.4.1. Consultas para la base de datos relacional
 
-Cada integrante implementó cinco elementos sobre el módulo que diseñó: tres consultas, un procedimiento almacenado y una función, todos en `consultas_integrantes_bd_keel.sql`. Las consultas usan las técnicas vistas en el curso sobre el escenario de la sección 4.3.1: agregaciones, `CASE`, subconsultas correlacionadas, `OUTER/CROSS APPLY`, expresiones de tabla comunes, funciones de ventana (`LAG`, `DENSE_RANK`, `SUM ... OVER`) y `GROUPING SETS`. Los procedimientos validan con mensajes claros lo que las restricciones rechazarían con un error técnico y usan transacciones con `XACT_ABORT`; las funciones encapsulan cálculos que reutilizan otras consultas.
+Cada integrante implementó cinco elementos sobre el módulo que diseñó en `consultas_integrantes_bd_keel.sql`. Las consultas usan agregaciones, subconsultas correlacionadas, `APPLY`, funciones de ventana y `GROUPING SETS`. Los procedimientos transaccionales validan reglas de negocio y usan `XACT_ABORT`. La Q01 usa un procedimiento de solo lectura para reportar el embudo comercial. Las funciones encapsulan cálculos que reutilizan otras consultas.
 
 Todas se ejecutan como el inquilino 1, así que RLS filtra cada consulta. Las que dependen de "hoy" usan la fecha de corte 2026-11-28 para que el resultado sea reproducible. Los resultados son la salida real de la ejecución del 2026-12-09 en el equipo `Len` (instancia `Len\SQLEXPRESS`); el texto completo está en `evidencias/salida_consultas_integrantes_bd_keel.txt`.
 
 | Código | Integrante | Tipo | Propósito |
 | :---: | :--- | :--- | :--- |
-| Q01 | Lenin Castro | Consulta | Embudo comercial por cliente |
+| Q01 | Lenin Castro | Procedimiento | Embudo comercial por cliente |
 | Q02 | Lenin Castro | Consulta | Negociación: variación entre versiones de una cotización |
 | Q03 | Lenin Castro | Consulta | Tiempo de respuesta comercial |
 | Q04 | Lenin Castro | Procedimiento almacenado | `sp_registrar_solicitud` |
@@ -2658,21 +2714,11 @@ Todas se ejecutan como el inquilino 1, así que RLS filtra cada consulta. Las qu
 
 ##### Q01. Embudo comercial por cliente
 
-**Propósito.** Ver cuántas solicitudes de cada cliente llegaron a cotización aprobada y a orden, y cuánto se aprobó (versiones vigentes y adicionales). **Esperado:** Pesquera Diamante 1 solicitud, 1 aprobada, 1 orden, 5770.20; Pesquera Bahía Azul 1 solicitud, 1 aprobada, 1 orden, 2666.80.
+`dbo.sp_reporte_embudo_comercial` recibe las fechas inicial y final (inclusive) y el mínimo de solicitudes por cliente (1 por defecto). `HAVING` aplica el mínimo al recuento de solicitudes distintas. Una subconsulta con `MAX(version)` identifica la versión vigente de cada cotización principal. El monto suma las principales vigentes y los adicionales que estén aprobados. El procedimiento lee el inquilino desde `SESSION_CONTEXT` y usa `TRY…CATCH` con `THROW` para devolver errores de validación.
 
 ```sql
-SELECT cl.razon_social AS cliente,
-       COUNT(DISTINCT s.id_solicitud) AS solicitudes,
-       COUNT(DISTINCT CASE WHEN c.estado = 'Aprobada' AND c.tipo = 'Principal' THEN s.id_solicitud END) AS con_cotizacion_aprobada,
-       COUNT(DISTINCT os.id_orden) AS ordenes,
-       CAST(100.0 * COUNT(DISTINCT os.id_orden) / NULLIF(COUNT(DISTINCT s.id_solicitud), 0) AS DECIMAL(5,1)) AS conversion_pct,
-       ISNULL(SUM(CASE WHEN c.estado = 'Aprobada' THEN c.total END), 0) AS monto_aprobado
-FROM dbo.cliente cl
-LEFT JOIN dbo.solicitud s       ON s.id_cliente = cl.id_cliente
-LEFT JOIN dbo.cotizacion c      ON c.id_solicitud = s.id_solicitud
-LEFT JOIN dbo.orden_servicio os ON os.id_cotizacion = c.id_cotizacion
-GROUP BY cl.razon_social
-ORDER BY monto_aprobado DESC;
+EXEC dbo.sp_reporte_embudo_comercial @fecha_desde = '20261101', @fecha_hasta = '20261130';
+-- En el script, el caso con fechas invertidas devuelve el error 50104.
 ```
 
 **Resultado obtenido:**
@@ -2681,6 +2727,38 @@ ORDER BY monto_aprobado DESC;
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | Pesquera Diamante S.A. | 1 | 1 | 1 | 100.0 | 5770.20 |
 | Pesquera Bahía Azul S.A.C. | 1 | 1 | 1 | 100.0 | 2666.80 |
+
+**Plan de ejecución.** Se ejecutó la llamada válida con caché caliente y `SET STATISTICS IO/TIME ON` en SQL Server 2025. El índice `ix_solicitud_tenant_fecha` permite buscar por inquilino y rango de fechas sin leer la fila completa para obtener el cliente.
+
+| Indicador | Antes | Después |
+| :--- | ---: | ---: |
+| Lecturas lógicas de `solicitud` | 14 | 14 |
+| Lecturas lógicas de `cotizacion` | 16 | 16 |
+| Lecturas lógicas de `orden_servicio` | 8 | 8 |
+| Lecturas lógicas de `cliente` | 4 | 4 |
+| CPU de la llamada (ms) | 2 | 3 |
+| Operador de acceso a `solicitud` | `Index Seek` por cliente | `Index Seek` por cliente |
+
+El optimizador conservó `ix_solicitud_cliente` y las búsquedas sobre la clave primaria. Con tres solicitudes en toda la base, el índice nuevo no redujo las lecturas. La diferencia de 1 ms en una ejecución es insuficiente para afirmar una mejora o regresión.
+
+Planes de la carga original [antes](evidencias/plan_q01_antes.sqlplan) y [después del índice](evidencias/plan_q01_despues.sqlplan).
+
+Capturas del acceso a `solicitud` en SSMS [antes](evidencias/captura_q01_antes.png) y [después del índice](evidencias/captura_q01_despues.png).
+
+**Prueba con más solicitudes.** Se agregaron 12.000 solicitudes del inquilino 1 distribuidas a lo largo de 2026. La Q01 buscó las del 3 de noviembre y encontró 34 de las 12.002 solicitudes de ese inquilino. Se midió el mismo rango con y sin el índice, usando caché caliente en ambos casos.
+
+| Indicador | Sin índice por fecha | Con índice por fecha |
+| :--- | ---: | ---: |
+| Lecturas lógicas de `solicitud` | 164 | 19 |
+| Lecturas lógicas de `cotizacion` | 18 | 18 |
+| Lecturas lógicas de `orden_servicio` | 6 | 6 |
+| Lecturas lógicas de `cliente` | 2 | 2 |
+| CPU de la llamada (ms) | 5 | 3 |
+| Operador de acceso por fecha | `Clustered Index Scan` en `pk_solicitud` | `Index Seek` en `ix_solicitud_tenant_fecha` |
+
+El operador principal pasó de leer 12.003 filas de la tabla a acceder a las 34 del rango. Ambos reportes devolvieron los mismos resultados. La reducción de lecturas en un rango selectivo justifica conservar el índice. El [script de medición](evidencias/medir_q01.sql) revierte la carga y el cambio temporal del índice.
+
+Planes reales de la prueba con volumen [sin índice](evidencias/plan_q01_volumen_antes.sqlplan) y [con índice](evidencias/plan_q01_volumen_despues.sqlplan). Las mediciones de ambos escenarios están en el [registro de métricas](evidencias/mediciones_sql.txt).
 
 ##### Q02. Negociación: variación entre versiones de una cotización
 
@@ -4075,19 +4153,19 @@ print("Consultas de BD_Keel_NoSQL completadas.");
 
 ### Conclusiones
 
-1. **El modelo relacional sostiene la operación transaccional de Keel.** Las 25 tablas de `BD_Keel` cubren el ciclo completo de una reparación naval, desde la solicitud hasta el cierre con pago, y la carga de dos reparaciones (una cerrada y otra en curso) lo recorre sin atajos. Las 20 consultas de la sección 4.4.1 responden preguntas reales de cada módulo sobre esos datos.
+1. **El modelo relacional sostiene la operación transaccional de Keel.** Las 26 tablas de `BD_Keel` cubren el ciclo completo de una reparación naval, desde la solicitud hasta el cierre con pago, y la carga de dos reparaciones (una cerrada y otra en curso) lo recorre sin atajos. Las 20 consultas de la sección 4.4.1 responden preguntas reales de cada módulo sobre esos datos.
 2. **Las reglas de negocio quedaron en el motor, no solo en la aplicación.** Las FK compuestas impiden mezclar clientes, representantes y naves; el trigger del kardex calcula stock, cantidades recibidas y estado de las compras; y el trigger de cierre impide cerrar una orden sin cobrar. Las 13 pruebas negativas demuestran que los casos señalados en la evaluación parcial ahora se rechazan.
 3. **El aislamiento multi-inquilino es verificable.** Con `id_tenant` en cada clave única y en cada FK, más la política RLS, dos empresas pueden registrar el mismo RUC y el mismo número de orden sin verse entre sí (C12 y N13).
 4. **MongoDB complementa a SQL Server en lo que el modelo relacional representa mal.** Las inspecciones con mediciones variables, las bitácoras de campo con fotos y checklists SSOMA distintos por riesgo, y el informe técnico como documento de lectura se guardan como documentos; el `$jsonSchema` en modo `strict`/`error` conserva la calidad de los datos, como lo comprueba N09. Esta conclusión coincide con la literatura: ninguno de los dos modelos reemplaza al otro y cada uno tiene ventajas en escenarios concretos (Khan et al., 2023; Bernal y Molina, 2022).
 5. **Ambas bases cuentan la misma historia.** Los campos `*_sql` de cada documento apuntan a su fila maestra, y los datos de prueba de MongoDB son los mismos del escenario relacional, así que una consulta puede pasar de una base a otra sin búsquedas por texto.
-6. **Los procedimientos y funciones encapsulan reglas reutilizables.** Los cuatro procedimientos validan con mensajes claros lo que las restricciones rechazarían con un error técnico, y las cuatro funciones calculan avance, saldo, historial y kardex de la misma forma en cualquier consulta.
+6. **Los procedimientos y funciones encapsulan reglas reutilizables.** Los cuatro procedimientos transaccionales validan con mensajes claros lo que las restricciones rechazarían con un error técnico, el procedimiento de reporte de la Q01 filtra con `HAVING` y valida sus parámetros, y las cuatro funciones calculan avance, saldo, historial y kardex de la misma forma en cualquier consulta.
 
 ### Recomendaciones
 
 1. **Llevar los procedimientos a la API de Keel.** Las pantallas de registro de solicitudes, avances, salidas de almacén y cierre deberían llamar a los procedimientos almacenados en lugar de escribir directamente en las tablas, para que las validaciones sean las mismas en web y móvil.
 2. **Desplegar MongoDB como réplica.** El servidor de desarrollo es *standalone* y no admite transacciones de varios documentos; en producción conviene un *replica set* para tener transacciones, alta disponibilidad y *change streams* que sincronicen ambas bases.
 3. **Automatizar la sincronización SQL → MongoDB.** Hoy los documentos se cargan por script. En producción, el cierre de un trabajo o la emisión de un informe deberían generar el documento correspondiente desde la aplicación o desde una cola de eventos.
-4. **Medir el rendimiento con volumen.** Los índices están justificados por las consultas, pero conviene repetir los `explain()` y los planes de ejecución de SQL Server con miles de órdenes por inquilino antes del piloto.
+4. **Medir el rendimiento con volumen.** Antes del piloto, comparar rangos de fechas amplios y selectivos con datos representativos de cada inquilino. Medir también el costo de mantener el índice del historial durante actualizaciones por lotes.
 5. **Respaldo y auditoría.** Definir copias programadas de ambas bases y registrar quién modifica pagos, cierres y movimientos de almacén, que son las operaciones con impacto económico.
 
 ## Video About-the-Team

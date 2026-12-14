@@ -4,6 +4,7 @@ cliente|solicitudes|con_cotizacion_aprobada|ordenes|conversion_pct|monto_aprobad
 -------|-----------|-----------------------|-------|--------------|--------------
 Pesquera Diamante S.A.|1|1|1|100.0|5770.20
 Pesquera Bahía Azul S.A.C.|1|1|1|100.0|2666.80
+Indique un rango de fechas válido para el reporte.
 == Q02. Variacion entre versiones de cotizacion (Castro)
 numero|version|fecha_emision|estado|total|total_version_anterior|variacion|variacion_pct
 ------|-------|-------------|------|-----|----------------------|---------|-------------
@@ -126,3 +127,4 @@ SQL_STORED_PROCEDURE|sp_cerrar_orden
 SQL_STORED_PROCEDURE|sp_registrar_avance
 SQL_STORED_PROCEDURE|sp_registrar_salida
 SQL_STORED_PROCEDURE|sp_registrar_solicitud
+SQL_STORED_PROCEDURE|sp_reporte_embudo_comercial

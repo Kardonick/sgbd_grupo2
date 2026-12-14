@@ -4,7 +4,7 @@ Proyecto del curso **SW609 Sistemas de Gestión de Base de Datos** (UNI, 2026-2)
 
 Keel es una plataforma SaaS multi-inquilino para talleres que reparan y mantienen embarcaciones. Cubre el ciclo completo de una reparación: solicitud del cliente, inspección, cotización, orden de servicio, trabajos y avances, almacén y compras, pruebas técnicas, SSOMA, informe técnico, cobranza y cierre. La solución combina dos bases:
 
-- **SQL Server** (`BD_Keel`): la operación transaccional, con 25 tablas, 70 claves foráneas, triggers y seguridad a nivel de filas (RLS) por inquilino.
+- **SQL Server** (`BD_Keel`): la operación transaccional, con 26 tablas, 72 claves foráneas, triggers y seguridad a nivel de filas (RLS) por inquilino.
 - **MongoDB** (`BD_Keel_NoSQL`): inspecciones técnicas, bitácoras de campo e informes técnicos, con validación `$jsonSchema`.
 
 ## Informe

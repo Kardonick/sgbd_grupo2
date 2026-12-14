@@ -2,11 +2,11 @@
 == C0. Equipo e instancia
 equipo|servidor_instancia|instancia|host_cliente|usuario|base_datos|edicion|version|fecha_hora_ejecucion
 ------|------------------|---------|------------|-------|----------|-------|-------|--------------------
-Len|Len\SQLEXPRESS|SQLEXPRESS|LEN|LEN\LENOVO|BD_Keel|Express Edition (64-bit)|17.0.1000.7|2026-12-09 16:49:15
+3aa24147cdd8|3aa24147cdd8|NULL|LENCAST|sa|BD_Keel|Enterprise Developer Edition (64-bit)|17.0.5075.4|2026-12-14 01:51:41
 == C1. Objetos del esquema
 tablas|claves_foraneas|restricciones_check|restricciones_unique|indices_no_agrupados|triggers|politicas_rls
 ------|---------------|-------------------|--------------------|--------------------|--------|-------------
-25|70|61|13|26|3|1
+26|72|63|14|28|4|1
 == C2. Filas por tabla
 tabla|filas
 -----|-----
@@ -14,6 +14,7 @@ articulo|8
 avance_trabajo|6
 cliente|3
 cotizacion|5
+cotizacion_historial|9
 detalle_compra|3
 detalle_cotizacion|15
 embarcacion|3
@@ -138,6 +139,7 @@ codigo|caso|esperado|obtenido|verificacion|error|regla_que_actuo
 ------|----|--------|--------|------------|-----|---------------
 P1|Solicitud coherente (cliente, representante y embarcación del mismo cliente)|ACEPTADA|ACEPTADA|OK|NULL|-
 P2|Evidencia ligada a una prueba|ACEPTADA|ACEPTADA|OK|NULL|-
+P3|Historial inicial, cambios en varias filas y edición sin cambio de estado|ACEPTADA|ACEPTADA|OK|NULL|-
 N1|Solicitud con representante de otro cliente (caso de la EP)|RECHAZADA|RECHAZADA|OK|547|fk_solicitud_representante
 N2|Solicitud con embarcación de otro cliente|RECHAZADA|RECHAZADA|OK|547|fk_solicitud_embarcacion
 N3|Evidencia sin inspección, avance, prueba ni observación (caso de la EP)|RECHAZADA|RECHAZADA|OK|547|chk_evid_origen
