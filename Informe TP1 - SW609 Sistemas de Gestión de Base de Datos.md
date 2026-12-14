@@ -2493,6 +2493,8 @@ Se comparó el mismo `UPDATE` de una cotización con el trigger desactivado y ac
 
 El trigger añade una escritura y las comprobaciones de referencia. El índice `ix_cotizacion_historial_cot` acota la búsqueda al inquilino y la cotización y contiene las columnas que devuelve la consulta. Con el conjunto de prueba, las lecturas bajaron de 58 a 2.
 
+Capturas de SSMS: [actualización sin trigger](evidencias/captura_historial_sin_trigger.png), [registro con trigger](evidencias/captura_historial_con_trigger.png), [consulta antes del índice](evidencias/captura_historial_antes_indice.png) y [consulta después del índice](evidencias/captura_historial_despues_indice.png).
+
 #### Escenario de la carga
 
 El inquilino 1 (*Frio Marino*) atiende a *Pesquera Diamante S.A.*, cuya E/P Polar IV no logra bajar la bodega de proa de 2 °C. La carga recorre todas las etapas del proceso descrito en la entrevista:
@@ -2677,6 +2679,8 @@ EXEC dbo.sp_reporte_embudo_comercial @fecha_desde = '20261101', @fecha_hasta = '
 El optimizador conservó `ix_solicitud_cliente` y las búsquedas sobre la clave primaria. Con tres solicitudes en toda la base, el índice nuevo no redujo las lecturas. La diferencia de 1 ms en una ejecución es insuficiente para afirmar una mejora o regresión.
 
 Planes reales [antes del índice](evidencias/plan_q01_antes.sqlplan) y [después del índice](evidencias/plan_q01_despues.sqlplan), con el [registro de métricas](evidencias/mediciones_sql.txt).
+
+Capturas del acceso a `solicitud` en SSMS [antes](evidencias/captura_q01_antes.png) y [después del índice](evidencias/captura_q01_despues.png).
 
 ##### Q02. Negociación: variación entre versiones de una cotización
 
