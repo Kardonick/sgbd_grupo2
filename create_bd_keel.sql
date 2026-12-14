@@ -258,6 +258,7 @@ CREATE TABLE dbo.cotizacion (
     fecha_aprobacion DATE NULL,
     evidencia_aprobacion VARCHAR(255) NULL,
     CONSTRAINT pk_cotizacion PRIMARY KEY CLUSTERED (id_cotizacion),
+    CONSTRAINT uq_cotizacion_tenant_id UNIQUE (id_tenant, id_cotizacion),
     CONSTRAINT uq_cotizacion_tenant_num_ver UNIQUE (id_tenant, numero, version),
     CONSTRAINT fk_cotizacion_tenant FOREIGN KEY (id_tenant)
         REFERENCES dbo.tenant(id_tenant) ON DELETE NO ACTION ON UPDATE NO ACTION,
@@ -274,6 +275,41 @@ CREATE TABLE dbo.cotizacion (
     CONSTRAINT chk_cotizacion_plazo CHECK (plazo_dias > 0),
     CONSTRAINT chk_cotizacion_estado CHECK (estado IN ('Borrador', 'Enviada', 'Aprobada', 'Rechazada', 'Vencida', 'Archivada'))
 );
+GO
+
+-- TABLA: cotizacion_historial
+CREATE TABLE dbo.cotizacion_historial (
+    id_historial INT IDENTITY(1,1) NOT NULL,
+    id_tenant INT NOT NULL,
+    id_cotizacion INT NOT NULL,
+    estado_anterior VARCHAR(30) NULL,
+    estado_nuevo VARCHAR(30) NOT NULL,
+    fecha_cambio DATETIME2(0) NOT NULL DEFAULT SYSDATETIME(),
+    usuario VARCHAR(128) NOT NULL DEFAULT SUSER_SNAME(),
+    CONSTRAINT pk_cotizacion_historial PRIMARY KEY CLUSTERED (id_historial),
+    CONSTRAINT fk_cot_hist_tenant FOREIGN KEY (id_tenant) REFERENCES dbo.tenant(id_tenant),
+    CONSTRAINT fk_cot_hist_cotizacion FOREIGN KEY (id_tenant, id_cotizacion)
+        REFERENCES dbo.cotizacion(id_tenant, id_cotizacion),
+    CONSTRAINT chk_cot_hist_estado_anterior
+        CHECK (estado_anterior IN ('Borrador', 'Enviada', 'Aprobada', 'Rechazada', 'Vencida', 'Archivada')),
+    CONSTRAINT chk_cot_hist_estado_nuevo
+        CHECK (estado_nuevo IN ('Borrador', 'Enviada', 'Aprobada', 'Rechazada', 'Vencida', 'Archivada'))
+);
+GO
+
+CREATE TRIGGER dbo.tr_cotizacion_historial
+ON dbo.cotizacion
+AFTER INSERT, UPDATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    INSERT dbo.cotizacion_historial (id_tenant, id_cotizacion, estado_anterior, estado_nuevo)
+    SELECT i.id_tenant, i.id_cotizacion, d.estado, i.estado
+    FROM inserted i
+    LEFT JOIN deleted d ON d.id_cotizacion = i.id_cotizacion
+    WHERE d.id_cotizacion IS NULL OR d.estado <> i.estado;
+END;
 GO
 
 -- 10. TABLA: detalle_cotizacion
@@ -900,6 +936,8 @@ CREATE SECURITY POLICY seguridad.politica_aislamiento_tenant
     ADD BLOCK PREDICATE  seguridad.fn_filtro_tenant(id_tenant) ON dbo.articulo,
     ADD FILTER PREDICATE seguridad.fn_filtro_tenant(id_tenant) ON dbo.cotizacion,
     ADD BLOCK PREDICATE  seguridad.fn_filtro_tenant(id_tenant) ON dbo.cotizacion,
+    ADD FILTER PREDICATE seguridad.fn_filtro_tenant(id_tenant) ON dbo.cotizacion_historial,
+    ADD BLOCK PREDICATE  seguridad.fn_filtro_tenant(id_tenant) ON dbo.cotizacion_historial,
     ADD FILTER PREDICATE seguridad.fn_filtro_tenant(id_tenant) ON dbo.detalle_cotizacion,
     ADD BLOCK PREDICATE  seguridad.fn_filtro_tenant(id_tenant) ON dbo.detalle_cotizacion,
     ADD FILTER PREDICATE seguridad.fn_filtro_tenant(id_tenant) ON dbo.orden_servicio,
