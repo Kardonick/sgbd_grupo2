@@ -49,6 +49,22 @@ mongosh --quiet consultas_bd_keel_nosql.js
 
 Los scripts de creación recrean las bases desde cero y los de consultas no dejan cambios en los datos, así que todo puede ejecutarse varias veces.
 
+## Métricas de rendimiento
+
+Cada optimización siguió el ciclo **medir → analizar el plan real → optimizar → volver a medir**, con `SET STATISTICS IO/TIME` y el plan de ejecución real de SSMS en SQL Server, y `explain("executionStats")` en MongoDB. La métrica principal son las lecturas lógicas (páginas de 8 KB), que no cambian entre ejecuciones ni entre equipos.
+
+<p align="center"><img src="images/metricas-rendimiento.png" alt="Lecturas lógicas antes y después de cada índice" width="85%"></p>
+
+| Caso | Antes | Después | Cambio | Optimización y análisis |
+| :--- | ---: | ---: | ---: | :--- |
+| Q01 `sp_reporte_embudo_comercial`, escenario base (3 solicitudes) | 14 | 14 | 0 % | Con tan pocas filas el índice no cambia el plan: hay que medir con volumen. |
+| Q01 con 12.002 solicitudes (lecturas de `solicitud`) | 164 | 19 | **−88 %** | `ix_solicitud_tenant_fecha`: de `Clustered Index Scan` a `Index Seek` sobre las 34 filas del rango. |
+| `UPDATE` de una cotización sin y con `tr_cotizacion_historial` | 4 | 10 | +6 | Costo aceptado: auditar cada cambio de estado en el motor. Una cotización cambia de estado pocas veces. |
+| Historial de una cotización entre 9.009 eventos | 58 | 2 | **−97 %** | `ix_cotizacion_historial_cot`: de `Clustered Index Scan` a `Index Seek`. |
+| N03 MongoDB, historial de inspecciones de una nave | — | 1 / 1 | — | `IXSCAN` sobre `ix_insp_tenant_embarcacion_fecha`: un documento examinado por cada documento devuelto. |
+
+El análisis completo está en la sección 4.4.3 del informe. Las mediciones están en [`evidencias/mediciones_sql.txt`](evidencias/mediciones_sql.txt), y los planes (`.sqlplan`), capturas y scripts de medición (`medir_*.sql`), en [`evidencias/`](evidencias/). Los datos de volumen se agregan en una transacción que se revierte, así que la carga del escenario no cambia.
+
 ## Equipo
 
 | Código | Integrante | Módulo |
