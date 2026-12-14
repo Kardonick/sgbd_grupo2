@@ -839,6 +839,8 @@ CREATE NONCLUSTERED INDEX ix_representante_cliente ON dbo.representante(id_tenan
 CREATE NONCLUSTERED INDEX ix_embarcacion_cliente ON dbo.embarcacion(id_tenant, id_cliente);
 CREATE NONCLUSTERED INDEX ix_equipo_embarcacion ON dbo.equipo(id_tenant, id_embarcacion);
 CREATE NONCLUSTERED INDEX ix_solicitud_cliente ON dbo.solicitud(id_tenant, id_cliente);
+CREATE NONCLUSTERED INDEX ix_solicitud_tenant_fecha ON dbo.solicitud(id_tenant, fecha_recepcion)
+    INCLUDE (id_cliente);
 CREATE NONCLUSTERED INDEX ix_solicitud_embarcacion ON dbo.solicitud(id_tenant, id_embarcacion);
 CREATE NONCLUSTERED INDEX ix_inspeccion_solicitud ON dbo.inspeccion(id_tenant, id_solicitud);
 CREATE NONCLUSTERED INDEX ix_cotizacion_solicitud ON dbo.cotizacion(id_tenant, id_solicitud);
