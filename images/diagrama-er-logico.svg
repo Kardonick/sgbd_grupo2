@@ -568,36 +568,36 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
 }
 @keyframes archify-relay-comet-11 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  2.019% { opacity: var(--flow-peak, 0.9); }
+  25.24% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  27.933%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+}
+@keyframes archify-relay-wake-11 { 
+  0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  25.24% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  40.385%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+}
+@keyframes archify-relay-comet-12 { 
+  0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
   1.538% { opacity: var(--flow-peak, 0.9); }
   7.692% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
   10.385%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
-@keyframes archify-relay-wake-11 { 
+@keyframes archify-relay-wake-12 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
   7.692% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
   22.837%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
-@keyframes archify-relay-comet-12 { 
+@keyframes archify-relay-comet-13 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
   2.019% { opacity: var(--flow-peak, 0.9); }
   13.46% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
   16.152%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
-@keyframes archify-relay-wake-12 { 
+@keyframes archify-relay-wake-13 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
   13.46% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
   28.604%, 100% { stroke-dashoffset: 0px; opacity: 0; }
-}
-@keyframes archify-relay-comet-13 { 
-  0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  2.019% { opacity: var(--flow-peak, 0.9); }
-  25.24% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  27.933%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
-}
-@keyframes archify-relay-wake-13 { 
-  0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  25.24% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  40.385%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-14 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
@@ -613,46 +613,46 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
 @keyframes archify-relay-comet-15 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
   2.019% { opacity: var(--flow-peak, 0.9); }
+  25.24% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  27.933%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+}
+@keyframes archify-relay-wake-15 { 
+  0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  25.24% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  40.385%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+}
+@keyframes archify-relay-comet-16 { 
+  0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  2.019% { opacity: var(--flow-peak, 0.9); }
   13.462% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
   16.154%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
-@keyframes archify-relay-wake-15 { 
+@keyframes archify-relay-wake-16 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
   13.462% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
   28.606%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
-@keyframes archify-relay-comet-16 { 
+@keyframes archify-relay-comet-17 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
   2.019% { opacity: var(--flow-peak, 0.9); }
   25.24% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
   27.933%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
-@keyframes archify-relay-wake-16 { 
+@keyframes archify-relay-wake-17 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
   25.24% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
   40.385%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
-@keyframes archify-relay-comet-17 { 
+@keyframes archify-relay-comet-18 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
   1.413% { opacity: var(--flow-peak, 0.9); }
   7.067% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
   9.76%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
-@keyframes archify-relay-wake-17 { 
+@keyframes archify-relay-wake-18 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
   7.067% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
   22.212%, 100% { stroke-dashoffset: 0px; opacity: 0; }
-}
-@keyframes archify-relay-comet-18 { 
-  0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  2.019% { opacity: var(--flow-peak, 0.9); }
-  25.24% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  27.933%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
-}
-@keyframes archify-relay-wake-18 { 
-  0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  25.24% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  40.385%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-19 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
@@ -667,47 +667,47 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
 }
 @keyframes archify-relay-comet-20 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  2.019% { opacity: var(--flow-peak, 0.9); }
+  25.24% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  27.933%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+}
+@keyframes archify-relay-wake-20 { 
+  0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  25.24% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  40.385%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+}
+@keyframes archify-relay-comet-21 { 
+  0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
   1.49% { opacity: var(--flow-peak, 0.9); }
   7.452% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
   10.144%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
-@keyframes archify-relay-wake-20 { 
+@keyframes archify-relay-wake-21 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
   7.452% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
   22.596%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
-@keyframes archify-relay-comet-21 { 
+@keyframes archify-relay-comet-22 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
   2.019% { opacity: var(--flow-peak, 0.9); }
   25.24% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
   27.933%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
-@keyframes archify-relay-wake-21 { 
+@keyframes archify-relay-wake-22 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
   25.24% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
   40.385%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
-@keyframes archify-relay-comet-22 { 
+@keyframes archify-relay-comet-23 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
   2.019% { opacity: var(--flow-peak, 0.9); }
   14.663% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
   17.356%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
-@keyframes archify-relay-wake-22 { 
+@keyframes archify-relay-wake-23 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
   14.663% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
   29.808%, 100% { stroke-dashoffset: 0px; opacity: 0; }
-}
-@keyframes archify-relay-comet-23 { 
-  0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  2.019% { opacity: var(--flow-peak, 0.9); }
-  25.24% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  27.933%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
-}
-@keyframes archify-relay-wake-23 { 
-  0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  25.24% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  40.385%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-24 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
@@ -744,25 +744,25 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
 }
 @keyframes archify-relay-comet-27 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.413% { opacity: var(--flow-peak, 0.9); }
-  7.067% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  9.76%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
-}
-@keyframes archify-relay-wake-27 { 
-  0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  7.067% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  22.212%, 100% { stroke-dashoffset: 0px; opacity: 0; }
-}
-@keyframes archify-relay-comet-28 { 
-  0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
   2.019% { opacity: var(--flow-peak, 0.9); }
   25.24% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
   27.933%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
-@keyframes archify-relay-wake-28 { 
+@keyframes archify-relay-wake-27 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
   25.24% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
   40.385%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+}
+@keyframes archify-relay-comet-28 { 
+  0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  1.413% { opacity: var(--flow-peak, 0.9); }
+  7.067% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  9.76%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+}
+@keyframes archify-relay-wake-28 { 
+  0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  7.067% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  22.212%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-29 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
@@ -777,25 +777,25 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
 }
 @keyframes archify-relay-comet-30 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.49% { opacity: var(--flow-peak, 0.9); }
-  7.452% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  10.144%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
-}
-@keyframes archify-relay-wake-30 { 
-  0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  7.452% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  22.596%, 100% { stroke-dashoffset: 0px; opacity: 0; }
-}
-@keyframes archify-relay-comet-31 { 
-  0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
   2.019% { opacity: var(--flow-peak, 0.9); }
   25.24% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
   27.933%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
-@keyframes archify-relay-wake-31 { 
+@keyframes archify-relay-wake-30 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
   25.24% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
   40.385%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+}
+@keyframes archify-relay-comet-31 { 
+  0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  1.49% { opacity: var(--flow-peak, 0.9); }
+  7.452% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  10.144%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+}
+@keyframes archify-relay-wake-31 { 
+  0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  7.452% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  22.596%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-32 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
@@ -832,25 +832,25 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
 }
 @keyframes archify-relay-comet-35 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.671% { opacity: var(--flow-peak, 0.9); }
-  8.353% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  11.046%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
-}
-@keyframes archify-relay-wake-35 { 
-  0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  8.353% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  23.498%, 100% { stroke-dashoffset: 0px; opacity: 0; }
-}
-@keyframes archify-relay-comet-36 { 
-  0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
   2.019% { opacity: var(--flow-peak, 0.9); }
   25.24% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
   27.933%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
-@keyframes archify-relay-wake-36 { 
+@keyframes archify-relay-wake-35 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
   25.24% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
   40.385%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+}
+@keyframes archify-relay-comet-36 { 
+  0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  1.671% { opacity: var(--flow-peak, 0.9); }
+  8.353% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  11.046%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+}
+@keyframes archify-relay-wake-36 { 
+  0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  8.353% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  23.498%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-37 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
@@ -865,77 +865,88 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
 }
 @keyframes archify-relay-comet-38 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.671% { opacity: var(--flow-peak, 0.9); }
-  8.353% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  11.046%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  2.019% { opacity: var(--flow-peak, 0.9); }
+  25.24% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  27.933%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-38 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  8.353% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  23.498%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  25.24% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  40.385%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-39 { 
-  0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  2.019% { opacity: var(--flow-peak, 0.9); }
-  25.24% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  27.933%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
-}
-@keyframes archify-relay-wake-39 { 
-  0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  25.24% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  40.385%, 100% { stroke-dashoffset: 0px; opacity: 0; }
-}
-@keyframes archify-relay-comet-40 { 
-  0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.413% { opacity: var(--flow-peak, 0.9); }
-  7.067% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  9.76%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
-}
-@keyframes archify-relay-wake-40 { 
-  0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  7.067% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  22.212%, 100% { stroke-dashoffset: 0px; opacity: 0; }
-}
-@keyframes archify-relay-comet-41 { 
-  0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  2.019% { opacity: var(--flow-peak, 0.9); }
-  25.24% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  27.933%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
-}
-@keyframes archify-relay-wake-41 { 
-  0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  25.24% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  40.385%, 100% { stroke-dashoffset: 0px; opacity: 0; }
-}
-@keyframes archify-relay-comet-42 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
   1.671% { opacity: var(--flow-peak, 0.9); }
   8.353% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
   11.046%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
-@keyframes archify-relay-wake-42 { 
+@keyframes archify-relay-wake-39 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
   8.353% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
   23.498%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
-@keyframes archify-relay-comet-43 { 
-  0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.413% { opacity: var(--flow-peak, 0.9); }
-  7.067% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  9.76%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
-}
-@keyframes archify-relay-wake-43 { 
-  0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  7.067% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  22.212%, 100% { stroke-dashoffset: 0px; opacity: 0; }
-}
-@keyframes archify-relay-comet-44 { 
+@keyframes archify-relay-comet-40 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
   2.019% { opacity: var(--flow-peak, 0.9); }
   25.24% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
   27.933%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
+@keyframes archify-relay-wake-40 { 
+  0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  25.24% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  40.385%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+}
+@keyframes archify-relay-comet-41 { 
+  0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  1.413% { opacity: var(--flow-peak, 0.9); }
+  7.067% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  9.76%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+}
+@keyframes archify-relay-wake-41 { 
+  0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  7.067% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  22.212%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+}
+@keyframes archify-relay-comet-42 { 
+  0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  2.019% { opacity: var(--flow-peak, 0.9); }
+  25.24% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  27.933%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+}
+@keyframes archify-relay-wake-42 { 
+  0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  25.24% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  40.385%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+}
+@keyframes archify-relay-comet-43 { 
+  0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  1.671% { opacity: var(--flow-peak, 0.9); }
+  8.353% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  11.046%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+}
+@keyframes archify-relay-wake-43 { 
+  0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  8.353% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  23.498%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+}
+@keyframes archify-relay-comet-44 { 
+  0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  1.413% { opacity: var(--flow-peak, 0.9); }
+  7.067% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  9.76%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+}
 @keyframes archify-relay-wake-44 { 
+  0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  7.067% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  22.212%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+}
+@keyframes archify-relay-comet-45 { 
+  0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  2.019% { opacity: var(--flow-peak, 0.9); }
+  25.24% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  27.933%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+}
+@keyframes archify-relay-wake-45 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
   25.24% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
   40.385%, 100% { stroke-dashoffset: 0px; opacity: 0; }
@@ -984,9 +995,9 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
 }
 @keyframes archify-relay-node-7 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  7.067% { filter: var(--ambient-node-base-filter, none); }
-  9.087%, 14.135% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  27.26% { filter: var(--ambient-node-base-filter, none); }
+  0% { filter: var(--ambient-node-base-filter, none); }
+  2.019%, 7.067% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  20.192% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-8 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
@@ -996,27 +1007,27 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
 }
 @keyframes archify-relay-node-9 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
+  7.067% { filter: var(--ambient-node-base-filter, none); }
+  9.087%, 14.135% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  27.26% { filter: var(--ambient-node-base-filter, none); }
+}
+@keyframes archify-relay-node-10 { 
+  0%, 100% { filter: var(--ambient-node-base-filter, none); }
   14.663% { filter: var(--ambient-node-base-filter, none); }
   16.683%, 21.731% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
   34.856% { filter: var(--ambient-node-base-filter, none); }
 }
-@keyframes archify-relay-node-10 { 
+@keyframes archify-relay-node-11 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   7.067% { filter: var(--ambient-node-base-filter, none); }
   9.087%, 14.135% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
   27.26% { filter: var(--ambient-node-base-filter, none); }
 }
-@keyframes archify-relay-node-11 { 
+@keyframes archify-relay-node-12 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   17.103% { filter: var(--ambient-node-base-filter, none); }
   19.123%, 24.171% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
   37.296% { filter: var(--ambient-node-base-filter, none); }
-}
-@keyframes archify-relay-node-12 { 
-  0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  25.24% { filter: var(--ambient-node-base-filter, none); }
-  27.26%, 32.308% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  45.433% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-13 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
@@ -1026,21 +1037,21 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
 }
 @keyframes archify-relay-node-14 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  8.353% { filter: var(--ambient-node-base-filter, none); }
-  10.373%, 15.421% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  28.546% { filter: var(--ambient-node-base-filter, none); }
-}
-@keyframes archify-relay-node-15 { 
-  0%, 100% { filter: var(--ambient-node-base-filter, none); }
   25.24% { filter: var(--ambient-node-base-filter, none); }
   27.26%, 32.308% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
   45.433% { filter: var(--ambient-node-base-filter, none); }
 }
+@keyframes archify-relay-node-15 { 
+  0%, 100% { filter: var(--ambient-node-base-filter, none); }
+  8.353% { filter: var(--ambient-node-base-filter, none); }
+  10.373%, 15.421% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  28.546% { filter: var(--ambient-node-base-filter, none); }
+}
 @keyframes archify-relay-node-16 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  7.067% { filter: var(--ambient-node-base-filter, none); }
-  9.087%, 14.135% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  27.26% { filter: var(--ambient-node-base-filter, none); }
+  25.24% { filter: var(--ambient-node-base-filter, none); }
+  27.26%, 32.308% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  45.433% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-17 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
@@ -1050,15 +1061,15 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
 }
 @keyframes archify-relay-node-18 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  22.21% { filter: var(--ambient-node-base-filter, none); }
-  24.229%, 29.277% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  42.402% { filter: var(--ambient-node-base-filter, none); }
+  7.067% { filter: var(--ambient-node-base-filter, none); }
+  9.087%, 14.135% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  27.26% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-19 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  33.99% { filter: var(--ambient-node-base-filter, none); }
-  36.01%, 41.058% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  54.183% { filter: var(--ambient-node-base-filter, none); }
+  22.21% { filter: var(--ambient-node-base-filter, none); }
+  24.229%, 29.277% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  42.402% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-20 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
@@ -1068,17 +1079,23 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
 }
 @keyframes archify-relay-node-21 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
+  33.99% { filter: var(--ambient-node-base-filter, none); }
+  36.01%, 41.058% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  54.183% { filter: var(--ambient-node-base-filter, none); }
+}
+@keyframes archify-relay-node-22 { 
+  0%, 100% { filter: var(--ambient-node-base-filter, none); }
   15.817% { filter: var(--ambient-node-base-filter, none); }
   17.837%, 22.885% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
   36.01% { filter: var(--ambient-node-base-filter, none); }
 }
-@keyframes archify-relay-node-22 { 
+@keyframes archify-relay-node-23 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   34.375% { filter: var(--ambient-node-base-filter, none); }
   36.394%, 41.442% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
   54.567% { filter: var(--ambient-node-base-filter, none); }
 }
-@keyframes archify-relay-node-23 { 
+@keyframes archify-relay-node-24 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   43.125% { filter: var(--ambient-node-base-filter, none); }
   45.144%, 50.192% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
@@ -1604,7 +1621,7 @@ opened. The complete license is preserved in
           <text data-domain-label="" x="331" y="25.6" class="t-muted er-band-label" font-size="9" font-weight="700">M1 Clientes y solicitudes</text>
         </g>
         <g data-domain-band="M2 Cotizaciones" class="er-hue-backend">
-          <rect x="662" y="22" width="264" height="742" rx="12" class="c-lane er-band" stroke-width="1"/>
+          <rect x="662" y="22" width="264" height="1022" rx="12" class="c-lane er-band" stroke-width="1"/>
           <rect x="670" y="15" width="107" height="15" rx="7.5" class="c-mask"/>
           <rect x="670" y="15" width="107" height="15" rx="7.5" class="er-band-pill"/>
           <text data-domain-label="" x="677" y="25.6" class="t-muted er-band-label" font-size="9" font-weight="700">M2 Cotizaciones</text>
@@ -1650,42 +1667,43 @@ opened. The complete license is preserved in
         <path data-edge-from="Inspeccion" data-edge-to="Solicitud" data-edge-label="origina" data-edge-key="6" data-edge-id="r6" data-er-ends="many one optional" data-composition-points="448,1740;448,1696" d="M 448 1740 L 448 1696" class="a-default" data-animate="edge" style="--step: 6;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-end)"/>
         <path data-edge-from="Cotizacion" data-edge-to="Solicitud" data-edge-label="genera" data-edge-key="7" data-edge-id="r7" data-er-ends="many one optional" data-composition-points="674,270;621,270;621,1578;568,1578" d="M 674 270 L 629 270 Q 621 270 621 278 L 621 1570 Q 621 1578 613 1578 L 568 1578" class="a-default" data-animate="edge" style="--step: 7;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-end)"/>
         <path data-edge-from="Cotizacion" data-edge-to="Representante" data-edge-label="aprueba" data-edge-key="8" data-edge-id="r8" data-er-ends="many one optional" data-composition-points="674,246;658,246;658,638;568,638" d="M 674 246 L 658 246 M 658 638 L 568 638" class="a-default" data-animate="edge" style="--step: 8;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-optional-end)"/>
-        <path data-edge-from="DetalleCotizacion" data-edge-to="Cotizacion" data-edge-label="contiene" data-edge-key="9" data-edge-id="r9" data-er-ends="many one" data-composition-points="794,520;794,476" d="M 794 520 L 794 476" class="a-default" data-animate="edge" style="--step: 9;" stroke-width="1.5" marker-start="url(#er-many-start)" marker-end="url(#er-one-end)"/>
-        <path data-edge-from="DetalleCotizacion" data-edge-to="Articulo" data-edge-label="aparece en" data-edge-key="10" data-edge-id="r10" data-er-ends="many one optional" data-composition-points="914,638;938,638;938,16;1843.5,16;1843.5,40" d="M 914 638 L 930 638 Q 938 638 938 630 L 938 24 Q 938 16 946 16 L 1835.5 16 Q 1843.5 16 1843.5 24 L 1843.5 40" class="a-default" data-animate="edge" style="--step: 10;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-optional-end)"/>
-        <path data-edge-from="OrdenServicio" data-edge-to="Cotizacion" data-edge-label="origina" data-edge-key="11" data-edge-id="r11" data-er-ends="one optional" data-composition-points="1042,144;1026,144;1026,246;914,246" d="M 1042 144 L 1026 144 M 1026 246 L 914 246" class="a-default" data-animate="edge" style="--step: 11;" stroke-width="1.5" marker-start="url(#er-one-optional-start)" marker-end="url(#er-one-end)"/>
-        <path data-edge-from="Cotizacion" data-edge-to="OrdenServicio" data-edge-label="adicionales" data-edge-key="12" data-edge-id="r12" data-er-ends="many one optional" data-composition-points="914,270;972,270;972,168;1042,168" d="M 914 270 L 964 270 Q 972 270 972 262 L 972 176 Q 972 168 980 168 L 1042 168" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-optional-end)"/>
-        <path data-edge-from="OrdenServicio" data-edge-to="Embarcacion" data-edge-label="recibe" data-edge-key="13" data-edge-id="r13" data-er-ends="many one optional" data-composition-points="1042,192;927,192;927,948;568,948" d="M 1042 192 L 935 192 Q 927 192 927 200 L 927 940 Q 927 948 919 948 L 568 948" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-end)"/>
-        <path data-edge-from="OrdenServicio" data-edge-to="Empleado" data-edge-label="dirige" data-edge-key="14" data-edge-id="r14" data-er-ends="many one optional" data-composition-points="1042,208;1018,208;1018,1536;1042,1536" d="M 1042 208 L 1026 208 Q 1018 208 1018 216 L 1018 1528 Q 1018 1536 1026 1536 L 1042 1536" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-end)"/>
-        <path data-edge-from="Trabajo" data-edge-to="OrdenServicio" data-edge-label="se divide en" data-edge-key="15" data-edge-id="r15" data-er-ends="many one" data-composition-points="1174,520;1174,296" d="M 1174 520 L 1174 296" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-start)" marker-end="url(#er-one-end)"/>
-        <path data-edge-from="Trabajo" data-edge-to="Empleado" data-edge-label="es responsable" data-edge-key="16" data-edge-id="r16" data-er-ends="many one optional" data-composition-points="1138,816;1138,840;1018,840;1018,1584;1042,1584" d="M 1138 816 L 1138 832 Q 1138 840 1130 840 L 1026 840 Q 1018 840 1018 848 L 1018 1576 Q 1018 1584 1026 1584 L 1042 1584" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-end)"/>
-        <path data-edge-from="ParticipacionTrabajo" data-edge-to="Trabajo" data-edge-label="tiene" data-edge-key="17" data-edge-id="r17" data-er-ends="many one" data-composition-points="1162,860;1162,816" d="M 1162 860 L 1162 816" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-start)" marker-end="url(#er-one-end)"/>
-        <path data-edge-from="ParticipacionTrabajo" data-edge-to="Empleado" data-edge-label="participa" data-edge-key="18" data-edge-id="r18" data-er-ends="many one optional" data-composition-points="1042,928;1018,928;1018,1552;1042,1552" d="M 1042 928 L 1026 928 Q 1018 928 1018 936 L 1018 1544 Q 1018 1552 1026 1552 L 1042 1552" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-end)"/>
-        <path data-edge-from="AvanceTrabajo" data-edge-to="Trabajo" data-edge-label="registra" data-edge-key="19" data-edge-id="r19" data-er-ends="many one optional" data-composition-points="1282,1222;1306,1222;1306,720;1282,720" d="M 1282 1222 L 1298 1222 Q 1306 1222 1306 1214 L 1306 728 Q 1306 720 1298 720 L 1282 720" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-end)"/>
-        <path data-edge-from="AvanceTrabajo" data-edge-to="Empleado" data-edge-label="reporta" data-edge-key="20" data-edge-id="r20" data-er-ends="many one optional" data-composition-points="1162,1336;1162,1444;1198,1444;1198,1460" d="M 1162 1336 L 1162 1444 M 1198 1444 L 1198 1460" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-end)"/>
-        <path data-edge-from="Inspeccion" data-edge-to="Empleado" data-edge-label="realiza" data-edge-key="21" data-edge-id="r21" data-er-ends="many one optional" data-composition-points="568,1860;1018,1860;1018,1568;1042,1568" d="M 568 1860 L 1010 1860 Q 1018 1860 1018 1852 L 1018 1576 Q 1018 1568 1026 1568 L 1042 1568" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-end)"/>
-        <path data-edge-from="MovimientoAlmacen" data-edge-to="Articulo" data-edge-label="se mueve" data-edge-key="22" data-edge-id="r22" data-er-ends="many one optional" data-composition-points="1831.5,520;1831.5,276" d="M 1831.5 520 L 1831.5 276" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-end)"/>
-        <path data-edge-from="MovimientoAlmacen" data-edge-to="Trabajo" data-edge-label="consume" data-edge-key="23" data-edge-id="r23" data-er-ends="many one optional" data-composition-points="1847.5,520;1847.5,496;1158,496;1158,520" d="M 1847.5 520 L 1847.5 504 Q 1847.5 496 1839.5 496 L 1166 496 Q 1158 496 1158 504 L 1158 520" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-optional-end)"/>
-        <path data-edge-from="MovimientoAlmacen" data-edge-to="Empleado" data-edge-label="entrega" data-edge-key="24" data-edge-id="r24" data-er-ends="many one optional" data-composition-points="1717,658;1693,658;1693,1700;1178,1700;1178,1676" d="M 1717 658 L 1701 658 Q 1693 658 1693 666 L 1693 1692 Q 1693 1700 1685 1700 L 1186 1700 Q 1178 1700 1178 1692 L 1178 1676" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-optional-end)"/>
-        <path data-edge-from="MovimientoAlmacen" data-edge-to="Empleado" data-edge-label="recibe" data-edge-key="25" data-edge-id="r25" data-er-ends="many one optional" data-composition-points="1717,682;1693,682;1693,1700;1162,1700;1162,1676" d="M 1717 682 L 1701 682 Q 1693 682 1693 690 L 1693 1692 Q 1693 1700 1685 1700 L 1170 1700 Q 1162 1700 1162 1692 L 1162 1676" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-optional-end)"/>
-        <path data-edge-from="MovimientoAlmacen" data-edge-to="DetalleCompra" data-edge-label="ingresa" data-edge-key="26" data-edge-id="r26" data-er-ends="many one optional" data-composition-points="1717,642;1693,642;1693,1568;1723.5,1568" d="M 1717 642 L 1701 642 Q 1693 642 1693 650 L 1693 1560 Q 1693 1568 1701 1568 L 1723.5 1568" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-optional-end)"/>
-        <path data-edge-from="OrdenCompra" data-edge-to="Proveedor" data-edge-label="atiende" data-edge-key="27" data-edge-id="r27" data-er-ends="many one optional" data-composition-points="1843.5,1140;1843.5,1036" d="M 1843.5 1140 L 1843.5 1036" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-end)"/>
-        <path data-edge-from="OrdenCompra" data-edge-to="Trabajo" data-edge-label="espera" data-edge-key="28" data-edge-id="r28" data-er-ends="many one optional" data-composition-points="1723.5,1226;1674,1226;1674,809;1306,809;1306,704;1282,704" d="M 1723.5 1226 L 1682 1226 Q 1674 1226 1674 1218 L 1674 817 Q 1674 809 1666 809 L 1314 809 Q 1306 809 1306 801 L 1306 712 Q 1306 704 1298 704 L 1282 704" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-optional-end)"/>
-        <path data-edge-from="OrdenCompra" data-edge-to="Empleado" data-edge-label="registra" data-edge-key="29" data-edge-id="r29" data-er-ends="many one optional" data-composition-points="1723.5,1250;1674,1250;1674,1447;1306,1447;1306,1604;1282,1604" d="M 1723.5 1250 L 1682 1250 Q 1674 1250 1674 1258 L 1674 1439 Q 1674 1447 1666 1447 L 1314 1447 Q 1306 1447 1306 1455 L 1306 1596 Q 1306 1604 1298 1604 L 1282 1604" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-end)"/>
-        <path data-edge-from="DetalleCompra" data-edge-to="OrdenCompra" data-edge-label="contiene" data-edge-key="30" data-edge-id="r30" data-er-ends="many one" data-composition-points="1843.5,1460;1843.5,1336" d="M 1843.5 1460 L 1843.5 1336" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-start)" marker-end="url(#er-one-end)"/>
-        <path data-edge-from="DetalleCompra" data-edge-to="Articulo" data-edge-label="se pide en" data-edge-key="31" data-edge-id="r31" data-er-ends="many one optional" data-composition-points="1723.5,1552;1699.5,1552;1699.5,174;1723.5,174" d="M 1723.5 1552 L 1707.5 1552 Q 1699.5 1552 1699.5 1544 L 1699.5 182 Q 1699.5 174 1707.5 174 L 1723.5 174" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-end)"/>
-        <path data-edge-from="Prueba" data-edge-to="Trabajo" data-edge-label="se valida con" data-edge-key="32" data-edge-id="r32" data-er-ends="many one optional" data-composition-points="1541,336;1541,428;1142,428;1142,520" d="M 1541 336 L 1541 420 Q 1541 428 1533 428 L 1150 428 Q 1142 428 1142 436 L 1142 520" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-end)"/>
-        <path data-edge-from="Prueba" data-edge-to="Empleado" data-edge-label="realiza" data-edge-key="33" data-edge-id="r33" data-er-ends="many one optional" data-composition-points="1661,188;1685,188;1685,1436;1214,1436;1214,1460" d="M 1661 188 L 1677 188 Q 1685 188 1685 196 L 1685 1428 Q 1685 1436 1677 1436 L 1222 1436 Q 1214 1436 1214 1444 L 1214 1460" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-end)"/>
-        <path data-edge-from="ObservacionSSOMA" data-edge-to="OrdenServicio" data-edge-label="tiene" data-edge-key="34" data-edge-id="r34" data-er-ends="many one optional" data-composition-points="1421,634;1351.5,634;1351.5,144;1282,144" d="M 1421 634 L 1359.5 634 Q 1351.5 634 1351.5 626 L 1351.5 152 Q 1351.5 144 1343.5 144 L 1282 144" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-end)"/>
-        <path data-edge-from="ObservacionSSOMA" data-edge-to="Trabajo" data-edge-label="relacionada" data-edge-key="35" data-edge-id="r35" data-er-ends="many one optional" data-composition-points="1421,658;1298,658;1298,680;1282,680" d="M 1421 658 L 1298 658 M 1298 680 L 1282 680" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-optional-end)"/>
-        <path data-edge-from="ObservacionSSOMA" data-edge-to="Empleado" data-edge-label="registra" data-edge-key="36" data-edge-id="r36" data-er-ends="many one optional" data-composition-points="1421,682;1351.5,682;1351.5,1580;1282,1580" d="M 1421 682 L 1359.5 682 Q 1351.5 682 1351.5 690 L 1351.5 1572 Q 1351.5 1580 1343.5 1580 L 1282 1580" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-end)"/>
-        <path data-edge-from="Evidencia" data-edge-to="Inspeccion" data-edge-label="respalda" data-edge-key="37" data-edge-id="r37" data-er-ends="many one optional" data-composition-points="1541,1096;1541,1120;304,1120;304,1848;328,1848" d="M 1541 1096 L 1541 1112 Q 1541 1120 1533 1120 L 312 1120 Q 304 1120 304 1128 L 304 1840 Q 304 1848 312 1848 L 328 1848" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-optional-end)"/>
-        <path data-edge-from="Evidencia" data-edge-to="AvanceTrabajo" data-edge-label="respalda" data-edge-key="38" data-edge-id="r38" data-er-ends="many one optional" data-composition-points="1421,966;1405,966;1405,1238;1282,1238" d="M 1421 966 L 1405 966 M 1405 1238 L 1282 1238" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-optional-end)"/>
-        <path data-edge-from="Evidencia" data-edge-to="Prueba" data-edge-label="respalda" data-edge-key="39" data-edge-id="r39" data-er-ends="many one optional" data-composition-points="1661,978;1685,978;1685,204;1661,204" d="M 1661 978 L 1677 978 Q 1685 978 1685 970 L 1685 212 Q 1685 204 1677 204 L 1661 204" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-optional-end)"/>
-        <path data-edge-from="Evidencia" data-edge-to="ObservacionSSOMA" data-edge-label="respalda" data-edge-key="40" data-edge-id="r40" data-er-ends="many one optional" data-composition-points="1553,860;1553,796" d="M 1553 860 L 1553 796" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-optional-end)"/>
-        <path data-edge-from="InformeTecnico" data-edge-to="OrdenServicio" data-edge-label="genera" data-edge-key="41" data-edge-id="r41" data-er-ends="many one optional" data-composition-points="1421,1266;1397,1266;1397,320;1190,320;1190,296" d="M 1421 1266 L 1405 1266 Q 1397 1266 1397 1258 L 1397 328 Q 1397 320 1389 320 L 1198 320 Q 1190 320 1190 312 L 1190 296" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-end)"/>
-        <path data-edge-from="InformeTecnico" data-edge-to="Empleado" data-edge-label="elabora" data-edge-key="42" data-edge-id="r42" data-er-ends="many one optional" data-composition-points="1421,1290;1298,1290;1298,1628;1282,1628" d="M 1421 1290 L 1298 1290 M 1298 1628 L 1282 1628" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-end)"/>
-        <path data-edge-from="ObservacionCliente" data-edge-to="InformeTecnico" data-edge-label="recibe" data-edge-key="43" data-edge-id="r43" data-er-ends="many one optional" data-composition-points="1541,1460;1541,1416" d="M 1541 1460 L 1541 1416" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-end)"/>
-        <path data-edge-from="Pago" data-edge-to="OrdenServicio" data-edge-label="se paga con" data-edge-key="44" data-edge-id="r44" data-er-ends="many one optional" data-composition-points="1421,1878;1351.5,1878;1351.5,192;1282,192" d="M 1421 1878 L 1359.5 1878 Q 1351.5 1878 1351.5 1870 L 1351.5 200 Q 1351.5 192 1343.5 192 L 1282 192" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-end)"/>
+        <path data-edge-from="DetalleCotizacion" data-edge-to="Cotizacion" data-edge-label="contiene" data-edge-key="9" data-edge-id="r9" data-er-ends="many one" data-composition-points="806,520;806,476" d="M 806 520 L 806 476" class="a-default" data-animate="edge" style="--step: 9;" stroke-width="1.5" marker-start="url(#er-many-start)" marker-end="url(#er-one-end)"/>
+        <path data-edge-from="CotizacionHistorial" data-edge-to="Cotizacion" data-edge-label="registra" data-edge-key="10" data-edge-id="r10" data-er-ends="many one" data-composition-points="794,860;794,769;661,769;661,500;782,500;782,476" d="M 794 860 L 794 777 Q 794 769 786 769 L 669 769 Q 661 769 661 761 L 661 508 Q 661 500 669 500 L 774 500 Q 782 500 782 492 L 782 476" class="a-default" data-animate="edge" style="--step: 10;" stroke-width="1.5" marker-start="url(#er-many-start)" marker-end="url(#er-one-end)"/>
+        <path data-edge-from="DetalleCotizacion" data-edge-to="Articulo" data-edge-label="aparece en" data-edge-key="11" data-edge-id="r11" data-er-ends="many one optional" data-composition-points="914,638;1039,638;1039,339;1699.5,339;1699.5,158;1723.5,158" d="M 914 638 L 1031 638 Q 1039 638 1039 630 L 1039 347 Q 1039 339 1047 339 L 1691.5 339 Q 1699.5 339 1699.5 331 L 1699.5 166 Q 1699.5 158 1707.5 158 L 1723.5 158" class="a-default" data-animate="edge" style="--step: 11;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-optional-end)"/>
+        <path data-edge-from="OrdenServicio" data-edge-to="Cotizacion" data-edge-label="origina" data-edge-key="12" data-edge-id="r12" data-er-ends="one optional" data-composition-points="1042,144;1026,144;1026,246;914,246" d="M 1042 144 L 1026 144 M 1026 246 L 914 246" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-one-optional-start)" marker-end="url(#er-one-end)"/>
+        <path data-edge-from="Cotizacion" data-edge-to="OrdenServicio" data-edge-label="adicionales" data-edge-key="13" data-edge-id="r13" data-er-ends="many one optional" data-composition-points="914,270;972,270;972,168;1042,168" d="M 914 270 L 964 270 Q 972 270 972 262 L 972 176 Q 972 168 980 168 L 1042 168" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-optional-end)"/>
+        <path data-edge-from="OrdenServicio" data-edge-to="Embarcacion" data-edge-label="recibe" data-edge-key="14" data-edge-id="r14" data-er-ends="many one optional" data-composition-points="1162,40;1162,16;592,16;592,948;568,948" d="M 1162 40 L 1162 24 Q 1162 16 1154 16 L 600 16 Q 592 16 592 24 L 592 940 Q 592 948 584 948 L 568 948" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-end)"/>
+        <path data-edge-from="OrdenServicio" data-edge-to="Empleado" data-edge-label="dirige" data-edge-key="15" data-edge-id="r15" data-er-ends="many one optional" data-composition-points="1042,208;1018,208;1018,1584;1042,1584" d="M 1042 208 L 1026 208 Q 1018 208 1018 216 L 1018 1576 Q 1018 1584 1026 1584 L 1042 1584" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-end)"/>
+        <path data-edge-from="Trabajo" data-edge-to="OrdenServicio" data-edge-label="se divide en" data-edge-key="16" data-edge-id="r16" data-er-ends="many one" data-composition-points="1174,520;1174,296" d="M 1174 520 L 1174 296" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-start)" marker-end="url(#er-one-end)"/>
+        <path data-edge-from="Trabajo" data-edge-to="Empleado" data-edge-label="es responsable" data-edge-key="17" data-edge-id="r17" data-er-ends="many one optional" data-composition-points="1138,816;1138,840;1018,840;1018,1552;1042,1552" d="M 1138 816 L 1138 832 Q 1138 840 1130 840 L 1026 840 Q 1018 840 1018 848 L 1018 1544 Q 1018 1552 1026 1552 L 1042 1552" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-end)"/>
+        <path data-edge-from="ParticipacionTrabajo" data-edge-to="Trabajo" data-edge-label="tiene" data-edge-key="18" data-edge-id="r18" data-er-ends="many one" data-composition-points="1162,860;1162,816" d="M 1162 860 L 1162 816" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-start)" marker-end="url(#er-one-end)"/>
+        <path data-edge-from="ParticipacionTrabajo" data-edge-to="Empleado" data-edge-label="participa" data-edge-key="19" data-edge-id="r19" data-er-ends="many one optional" data-composition-points="1146,860;1146,836;1029,836;1029,1436;1174,1436;1174,1460" d="M 1146 860 L 1146 844 Q 1146 836 1138 836 L 1037 836 Q 1029 836 1029 844 L 1029 1428 Q 1029 1436 1037 1436 L 1166 1436 Q 1174 1436 1174 1444 L 1174 1460" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-end)"/>
+        <path data-edge-from="AvanceTrabajo" data-edge-to="Trabajo" data-edge-label="registra" data-edge-key="20" data-edge-id="r20" data-er-ends="many one optional" data-composition-points="1282,1222;1306,1222;1306,720;1282,720" d="M 1282 1222 L 1298 1222 Q 1306 1222 1306 1214 L 1306 728 Q 1306 720 1298 720 L 1282 720" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-end)"/>
+        <path data-edge-from="AvanceTrabajo" data-edge-to="Empleado" data-edge-label="reporta" data-edge-key="21" data-edge-id="r21" data-er-ends="many one optional" data-composition-points="1162,1336;1162,1444;1198,1444;1198,1460" d="M 1162 1336 L 1162 1444 M 1198 1444 L 1198 1460" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-end)"/>
+        <path data-edge-from="Inspeccion" data-edge-to="Empleado" data-edge-label="realiza" data-edge-key="22" data-edge-id="r22" data-er-ends="many one optional" data-composition-points="568,1860;1018,1860;1018,1568;1042,1568" d="M 568 1860 L 1010 1860 Q 1018 1860 1018 1852 L 1018 1576 Q 1018 1568 1026 1568 L 1042 1568" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-end)"/>
+        <path data-edge-from="MovimientoAlmacen" data-edge-to="Articulo" data-edge-label="se mueve" data-edge-key="23" data-edge-id="r23" data-er-ends="many one optional" data-composition-points="1831.5,520;1831.5,276" d="M 1831.5 520 L 1831.5 276" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-end)"/>
+        <path data-edge-from="MovimientoAlmacen" data-edge-to="Trabajo" data-edge-label="consume" data-edge-key="24" data-edge-id="r24" data-er-ends="many one optional" data-composition-points="1847.5,520;1847.5,496;1158,496;1158,520" d="M 1847.5 520 L 1847.5 504 Q 1847.5 496 1839.5 496 L 1166 496 Q 1158 496 1158 504 L 1158 520" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-optional-end)"/>
+        <path data-edge-from="MovimientoAlmacen" data-edge-to="Empleado" data-edge-label="entrega" data-edge-key="25" data-edge-id="r25" data-er-ends="many one optional" data-composition-points="1717,658;1693,658;1693,1700;1178,1700;1178,1676" d="M 1717 658 L 1701 658 Q 1693 658 1693 666 L 1693 1692 Q 1693 1700 1685 1700 L 1186 1700 Q 1178 1700 1178 1692 L 1178 1676" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-optional-end)"/>
+        <path data-edge-from="MovimientoAlmacen" data-edge-to="Empleado" data-edge-label="recibe" data-edge-key="26" data-edge-id="r26" data-er-ends="many one optional" data-composition-points="1717,682;1693,682;1693,1700;1162,1700;1162,1676" d="M 1717 682 L 1701 682 Q 1693 682 1693 690 L 1693 1692 Q 1693 1700 1685 1700 L 1170 1700 Q 1162 1700 1162 1692 L 1162 1676" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-optional-end)"/>
+        <path data-edge-from="MovimientoAlmacen" data-edge-to="DetalleCompra" data-edge-label="ingresa" data-edge-key="27" data-edge-id="r27" data-er-ends="many one optional" data-composition-points="1717,642;1693,642;1693,1568;1723.5,1568" d="M 1717 642 L 1701 642 Q 1693 642 1693 650 L 1693 1560 Q 1693 1568 1701 1568 L 1723.5 1568" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-optional-end)"/>
+        <path data-edge-from="OrdenCompra" data-edge-to="Proveedor" data-edge-label="atiende" data-edge-key="28" data-edge-id="r28" data-er-ends="many one optional" data-composition-points="1843.5,1140;1843.5,1036" d="M 1843.5 1140 L 1843.5 1036" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-end)"/>
+        <path data-edge-from="OrdenCompra" data-edge-to="Trabajo" data-edge-label="espera" data-edge-key="29" data-edge-id="r29" data-er-ends="many one optional" data-composition-points="1723.5,1226;1674,1226;1674,809;1306,809;1306,704;1282,704" d="M 1723.5 1226 L 1682 1226 Q 1674 1226 1674 1218 L 1674 817 Q 1674 809 1666 809 L 1314 809 Q 1306 809 1306 801 L 1306 712 Q 1306 704 1298 704 L 1282 704" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-optional-end)"/>
+        <path data-edge-from="OrdenCompra" data-edge-to="Empleado" data-edge-label="registra" data-edge-key="30" data-edge-id="r30" data-er-ends="many one optional" data-composition-points="1723.5,1250;1674,1250;1674,1447;1306,1447;1306,1604;1282,1604" d="M 1723.5 1250 L 1682 1250 Q 1674 1250 1674 1258 L 1674 1439 Q 1674 1447 1666 1447 L 1314 1447 Q 1306 1447 1306 1455 L 1306 1596 Q 1306 1604 1298 1604 L 1282 1604" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-end)"/>
+        <path data-edge-from="DetalleCompra" data-edge-to="OrdenCompra" data-edge-label="contiene" data-edge-key="31" data-edge-id="r31" data-er-ends="many one" data-composition-points="1843.5,1460;1843.5,1336" d="M 1843.5 1460 L 1843.5 1336" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-start)" marker-end="url(#er-one-end)"/>
+        <path data-edge-from="DetalleCompra" data-edge-to="Articulo" data-edge-label="se pide en" data-edge-key="32" data-edge-id="r32" data-er-ends="many one optional" data-composition-points="1723.5,1552;1699.5,1552;1699.5,174;1723.5,174" d="M 1723.5 1552 L 1707.5 1552 Q 1699.5 1552 1699.5 1544 L 1699.5 182 Q 1699.5 174 1707.5 174 L 1723.5 174" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-end)"/>
+        <path data-edge-from="Prueba" data-edge-to="Trabajo" data-edge-label="se valida con" data-edge-key="33" data-edge-id="r33" data-er-ends="many one optional" data-composition-points="1541,336;1541,428;1142,428;1142,520" d="M 1541 336 L 1541 420 Q 1541 428 1533 428 L 1150 428 Q 1142 428 1142 436 L 1142 520" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-end)"/>
+        <path data-edge-from="Prueba" data-edge-to="Empleado" data-edge-label="realiza" data-edge-key="34" data-edge-id="r34" data-er-ends="many one optional" data-composition-points="1661,188;1685,188;1685,1436;1214,1436;1214,1460" d="M 1661 188 L 1677 188 Q 1685 188 1685 196 L 1685 1428 Q 1685 1436 1677 1436 L 1222 1436 Q 1214 1436 1214 1444 L 1214 1460" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-end)"/>
+        <path data-edge-from="ObservacionSSOMA" data-edge-to="OrdenServicio" data-edge-label="tiene" data-edge-key="35" data-edge-id="r35" data-er-ends="many one optional" data-composition-points="1421,634;1351.5,634;1351.5,144;1282,144" d="M 1421 634 L 1359.5 634 Q 1351.5 634 1351.5 626 L 1351.5 152 Q 1351.5 144 1343.5 144 L 1282 144" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-end)"/>
+        <path data-edge-from="ObservacionSSOMA" data-edge-to="Trabajo" data-edge-label="relacionada" data-edge-key="36" data-edge-id="r36" data-er-ends="many one optional" data-composition-points="1421,658;1298,658;1298,680;1282,680" d="M 1421 658 L 1298 658 M 1298 680 L 1282 680" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-optional-end)"/>
+        <path data-edge-from="ObservacionSSOMA" data-edge-to="Empleado" data-edge-label="registra" data-edge-key="37" data-edge-id="r37" data-er-ends="many one optional" data-composition-points="1421,682;1351.5,682;1351.5,1580;1282,1580" d="M 1421 682 L 1359.5 682 Q 1351.5 682 1351.5 690 L 1351.5 1572 Q 1351.5 1580 1343.5 1580 L 1282 1580" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-end)"/>
+        <path data-edge-from="Evidencia" data-edge-to="Inspeccion" data-edge-label="respalda" data-edge-key="38" data-edge-id="r38" data-er-ends="many one optional" data-composition-points="1541,1096;1541,1120;304,1120;304,1848;328,1848" d="M 1541 1096 L 1541 1112 Q 1541 1120 1533 1120 L 312 1120 Q 304 1120 304 1128 L 304 1840 Q 304 1848 312 1848 L 328 1848" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-optional-end)"/>
+        <path data-edge-from="Evidencia" data-edge-to="AvanceTrabajo" data-edge-label="respalda" data-edge-key="39" data-edge-id="r39" data-er-ends="many one optional" data-composition-points="1421,966;1405,966;1405,1238;1282,1238" d="M 1421 966 L 1405 966 M 1405 1238 L 1282 1238" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-optional-end)"/>
+        <path data-edge-from="Evidencia" data-edge-to="Prueba" data-edge-label="respalda" data-edge-key="40" data-edge-id="r40" data-er-ends="many one optional" data-composition-points="1661,978;1685,978;1685,204;1661,204" d="M 1661 978 L 1677 978 Q 1685 978 1685 970 L 1685 212 Q 1685 204 1677 204 L 1661 204" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-optional-end)"/>
+        <path data-edge-from="Evidencia" data-edge-to="ObservacionSSOMA" data-edge-label="respalda" data-edge-key="41" data-edge-id="r41" data-er-ends="many one optional" data-composition-points="1553,860;1553,796" d="M 1553 860 L 1553 796" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-optional-end)"/>
+        <path data-edge-from="InformeTecnico" data-edge-to="OrdenServicio" data-edge-label="genera" data-edge-key="42" data-edge-id="r42" data-er-ends="many one optional" data-composition-points="1421,1266;1397,1266;1397,320;1190,320;1190,296" d="M 1421 1266 L 1405 1266 Q 1397 1266 1397 1258 L 1397 328 Q 1397 320 1389 320 L 1198 320 Q 1190 320 1190 312 L 1190 296" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-end)"/>
+        <path data-edge-from="InformeTecnico" data-edge-to="Empleado" data-edge-label="elabora" data-edge-key="43" data-edge-id="r43" data-er-ends="many one optional" data-composition-points="1421,1290;1298,1290;1298,1628;1282,1628" d="M 1421 1290 L 1298 1290 M 1298 1628 L 1282 1628" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-end)"/>
+        <path data-edge-from="ObservacionCliente" data-edge-to="InformeTecnico" data-edge-label="recibe" data-edge-key="44" data-edge-id="r44" data-er-ends="many one optional" data-composition-points="1541,1460;1541,1416" d="M 1541 1460 L 1541 1416" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-end)"/>
+        <path data-edge-from="Pago" data-edge-to="OrdenServicio" data-edge-label="se paga con" data-edge-key="45" data-edge-id="r45" data-er-ends="many one optional" data-composition-points="1421,1878;1351.5,1878;1351.5,192;1282,192" d="M 1421 1878 L 1359.5 1878 Q 1351.5 1878 1351.5 1870 L 1351.5 200 Q 1351.5 192 1343.5 192 L 1282 192" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#er-many-optional-start)" marker-end="url(#er-one-end)"/>
 
         <!-- Entities -->
         <g id="node-Tenant" data-node-id="Tenant" data-node-label="Tenant" tabindex="0" role="button" aria-label="Enfocar Tenant, Entidad" aria-pressed="false" data-node-kind="database" data-node-tag="Núcleo SaaS" data-node-context="Entidad" class="er-hue-database">
@@ -1775,7 +1793,7 @@ opened. The complete license is preserved in
         <g id="node-Cliente" data-node-id="Cliente" data-node-label="Cliente" tabindex="0" role="button" aria-label="Enfocar Cliente, Entidad" aria-pressed="false" data-node-kind="database" data-node-tag="M1 Clientes y solicitudes" data-node-context="Entidad" class="er-hue-frontend">
           <title>Cliente · Entidad · M1 Clientes y solicitudes</title>
           <rect x="328" y="40" width="240" height="176" rx="8" class="c-mask"/>
-          <rect x="328" y="40" width="240" height="176" rx="8" class="c-database er-table" data-animate="node" style="--step: 1; --flow-node-name: archify-relay-node-19;" stroke-width="1.2"/>
+          <rect x="328" y="40" width="240" height="176" rx="8" class="c-database er-table" data-animate="node" style="--step: 1; --flow-node-name: archify-relay-node-20;" stroke-width="1.2"/>
           <path class="er-table-header" d="M 336 40 H 560 A 8 8 0 0 1 568 48 V 70 H 328 V 48 A 8 8 0 0 1 336 40 Z"/>
           <path class="er-table-cap" d="M 340 41.4 H 556" stroke-width="2.6" stroke-linecap="round" fill="none"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(336 47) scale(0.875)">
@@ -1838,7 +1856,7 @@ opened. The complete license is preserved in
         <g id="node-Representante" data-node-id="Representante" data-node-label="Representante" tabindex="0" role="button" aria-label="Enfocar Representante, Entidad" aria-pressed="false" data-node-kind="database" data-node-tag="M1 Clientes y solicitudes" data-node-context="Entidad" class="er-hue-frontend">
           <title>Representante · Entidad · M1 Clientes y solicitudes</title>
           <rect x="328" y="520" width="240" height="236" rx="8" class="c-mask"/>
-          <rect x="328" y="520" width="240" height="236" rx="8" class="c-database er-table" data-animate="node" style="--step: 0; --flow-node-name: archify-relay-node-21;" stroke-width="1.2"/>
+          <rect x="328" y="520" width="240" height="236" rx="8" class="c-database er-table" data-animate="node" style="--step: 0; --flow-node-name: archify-relay-node-22;" stroke-width="1.2"/>
           <path class="er-table-header" d="M 336 520 H 560 A 8 8 0 0 1 568 528 V 550 H 328 V 528 A 8 8 0 0 1 336 520 Z"/>
           <path class="er-table-cap" d="M 340 521.4 H 556" stroke-width="2.6" stroke-linecap="round" fill="none"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(336 527) scale(0.875)">
@@ -1922,7 +1940,7 @@ opened. The complete license is preserved in
         <g id="node-Embarcacion" data-node-id="Embarcacion" data-node-label="Embarcacion" tabindex="0" role="button" aria-label="Enfocar Embarcacion, Entidad" aria-pressed="false" data-node-kind="database" data-node-tag="M1 Clientes y solicitudes" data-node-context="Entidad" class="er-hue-frontend">
           <title>Embarcacion · Entidad · M1 Clientes y solicitudes</title>
           <rect x="328" y="860" width="240" height="176" rx="8" class="c-mask"/>
-          <rect x="328" y="860" width="240" height="176" rx="8" class="c-database er-table" data-animate="node" style="--step: 1; --flow-node-name: archify-relay-node-7;" stroke-width="1.2"/>
+          <rect x="328" y="860" width="240" height="176" rx="8" class="c-database er-table" data-animate="node" style="--step: 1; --flow-node-name: archify-relay-node-8;" stroke-width="1.2"/>
           <path class="er-table-header" d="M 336 860 H 560 A 8 8 0 0 1 568 868 V 890 H 328 V 868 A 8 8 0 0 1 336 860 Z"/>
           <path class="er-table-cap" d="M 340 861.4 H 556" stroke-width="2.6" stroke-linecap="round" fill="none"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(336 867) scale(0.875)">
@@ -2062,7 +2080,7 @@ opened. The complete license is preserved in
         <g id="node-Solicitud" data-node-id="Solicitud" data-node-label="Solicitud" tabindex="0" role="button" aria-label="Enfocar Solicitud, Entidad" aria-pressed="false" data-node-kind="database" data-node-tag="M1 Clientes y solicitudes" data-node-context="Entidad" class="er-hue-frontend">
           <title>Solicitud · Entidad · M1 Clientes y solicitudes</title>
           <rect x="328" y="1460" width="240" height="236" rx="8" class="c-mask"/>
-          <rect x="328" y="1460" width="240" height="236" rx="8" class="c-database er-table" data-animate="node" style="--step: 3; --flow-node-name: archify-relay-node-20;" stroke-width="1.2"/>
+          <rect x="328" y="1460" width="240" height="236" rx="8" class="c-database er-table" data-animate="node" style="--step: 3; --flow-node-name: archify-relay-node-21;" stroke-width="1.2"/>
           <path class="er-table-header" d="M 336 1460 H 560 A 8 8 0 0 1 568 1468 V 1490 H 328 V 1468 A 8 8 0 0 1 336 1460 Z"/>
           <path class="er-table-cap" d="M 340 1461.4 H 556" stroke-width="2.6" stroke-linecap="round" fill="none"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(336 1467) scale(0.875)">
@@ -2146,7 +2164,7 @@ opened. The complete license is preserved in
         <g id="node-Inspeccion" data-node-id="Inspeccion" data-node-label="Inspeccion" tabindex="0" role="button" aria-label="Enfocar Inspeccion, Entidad" aria-pressed="false" data-node-kind="database" data-node-tag="M1 Clientes y solicitudes" data-node-context="Entidad" class="er-hue-frontend">
           <title>Inspeccion · Entidad · M1 Clientes y solicitudes</title>
           <rect x="328" y="1740" width="240" height="216" rx="8" class="c-mask"/>
-          <rect x="328" y="1740" width="240" height="216" rx="8" class="c-database er-table" data-animate="node" style="--step: 6; --flow-node-name: archify-relay-node-13;" stroke-width="1.2"/>
+          <rect x="328" y="1740" width="240" height="216" rx="8" class="c-database er-table" data-animate="node" style="--step: 6; --flow-node-name: archify-relay-node-14;" stroke-width="1.2"/>
           <path class="er-table-header" d="M 336 1740 H 560 A 8 8 0 0 1 568 1748 V 1770 H 328 V 1748 A 8 8 0 0 1 336 1740 Z"/>
           <path class="er-table-cap" d="M 340 1741.4 H 556" stroke-width="2.6" stroke-linecap="round" fill="none"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(336 1747) scale(0.875)">
@@ -2223,7 +2241,7 @@ opened. The complete license is preserved in
         <g id="node-Cotizacion" data-node-id="Cotizacion" data-node-label="Cotizacion" tabindex="0" role="button" aria-label="Enfocar Cotizacion, Entidad" aria-pressed="false" data-node-kind="database" data-node-tag="M2 Cotizaciones" data-node-context="Entidad" class="er-hue-backend">
           <title>Cotizacion · Entidad · M2 Cotizaciones</title>
           <rect x="674" y="40" width="240" height="436" rx="8" class="c-mask"/>
-          <rect x="674" y="40" width="240" height="436" rx="8" class="c-database er-table" data-animate="node" style="--step: 7; --flow-node-name: archify-relay-node-8;" stroke-width="1.2"/>
+          <rect x="674" y="40" width="240" height="436" rx="8" class="c-database er-table" data-animate="node" style="--step: 7; --flow-node-name: archify-relay-node-9;" stroke-width="1.2"/>
           <path class="er-table-header" d="M 682 40 H 906 A 8 8 0 0 1 914 48 V 70 H 674 V 48 A 8 8 0 0 1 682 40 Z"/>
           <path class="er-table-cap" d="M 686 41.4 H 902" stroke-width="2.6" stroke-linecap="round" fill="none"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(682 47) scale(0.875)">
@@ -2458,10 +2476,73 @@ opened. The complete license is preserved in
           </g>
         </g>
 
+        <g id="node-CotizacionHistorial" data-node-id="CotizacionHistorial" data-node-label="CotizacionHistorial" tabindex="0" role="button" aria-label="Enfocar CotizacionHistorial, Entidad" aria-pressed="false" data-node-kind="database" data-node-tag="M2 Cotizaciones" data-node-context="Entidad" class="er-hue-backend">
+          <title>CotizacionHistorial · Entidad · M2 Cotizaciones</title>
+          <rect x="674" y="860" width="240" height="176" rx="8" class="c-mask"/>
+          <rect x="674" y="860" width="240" height="176" rx="8" class="c-database er-table" data-animate="node" style="--step: 10; --flow-node-name: archify-relay-node-2;" stroke-width="1.2"/>
+          <path class="er-table-header" d="M 682 860 H 906 A 8 8 0 0 1 914 868 V 890 H 674 V 868 A 8 8 0 0 1 682 860 Z"/>
+          <path class="er-table-cap" d="M 686 861.4 H 902" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(682 867) scale(0.875)">
+            <ellipse cx="8" cy="4" rx="5" ry="2"/>
+            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
+          </g>
+          <text data-node-label="" x="794" y="879" class="t-primary er-title" font-size="13" font-weight="700" text-anchor="middle">CotizacionHistorial</text>
+          <line x1="674" y1="890" x2="914" y2="890" class="c-grid er-header-rule" stroke-width="1"/>
+          <g data-er-row="0">
+            <line x1="674" y1="890" x2="914" y2="890" class="c-grid er-row-rule" stroke-width="0.5"/>
+
+            <rect x="684" y="895" width="22" height="13" rx="3" class="er-key-badge" data-er-badge="pk"/><text x="695" y="905" class="t-database" font-size="9" font-weight="600">PK</text>
+            <text x="716" y="905" class="t-primary er-name-pk" font-size="11">id_historial</text>
+            <text x="902" y="905" class="er-type" font-size="10.5" text-anchor="end">int</text>
+          </g>
+          <g data-er-row="1">
+            <line x1="674" y1="910" x2="914" y2="910" class="c-grid er-row-rule" stroke-width="0.5"/>
+            <rect x="678" y="911" width="232" height="18" rx="4" class="er-zebra"/>
+            <rect x="684" y="915" width="22" height="13" rx="3" class="er-key-badge" data-er-badge="fk"/><text x="695" y="925" class="t-messagebus" font-size="9" font-weight="600">FK</text>
+            <text x="716" y="925" class="t-primary" font-size="11">id_tenant</text>
+            <text x="902" y="925" class="er-type" font-size="10.5" text-anchor="end">int</text>
+          </g>
+          <g data-er-row="2">
+            <line x1="674" y1="930" x2="914" y2="930" class="c-grid er-row-rule" stroke-width="0.5"/>
+
+            <rect x="684" y="935" width="22" height="13" rx="3" class="er-key-badge" data-er-badge="fk"/><text x="695" y="945" class="t-messagebus" font-size="9" font-weight="600">FK</text>
+            <text x="716" y="945" class="t-primary" font-size="11">id_cotizacion</text>
+            <text x="902" y="945" class="er-type" font-size="10.5" text-anchor="end">int</text>
+          </g>
+          <g data-er-row="3">
+            <line x1="674" y1="950" x2="914" y2="950" class="c-grid er-row-rule" stroke-width="0.5"/>
+            <rect x="678" y="951" width="232" height="18" rx="4" class="er-zebra"/>
+
+            <text x="716" y="965" class="t-primary" font-size="11">estado_anterior</text>
+            <text x="902" y="965" class="er-type" font-size="10.5" text-anchor="end">string</text>
+          </g>
+          <g data-er-row="4">
+            <line x1="674" y1="970" x2="914" y2="970" class="c-grid er-row-rule" stroke-width="0.5"/>
+
+
+            <text x="716" y="985" class="t-primary" font-size="11">estado_nuevo</text>
+            <text x="902" y="985" class="er-type" font-size="10.5" text-anchor="end">string</text>
+          </g>
+          <g data-er-row="5">
+            <line x1="674" y1="990" x2="914" y2="990" class="c-grid er-row-rule" stroke-width="0.5"/>
+            <rect x="678" y="991" width="232" height="18" rx="4" class="er-zebra"/>
+
+            <text x="716" y="1005" class="t-primary" font-size="11">fecha_cambio</text>
+            <text x="902" y="1005" class="er-type" font-size="10.5" text-anchor="end">date</text>
+          </g>
+          <g data-er-row="6">
+            <line x1="674" y1="1010" x2="914" y2="1010" class="c-grid er-row-rule" stroke-width="0.5"/>
+
+
+            <text x="716" y="1025" class="t-primary" font-size="11">usuario</text>
+            <text x="902" y="1025" class="er-type" font-size="10.5" text-anchor="end">string</text>
+          </g>
+        </g>
+
         <g id="node-OrdenServicio" data-node-id="OrdenServicio" data-node-label="OrdenServicio" tabindex="0" role="button" aria-label="Enfocar OrdenServicio, Entidad" aria-pressed="false" data-node-kind="database" data-node-tag="M3 Operación técnica" data-node-context="Entidad" class="er-hue-cloud">
           <title>OrdenServicio · Entidad · M3 Operación técnica</title>
           <rect x="1042" y="40" width="240" height="256" rx="8" class="c-mask"/>
-          <rect x="1042" y="40" width="240" height="256" rx="8" class="c-database er-table" data-animate="node" style="--step: 11; --flow-node-name: archify-relay-node-18;" stroke-width="1.2"/>
+          <rect x="1042" y="40" width="240" height="256" rx="8" class="c-database er-table" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-19;" stroke-width="1.2"/>
           <path class="er-table-header" d="M 1050 40 H 1274 A 8 8 0 0 1 1282 48 V 70 H 1042 V 48 A 8 8 0 0 1 1050 40 Z"/>
           <path class="er-table-cap" d="M 1054 41.4 H 1270" stroke-width="2.6" stroke-linecap="round" fill="none"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(1050 47) scale(0.875)">
@@ -2552,7 +2633,7 @@ opened. The complete license is preserved in
         <g id="node-Trabajo" data-node-id="Trabajo" data-node-label="Trabajo" tabindex="0" role="button" aria-label="Enfocar Trabajo, Entidad" aria-pressed="false" data-node-kind="database" data-node-tag="M3 Operación técnica" data-node-context="Entidad" class="er-hue-cloud">
           <title>Trabajo · Entidad · M3 Operación técnica</title>
           <rect x="1042" y="520" width="240" height="296" rx="8" class="c-mask"/>
-          <rect x="1042" y="520" width="240" height="296" rx="8" class="c-database er-table" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-10;" stroke-width="1.2"/>
+          <rect x="1042" y="520" width="240" height="296" rx="8" class="c-database er-table" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-11;" stroke-width="1.2"/>
           <path class="er-table-header" d="M 1050 520 H 1274 A 8 8 0 0 1 1282 528 V 550 H 1042 V 528 A 8 8 0 0 1 1050 520 Z"/>
           <path class="er-table-cap" d="M 1054 521.4 H 1270" stroke-width="2.6" stroke-linecap="round" fill="none"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(1050 527) scale(0.875)">
@@ -2657,7 +2738,7 @@ opened. The complete license is preserved in
         <g id="node-ParticipacionTrabajo" data-node-id="ParticipacionTrabajo" data-node-label="ParticipacionTrabajo" tabindex="0" role="button" aria-label="Enfocar ParticipacionTrabajo, Entidad" aria-pressed="false" data-node-kind="database" data-node-tag="M3 Operación técnica" data-node-context="Entidad" class="er-hue-cloud">
           <title>ParticipacionTrabajo · Entidad · M3 Operación técnica</title>
           <rect x="1042" y="860" width="240" height="136" rx="8" class="c-mask"/>
-          <rect x="1042" y="860" width="240" height="136" rx="8" class="c-database er-table" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-2;" stroke-width="1.2"/>
+          <rect x="1042" y="860" width="240" height="136" rx="8" class="c-database er-table" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-3;" stroke-width="1.2"/>
           <path class="er-table-header" d="M 1050 860 H 1274 A 8 8 0 0 1 1282 868 V 890 H 1042 V 868 A 8 8 0 0 1 1050 860 Z"/>
           <path class="er-table-cap" d="M 1054 861.4 H 1270" stroke-width="2.6" stroke-linecap="round" fill="none"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(1050 867) scale(0.875)">
@@ -2706,7 +2787,7 @@ opened. The complete license is preserved in
         <g id="node-AvanceTrabajo" data-node-id="AvanceTrabajo" data-node-label="AvanceTrabajo" tabindex="0" role="button" aria-label="Enfocar AvanceTrabajo, Entidad" aria-pressed="false" data-node-kind="database" data-node-tag="M3 Operación técnica" data-node-context="Entidad" class="er-hue-cloud">
           <title>AvanceTrabajo · Entidad · M3 Operación técnica</title>
           <rect x="1042" y="1140" width="240" height="196" rx="8" class="c-mask"/>
-          <rect x="1042" y="1140" width="240" height="196" rx="8" class="c-database er-table" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-14;" stroke-width="1.2"/>
+          <rect x="1042" y="1140" width="240" height="196" rx="8" class="c-database er-table" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-15;" stroke-width="1.2"/>
           <path class="er-table-header" d="M 1050 1140 H 1274 A 8 8 0 0 1 1282 1148 V 1170 H 1042 V 1148 A 8 8 0 0 1 1050 1140 Z"/>
           <path class="er-table-cap" d="M 1054 1141.4 H 1270" stroke-width="2.6" stroke-linecap="round" fill="none"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(1050 1147) scale(0.875)">
@@ -2776,7 +2857,7 @@ opened. The complete license is preserved in
         <g id="node-Empleado" data-node-id="Empleado" data-node-label="Empleado" tabindex="0" role="button" aria-label="Enfocar Empleado, Entidad" aria-pressed="false" data-node-kind="database" data-node-tag="M3 Operación técnica" data-node-context="Entidad" class="er-hue-cloud">
           <title>Empleado · Entidad · M3 Operación técnica</title>
           <rect x="1042" y="1460" width="240" height="216" rx="8" class="c-mask"/>
-          <rect x="1042" y="1460" width="240" height="216" rx="8" class="c-database er-table" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-11;" stroke-width="1.2"/>
+          <rect x="1042" y="1460" width="240" height="216" rx="8" class="c-database er-table" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-12;" stroke-width="1.2"/>
           <path class="er-table-header" d="M 1050 1460 H 1274 A 8 8 0 0 1 1282 1468 V 1490 H 1042 V 1468 A 8 8 0 0 1 1050 1460 Z"/>
           <path class="er-table-cap" d="M 1054 1461.4 H 1270" stroke-width="2.6" stroke-linecap="round" fill="none"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(1050 1467) scale(0.875)">
@@ -2853,7 +2934,7 @@ opened. The complete license is preserved in
         <g id="node-Prueba" data-node-id="Prueba" data-node-label="Prueba" tabindex="0" role="button" aria-label="Enfocar Prueba, Entidad" aria-pressed="false" data-node-kind="database" data-node-tag="M5 Calidad, cierre y pagos" data-node-context="Entidad" class="er-hue-messagebus">
           <title>Prueba · Entidad · M5 Calidad, cierre y pagos</title>
           <rect x="1421" y="40" width="240" height="296" rx="8" class="c-mask"/>
-          <rect x="1421" y="40" width="240" height="296" rx="8" class="c-database er-table" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-15;" stroke-width="1.2"/>
+          <rect x="1421" y="40" width="240" height="296" rx="8" class="c-database er-table" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-16;" stroke-width="1.2"/>
           <path class="er-table-header" d="M 1429 40 H 1653 A 8 8 0 0 1 1661 48 V 70 H 1421 V 48 A 8 8 0 0 1 1429 40 Z"/>
           <path class="er-table-cap" d="M 1433 41.4 H 1649" stroke-width="2.6" stroke-linecap="round" fill="none"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(1429 47) scale(0.875)">
@@ -2958,7 +3039,7 @@ opened. The complete license is preserved in
         <g id="node-ObservacionSSOMA" data-node-id="ObservacionSSOMA" data-node-label="ObservacionSSOMA" tabindex="0" role="button" aria-label="Enfocar ObservacionSSOMA, Entidad" aria-pressed="false" data-node-kind="database" data-node-tag="M5 Calidad, cierre y pagos" data-node-context="Entidad" class="er-hue-messagebus">
           <title>ObservacionSSOMA · Entidad · M5 Calidad, cierre y pagos</title>
           <rect x="1421" y="520" width="240" height="276" rx="8" class="c-mask"/>
-          <rect x="1421" y="520" width="240" height="276" rx="8" class="c-database er-table" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-16;" stroke-width="1.2"/>
+          <rect x="1421" y="520" width="240" height="276" rx="8" class="c-database er-table" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-17;" stroke-width="1.2"/>
           <path class="er-table-header" d="M 1429 520 H 1653 A 8 8 0 0 1 1661 528 V 550 H 1421 V 528 A 8 8 0 0 1 1429 520 Z"/>
           <path class="er-table-cap" d="M 1433 521.4 H 1649" stroke-width="2.6" stroke-linecap="round" fill="none"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(1429 527) scale(0.875)">
@@ -3056,7 +3137,7 @@ opened. The complete license is preserved in
         <g id="node-Evidencia" data-node-id="Evidencia" data-node-label="Evidencia" tabindex="0" role="button" aria-label="Enfocar Evidencia, Entidad" aria-pressed="false" data-node-kind="database" data-node-tag="M5 Calidad, cierre y pagos" data-node-context="Entidad" class="er-hue-messagebus">
           <title>Evidencia · Entidad · M5 Calidad, cierre y pagos</title>
           <rect x="1421" y="860" width="240" height="236" rx="8" class="c-mask"/>
-          <rect x="1421" y="860" width="240" height="236" rx="8" class="c-database er-table" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-4;" stroke-width="1.2"/>
+          <rect x="1421" y="860" width="240" height="236" rx="8" class="c-database er-table" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-5;" stroke-width="1.2"/>
           <path class="er-table-header" d="M 1429 860 H 1653 A 8 8 0 0 1 1661 868 V 890 H 1421 V 868 A 8 8 0 0 1 1429 860 Z"/>
           <path class="er-table-cap" d="M 1433 861.4 H 1649" stroke-width="2.6" stroke-linecap="round" fill="none"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(1429 867) scale(0.875)">
@@ -3140,7 +3221,7 @@ opened. The complete license is preserved in
         <g id="node-InformeTecnico" data-node-id="InformeTecnico" data-node-label="InformeTecnico" tabindex="0" role="button" aria-label="Enfocar InformeTecnico, Entidad" aria-pressed="false" data-node-kind="database" data-node-tag="M5 Calidad, cierre y pagos" data-node-context="Entidad" class="er-hue-messagebus">
           <title>InformeTecnico · Entidad · M5 Calidad, cierre y pagos</title>
           <rect x="1421" y="1140" width="240" height="276" rx="8" class="c-mask"/>
-          <rect x="1421" y="1140" width="240" height="276" rx="8" class="c-database er-table" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-17;" stroke-width="1.2"/>
+          <rect x="1421" y="1140" width="240" height="276" rx="8" class="c-database er-table" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-18;" stroke-width="1.2"/>
           <path class="er-table-header" d="M 1429 1140 H 1653 A 8 8 0 0 1 1661 1148 V 1170 H 1421 V 1148 A 8 8 0 0 1 1429 1140 Z"/>
           <path class="er-table-cap" d="M 1433 1141.4 H 1649" stroke-width="2.6" stroke-linecap="round" fill="none"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(1429 1147) scale(0.875)">
@@ -3238,7 +3319,7 @@ opened. The complete license is preserved in
         <g id="node-ObservacionCliente" data-node-id="ObservacionCliente" data-node-label="ObservacionCliente" tabindex="0" role="button" aria-label="Enfocar ObservacionCliente, Entidad" aria-pressed="false" data-node-kind="database" data-node-tag="M5 Calidad, cierre y pagos" data-node-context="Entidad" class="er-hue-messagebus">
           <title>ObservacionCliente · Entidad · M5 Calidad, cierre y pagos</title>
           <rect x="1421" y="1460" width="240" height="196" rx="8" class="c-mask"/>
-          <rect x="1421" y="1460" width="240" height="196" rx="8" class="c-database er-table" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-5;" stroke-width="1.2"/>
+          <rect x="1421" y="1460" width="240" height="196" rx="8" class="c-database er-table" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-6;" stroke-width="1.2"/>
           <path class="er-table-header" d="M 1429 1460 H 1653 A 8 8 0 0 1 1661 1468 V 1490 H 1421 V 1468 A 8 8 0 0 1 1429 1460 Z"/>
           <path class="er-table-cap" d="M 1433 1461.4 H 1649" stroke-width="2.6" stroke-linecap="round" fill="none"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(1429 1467) scale(0.875)">
@@ -3308,7 +3389,7 @@ opened. The complete license is preserved in
         <g id="node-Pago" data-node-id="Pago" data-node-label="Pago" tabindex="0" role="button" aria-label="Enfocar Pago, Entidad" aria-pressed="false" data-node-kind="database" data-node-tag="M5 Calidad, cierre y pagos" data-node-context="Entidad" class="er-hue-messagebus">
           <title>Pago · Entidad · M5 Calidad, cierre y pagos</title>
           <rect x="1421" y="1740" width="240" height="276" rx="8" class="c-mask"/>
-          <rect x="1421" y="1740" width="240" height="276" rx="8" class="c-database er-table" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-6;" stroke-width="1.2"/>
+          <rect x="1421" y="1740" width="240" height="276" rx="8" class="c-database er-table" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-7;" stroke-width="1.2"/>
           <path class="er-table-header" d="M 1429 1740 H 1653 A 8 8 0 0 1 1661 1748 V 1770 H 1421 V 1748 A 8 8 0 0 1 1429 1740 Z"/>
           <path class="er-table-cap" d="M 1433 1741.4 H 1649" stroke-width="2.6" stroke-linecap="round" fill="none"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(1429 1747) scale(0.875)">
@@ -3406,7 +3487,7 @@ opened. The complete license is preserved in
         <g id="node-Articulo" data-node-id="Articulo" data-node-label="Articulo" tabindex="0" role="button" aria-label="Enfocar Articulo, Entidad" aria-pressed="false" data-node-kind="database" data-node-tag="M4 Almacén y compras" data-node-context="Entidad" class="er-hue-security">
           <title>Articulo · Entidad · M4 Almacén y compras</title>
           <rect x="1723.5" y="40" width="240" height="236" rx="8" class="c-mask"/>
-          <rect x="1723.5" y="40" width="240" height="236" rx="8" class="c-database er-table" data-animate="node" style="--step: 11; --flow-node-name: archify-relay-node-9;" stroke-width="1.2"/>
+          <rect x="1723.5" y="40" width="240" height="236" rx="8" class="c-database er-table" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-10;" stroke-width="1.2"/>
           <path class="er-table-header" d="M 1731.5 40 H 1955.5 A 8 8 0 0 1 1963.5 48 V 70 H 1723.5 V 48 A 8 8 0 0 1 1731.5 40 Z"/>
           <path class="er-table-cap" d="M 1735.5 41.4 H 1951.5" stroke-width="2.6" stroke-linecap="round" fill="none"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(1731.5 47) scale(0.875)">
@@ -3490,7 +3571,7 @@ opened. The complete license is preserved in
         <g id="node-MovimientoAlmacen" data-node-id="MovimientoAlmacen" data-node-label="MovimientoAlmacen" tabindex="0" role="button" aria-label="Enfocar MovimientoAlmacen, Entidad" aria-pressed="false" data-node-kind="database" data-node-tag="M4 Almacén y compras" data-node-context="Entidad" class="er-hue-security">
           <title>MovimientoAlmacen · Entidad · M4 Almacén y compras</title>
           <rect x="1717" y="520" width="253" height="276" rx="8" class="c-mask"/>
-          <rect x="1717" y="520" width="253" height="276" rx="8" class="c-database er-table" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-3;" stroke-width="1.2"/>
+          <rect x="1717" y="520" width="253" height="276" rx="8" class="c-database er-table" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-4;" stroke-width="1.2"/>
           <path class="er-table-header" d="M 1725 520 H 1962 A 8 8 0 0 1 1970 528 V 550 H 1717 V 528 A 8 8 0 0 1 1725 520 Z"/>
           <path class="er-table-cap" d="M 1729 521.4 H 1958" stroke-width="2.6" stroke-linecap="round" fill="none"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(1725 527) scale(0.875)">
@@ -3588,7 +3669,7 @@ opened. The complete license is preserved in
         <g id="node-Proveedor" data-node-id="Proveedor" data-node-label="Proveedor" tabindex="0" role="button" aria-label="Enfocar Proveedor, Entidad" aria-pressed="false" data-node-kind="database" data-node-tag="M4 Almacén y compras" data-node-context="Entidad" class="er-hue-security">
           <title>Proveedor · Entidad · M4 Almacén y compras</title>
           <rect x="1723.5" y="860" width="240" height="176" rx="8" class="c-mask"/>
-          <rect x="1723.5" y="860" width="240" height="176" rx="8" class="c-database er-table" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-23;" stroke-width="1.2"/>
+          <rect x="1723.5" y="860" width="240" height="176" rx="8" class="c-database er-table" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-24;" stroke-width="1.2"/>
           <path class="er-table-header" d="M 1731.5 860 H 1955.5 A 8 8 0 0 1 1963.5 868 V 890 H 1723.5 V 868 A 8 8 0 0 1 1731.5 860 Z"/>
           <path class="er-table-cap" d="M 1735.5 861.4 H 1951.5" stroke-width="2.6" stroke-linecap="round" fill="none"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(1731.5 867) scale(0.875)">
@@ -3651,7 +3732,7 @@ opened. The complete license is preserved in
         <g id="node-OrdenCompra" data-node-id="OrdenCompra" data-node-label="OrdenCompra" tabindex="0" role="button" aria-label="Enfocar OrdenCompra, Entidad" aria-pressed="false" data-node-kind="database" data-node-tag="M4 Almacén y compras" data-node-context="Entidad" class="er-hue-security">
           <title>OrdenCompra · Entidad · M4 Almacén y compras</title>
           <rect x="1723.5" y="1140" width="240" height="196" rx="8" class="c-mask"/>
-          <rect x="1723.5" y="1140" width="240" height="196" rx="8" class="c-database er-table" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-22;" stroke-width="1.2"/>
+          <rect x="1723.5" y="1140" width="240" height="196" rx="8" class="c-database er-table" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-23;" stroke-width="1.2"/>
           <path class="er-table-header" d="M 1731.5 1140 H 1955.5 A 8 8 0 0 1 1963.5 1148 V 1170 H 1723.5 V 1148 A 8 8 0 0 1 1731.5 1140 Z"/>
           <path class="er-table-cap" d="M 1735.5 1141.4 H 1951.5" stroke-width="2.6" stroke-linecap="round" fill="none"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(1731.5 1147) scale(0.875)">
@@ -3721,7 +3802,7 @@ opened. The complete license is preserved in
         <g id="node-DetalleCompra" data-node-id="DetalleCompra" data-node-label="DetalleCompra" tabindex="0" role="button" aria-label="Enfocar DetalleCompra, Entidad" aria-pressed="false" data-node-kind="database" data-node-tag="M4 Almacén y compras" data-node-context="Entidad" class="er-hue-security">
           <title>DetalleCompra · Entidad · M4 Almacén y compras</title>
           <rect x="1723.5" y="1460" width="240" height="216" rx="8" class="c-mask"/>
-          <rect x="1723.5" y="1460" width="240" height="216" rx="8" class="c-database er-table" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-12;" stroke-width="1.2"/>
+          <rect x="1723.5" y="1460" width="240" height="216" rx="8" class="c-database er-table" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-13;" stroke-width="1.2"/>
           <path class="er-table-header" d="M 1731.5 1460 H 1955.5 A 8 8 0 0 1 1963.5 1468 V 1490 H 1723.5 V 1468 A 8 8 0 0 1 1731.5 1460 Z"/>
           <path class="er-table-cap" d="M 1735.5 1461.4 H 1951.5" stroke-width="2.6" stroke-linecap="round" fill="none"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(1731.5 1467) scale(0.875)">
@@ -3833,146 +3914,150 @@ opened. The complete license is preserved in
           <text x="629.47" y="218" class="t-muted" font-size="9" text-anchor="middle">aprueba</text>
         </g>
         <g data-edge-from="DetalleCotizacion" data-edge-to="Cotizacion" data-edge-label="contiene" data-edge-key="9" data-edge-id="r9" data-er-ends="many one">
-          <rect x="725.3599999999999" y="491" width="54.64" height="14" rx="3" class="c-mask"/>
-          <text x="752.68" y="501" class="t-muted" font-size="9" text-anchor="middle">contiene</text>
+          <rect x="820" y="491" width="54.64" height="14" rx="3" class="c-mask"/>
+          <text x="847.32" y="501" class="t-muted" font-size="9" text-anchor="middle">contiene</text>
         </g>
-        <g data-edge-from="DetalleCotizacion" data-edge-to="Articulo" data-edge-label="aparece en" data-edge-key="10" data-edge-id="r10" data-er-ends="many one optional">
-          <rect x="944" y="320" width="65.8" height="14" rx="3" class="c-mask"/>
-          <text x="976.9" y="330" class="t-muted" font-size="9" text-anchor="middle">aparece en</text>
+        <g data-edge-from="CotizacionHistorial" data-edge-to="Cotizacion" data-edge-label="registra" data-edge-key="10" data-edge-id="r10" data-er-ends="many one">
+          <rect x="766.68" y="794.5" width="54.64" height="14" rx="3" class="c-mask"/>
+          <text x="794" y="804.5" class="t-muted" font-size="9" text-anchor="middle">registra</text>
         </g>
-        <g data-edge-from="OrdenServicio" data-edge-to="Cotizacion" data-edge-label="origina" data-edge-key="11" data-edge-id="r11" data-er-ends="one optional">
-          <rect x="972.94" y="106" width="49.06" height="14" rx="3" class="c-mask"/>
-          <text x="997.47" y="116" class="t-muted" font-size="9" text-anchor="middle">origina</text>
+        <g data-edge-from="DetalleCotizacion" data-edge-to="Articulo" data-edge-label="aparece en" data-edge-key="11" data-edge-id="r11" data-er-ends="many one optional">
+          <rect x="943.6" y="618" width="65.8" height="14" rx="3" class="c-mask"/>
+          <text x="976.5" y="628" class="t-muted" font-size="9" text-anchor="middle">aparece en</text>
         </g>
-        <g data-edge-from="Cotizacion" data-edge-to="OrdenServicio" data-edge-label="adicionales" data-edge-key="12" data-edge-id="r12" data-er-ends="many one optional">
+        <g data-edge-from="OrdenServicio" data-edge-to="Cotizacion" data-edge-label="origina" data-edge-key="12" data-edge-id="r12" data-er-ends="one optional">
+          <rect x="917.47" y="218" width="49.06" height="14" rx="3" class="c-mask"/>
+          <text x="942" y="228" class="t-muted" font-size="9" text-anchor="middle">origina</text>
+        </g>
+        <g data-edge-from="Cotizacion" data-edge-to="OrdenServicio" data-edge-label="adicionales" data-edge-key="13" data-edge-id="r13" data-er-ends="many one optional">
           <rect x="936.31" y="199" width="71.38" height="14" rx="3" class="c-mask"/>
           <text x="972" y="209" class="t-muted" font-size="9" text-anchor="middle">adicionales</text>
         </g>
-        <g data-edge-from="OrdenServicio" data-edge-to="Embarcacion" data-edge-label="recibe" data-edge-key="13" data-edge-id="r13" data-er-ends="many one optional">
-          <rect x="933" y="752" width="43.48" height="14" rx="3" class="c-mask"/>
-          <text x="954.74" y="762" class="t-muted" font-size="9" text-anchor="middle">recibe</text>
+        <g data-edge-from="OrdenServicio" data-edge-to="Embarcacion" data-edge-label="recibe" data-edge-key="14" data-edge-id="r14" data-er-ends="many one optional">
+          <rect x="542.52" y="475" width="43.48" height="14" rx="3" class="c-mask"/>
+          <text x="564.26" y="485" class="t-muted" font-size="9" text-anchor="middle">recibe</text>
         </g>
-        <g data-edge-from="OrdenServicio" data-edge-to="Empleado" data-edge-label="dirige" data-edge-key="14" data-edge-id="r14" data-er-ends="many one optional">
-          <rect x="968.52" y="865" width="43.48" height="14" rx="3" class="c-mask"/>
-          <text x="990.26" y="875" class="t-muted" font-size="9" text-anchor="middle">dirige</text>
+        <g data-edge-from="OrdenServicio" data-edge-to="Empleado" data-edge-label="dirige" data-edge-key="15" data-edge-id="r15" data-er-ends="many one optional">
+          <rect x="968.52" y="889" width="43.48" height="14" rx="3" class="c-mask"/>
+          <text x="990.26" y="899" class="t-muted" font-size="9" text-anchor="middle">dirige</text>
         </g>
-        <g data-edge-from="Trabajo" data-edge-to="OrdenServicio" data-edge-label="se divide en" data-edge-key="15" data-edge-id="r15" data-er-ends="many one">
+        <g data-edge-from="Trabajo" data-edge-to="OrdenServicio" data-edge-label="se divide en" data-edge-key="16" data-edge-id="r16" data-er-ends="many one">
           <rect x="1091.04" y="401" width="76.96" height="14" rx="3" class="c-mask"/>
           <text x="1129.52" y="411" class="t-muted" font-size="9" text-anchor="middle">se divide en</text>
         </g>
-        <g data-edge-from="Trabajo" data-edge-to="Empleado" data-edge-label="es responsable" data-edge-key="16" data-edge-id="r16" data-er-ends="many one optional">
-          <rect x="1033.94" y="820" width="88.12" height="14" rx="3" class="c-mask"/>
-          <text x="1078" y="830" class="t-muted" font-size="9" text-anchor="middle">es responsable</text>
+        <g data-edge-from="Trabajo" data-edge-to="Empleado" data-edge-label="es responsable" data-edge-key="17" data-edge-id="r17" data-er-ends="many one optional">
+          <rect x="923.8800000000001" y="1189" width="88.12" height="14" rx="3" class="c-mask"/>
+          <text x="967.94" y="1199" class="t-muted" font-size="9" text-anchor="middle">es responsable</text>
         </g>
-        <g data-edge-from="ParticipacionTrabajo" data-edge-to="Trabajo" data-edge-label="tiene" data-edge-key="17" data-edge-id="r17" data-er-ends="many one">
+        <g data-edge-from="ParticipacionTrabajo" data-edge-to="Trabajo" data-edge-label="tiene" data-edge-key="18" data-edge-id="r18" data-er-ends="many one">
           <rect x="1176" y="831" width="37.9" height="14" rx="3" class="c-mask"/>
           <text x="1194.95" y="841" class="t-muted" font-size="9" text-anchor="middle">tiene</text>
         </g>
-        <g data-edge-from="ParticipacionTrabajo" data-edge-to="Empleado" data-edge-label="participa" data-edge-key="18" data-edge-id="r18" data-er-ends="many one optional">
-          <rect x="951.78" y="1233" width="60.22" height="14" rx="3" class="c-mask"/>
-          <text x="981.89" y="1243" class="t-muted" font-size="9" text-anchor="middle">participa</text>
+        <g data-edge-from="ParticipacionTrabajo" data-edge-to="Empleado" data-edge-label="participa" data-edge-key="19" data-edge-id="r19" data-er-ends="many one optional">
+          <rect x="1035" y="1354" width="60.22" height="14" rx="3" class="c-mask"/>
+          <text x="1065.11" y="1364" class="t-muted" font-size="9" text-anchor="middle">participa</text>
         </g>
-        <g data-edge-from="AvanceTrabajo" data-edge-to="Trabajo" data-edge-label="registra" data-edge-key="19" data-edge-id="r19" data-er-ends="many one optional">
+        <g data-edge-from="AvanceTrabajo" data-edge-to="Trabajo" data-edge-label="registra" data-edge-key="20" data-edge-id="r20" data-er-ends="many one optional">
           <rect x="1245.3600000000001" y="1089.5" width="54.64" height="14" rx="3" class="c-mask"/>
           <text x="1272.68" y="1099.5" class="t-muted" font-size="9" text-anchor="middle">registra</text>
         </g>
-        <g data-edge-from="AvanceTrabajo" data-edge-to="Empleado" data-edge-label="reporta" data-edge-key="20" data-edge-id="r20" data-er-ends="many one optional">
+        <g data-edge-from="AvanceTrabajo" data-edge-to="Empleado" data-edge-label="reporta" data-edge-key="21" data-edge-id="r21" data-er-ends="many one optional">
           <rect x="1137.47" y="1370" width="49.06" height="14" rx="3" class="c-mask"/>
           <text x="1162" y="1380" class="t-muted" font-size="9" text-anchor="middle">reporta</text>
         </g>
-        <g data-edge-from="Inspeccion" data-edge-to="Empleado" data-edge-label="realiza" data-edge-key="21" data-edge-id="r21" data-er-ends="many one optional">
+        <g data-edge-from="Inspeccion" data-edge-to="Empleado" data-edge-label="realiza" data-edge-key="22" data-edge-id="r22" data-er-ends="many one optional">
           <rect x="993.47" y="1694" width="49.06" height="14" rx="3" class="c-mask"/>
           <text x="1018" y="1704" class="t-muted" font-size="9" text-anchor="middle">realiza</text>
         </g>
-        <g data-edge-from="MovimientoAlmacen" data-edge-to="Articulo" data-edge-label="se mueve" data-edge-key="22" data-edge-id="r22" data-er-ends="many one optional">
+        <g data-edge-from="MovimientoAlmacen" data-edge-to="Articulo" data-edge-label="se mueve" data-edge-key="23" data-edge-id="r23" data-er-ends="many one optional">
           <rect x="1770.8600000000001" y="391" width="54.64" height="14" rx="3" class="c-mask"/>
           <text x="1798.18" y="401" class="t-muted" font-size="9" text-anchor="middle">se mueve</text>
         </g>
-        <g data-edge-from="MovimientoAlmacen" data-edge-to="Trabajo" data-edge-label="consume" data-edge-key="23" data-edge-id="r23" data-er-ends="many one optional">
+        <g data-edge-from="MovimientoAlmacen" data-edge-to="Trabajo" data-edge-label="consume" data-edge-key="24" data-edge-id="r24" data-er-ends="many one optional">
           <rect x="1478.22" y="476" width="49.06" height="14" rx="3" class="c-mask"/>
           <text x="1502.75" y="486" class="t-muted" font-size="9" text-anchor="middle">consume</text>
         </g>
-        <g data-edge-from="MovimientoAlmacen" data-edge-to="Empleado" data-edge-label="entrega" data-edge-key="24" data-edge-id="r24" data-er-ends="many one optional">
+        <g data-edge-from="MovimientoAlmacen" data-edge-to="Empleado" data-edge-label="entrega" data-edge-key="25" data-edge-id="r25" data-er-ends="many one optional">
           <rect x="1707" y="1432.5" width="49.06" height="14" rx="3" class="c-mask"/>
           <text x="1731.53" y="1442.5" class="t-muted" font-size="9" text-anchor="middle">entrega</text>
         </g>
-        <g data-edge-from="MovimientoAlmacen" data-edge-to="Empleado" data-edge-label="recibe" data-edge-key="25" data-edge-id="r25" data-er-ends="many one optional">
+        <g data-edge-from="MovimientoAlmacen" data-edge-to="Empleado" data-edge-label="recibe" data-edge-key="26" data-edge-id="r26" data-er-ends="many one optional">
           <rect x="1707" y="802.25" width="43.48" height="14" rx="3" class="c-mask"/>
           <text x="1728.74" y="812.25" class="t-muted" font-size="9" text-anchor="middle">recibe</text>
         </g>
-        <g data-edge-from="MovimientoAlmacen" data-edge-to="DetalleCompra" data-edge-label="ingresa" data-edge-key="26" data-edge-id="r26" data-er-ends="many one optional">
+        <g data-edge-from="MovimientoAlmacen" data-edge-to="DetalleCompra" data-edge-label="ingresa" data-edge-key="27" data-edge-id="r27" data-er-ends="many one optional">
           <rect x="1707" y="1098" width="49.06" height="14" rx="3" class="c-mask"/>
           <text x="1731.53" y="1108" class="t-muted" font-size="9" text-anchor="middle">ingresa</text>
         </g>
-        <g data-edge-from="OrdenCompra" data-edge-to="Proveedor" data-edge-label="atiende" data-edge-key="27" data-edge-id="r27" data-er-ends="many one optional">
+        <g data-edge-from="OrdenCompra" data-edge-to="Proveedor" data-edge-label="atiende" data-edge-key="28" data-edge-id="r28" data-er-ends="many one optional">
           <rect x="1788.44" y="1081" width="49.06" height="14" rx="3" class="c-mask"/>
           <text x="1812.97" y="1091" class="t-muted" font-size="9" text-anchor="middle">atiende</text>
         </g>
-        <g data-edge-from="OrdenCompra" data-edge-to="Trabajo" data-edge-label="espera" data-edge-key="28" data-edge-id="r28" data-er-ends="many one optional">
+        <g data-edge-from="OrdenCompra" data-edge-to="Trabajo" data-edge-label="espera" data-edge-key="29" data-edge-id="r29" data-er-ends="many one optional">
           <rect x="1624.52" y="1114.75" width="43.48" height="14" rx="3" class="c-mask"/>
           <text x="1646.26" y="1124.75" class="t-muted" font-size="9" text-anchor="middle">espera</text>
         </g>
-        <g data-edge-from="OrdenCompra" data-edge-to="Empleado" data-edge-label="registra" data-edge-key="29" data-edge-id="r29" data-er-ends="many one optional">
+        <g data-edge-from="OrdenCompra" data-edge-to="Empleado" data-edge-label="registra" data-edge-key="30" data-edge-id="r30" data-er-ends="many one optional">
           <rect x="1613.36" y="1418" width="54.64" height="14" rx="3" class="c-mask"/>
           <text x="1640.6799999999998" y="1428" class="t-muted" font-size="9" text-anchor="middle">registra</text>
         </g>
-        <g data-edge-from="DetalleCompra" data-edge-to="OrdenCompra" data-edge-label="contiene" data-edge-key="30" data-edge-id="r30" data-er-ends="many one">
+        <g data-edge-from="DetalleCompra" data-edge-to="OrdenCompra" data-edge-label="contiene" data-edge-key="31" data-edge-id="r31" data-er-ends="many one">
           <rect x="1782.8600000000001" y="1391" width="54.64" height="14" rx="3" class="c-mask"/>
           <text x="1810.18" y="1401" class="t-muted" font-size="9" text-anchor="middle">contiene</text>
         </g>
-        <g data-edge-from="DetalleCompra" data-edge-to="Articulo" data-edge-label="se pide en" data-edge-key="31" data-edge-id="r31" data-er-ends="many one optional">
+        <g data-edge-from="DetalleCompra" data-edge-to="Articulo" data-edge-label="se pide en" data-edge-key="32" data-edge-id="r32" data-er-ends="many one optional">
           <rect x="1705.5" y="1372.75" width="65.8" height="14" rx="3" class="c-mask"/>
           <text x="1738.4" y="1382.75" class="t-muted" font-size="9" text-anchor="middle">se pide en</text>
         </g>
-        <g data-edge-from="Prueba" data-edge-to="Trabajo" data-edge-label="se valida con" data-edge-key="32" data-edge-id="r32" data-er-ends="many one optional">
+        <g data-edge-from="Prueba" data-edge-to="Trabajo" data-edge-label="se valida con" data-edge-key="33" data-edge-id="r33" data-er-ends="many one optional">
           <rect x="1499.73" y="362" width="82.54" height="14" rx="3" class="c-mask"/>
           <text x="1541" y="372" class="t-muted" font-size="9" text-anchor="middle">se valida con</text>
         </g>
-        <g data-edge-from="Prueba" data-edge-to="Empleado" data-edge-label="realiza" data-edge-key="33" data-edge-id="r33" data-er-ends="many one optional">
-          <rect x="1629.94" y="338" width="49.06" height="14" rx="3" class="c-mask"/>
-          <text x="1654.47" y="348" class="t-muted" font-size="9" text-anchor="middle">realiza</text>
+        <g data-edge-from="Prueba" data-edge-to="Empleado" data-edge-label="realiza" data-edge-key="34" data-edge-id="r34" data-er-ends="many one optional">
+          <rect x="1629.94" y="343" width="49.06" height="14" rx="3" class="c-mask"/>
+          <text x="1654.47" y="353" class="t-muted" font-size="9" text-anchor="middle">realiza</text>
         </g>
-        <g data-edge-from="ObservacionSSOMA" data-edge-to="OrdenServicio" data-edge-label="tiene" data-edge-key="34" data-edge-id="r34" data-er-ends="many one optional">
+        <g data-edge-from="ObservacionSSOMA" data-edge-to="OrdenServicio" data-edge-label="tiene" data-edge-key="35" data-edge-id="r35" data-er-ends="many one optional">
           <rect x="1307.6" y="382" width="37.9" height="14" rx="3" class="c-mask"/>
           <text x="1326.55" y="392" class="t-muted" font-size="9" text-anchor="middle">tiene</text>
         </g>
-        <g data-edge-from="ObservacionSSOMA" data-edge-to="Trabajo" data-edge-label="relacionada" data-edge-key="35" data-edge-id="r35" data-er-ends="many one optional">
+        <g data-edge-from="ObservacionSSOMA" data-edge-to="Trabajo" data-edge-label="relacionada" data-edge-key="36" data-edge-id="r36" data-er-ends="many one optional">
           <rect x="1323.81" y="638" width="71.38" height="14" rx="3" class="c-mask"/>
           <text x="1359.5" y="648" class="t-muted" font-size="9" text-anchor="middle">relacionada</text>
         </g>
-        <g data-edge-from="ObservacionSSOMA" data-edge-to="Empleado" data-edge-label="registra" data-edge-key="36" data-edge-id="r36" data-er-ends="many one optional">
+        <g data-edge-from="ObservacionSSOMA" data-edge-to="Empleado" data-edge-label="registra" data-edge-key="37" data-edge-id="r37" data-er-ends="many one optional">
           <rect x="1357.5" y="1348.5" width="54.64" height="14" rx="3" class="c-mask"/>
           <text x="1384.82" y="1358.5" class="t-muted" font-size="9" text-anchor="middle">registra</text>
         </g>
-        <g data-edge-from="Evidencia" data-edge-to="Inspeccion" data-edge-label="respalda" data-edge-key="37" data-edge-id="r37" data-er-ends="many one optional">
+        <g data-edge-from="Evidencia" data-edge-to="Inspeccion" data-edge-label="respalda" data-edge-key="38" data-edge-id="r38" data-er-ends="many one optional">
           <rect x="895.18" y="1100" width="54.64" height="14" rx="3" class="c-mask"/>
           <text x="922.5" y="1110" class="t-muted" font-size="9" text-anchor="middle">respalda</text>
         </g>
-        <g data-edge-from="Evidencia" data-edge-to="AvanceTrabajo" data-edge-label="respalda" data-edge-key="38" data-edge-id="r38" data-er-ends="many one optional">
+        <g data-edge-from="Evidencia" data-edge-to="AvanceTrabajo" data-edge-label="respalda" data-edge-key="39" data-edge-id="r39" data-er-ends="many one optional">
           <rect x="1285.43" y="1256" width="54.64" height="14" rx="3" class="c-mask"/>
           <text x="1312.75" y="1266" class="t-muted" font-size="9" text-anchor="middle">respalda</text>
         </g>
-        <g data-edge-from="Evidencia" data-edge-to="Prueba" data-edge-label="respalda" data-edge-key="39" data-edge-id="r39" data-er-ends="many one optional">
+        <g data-edge-from="Evidencia" data-edge-to="Prueba" data-edge-label="respalda" data-edge-key="40" data-edge-id="r40" data-er-ends="many one optional">
           <rect x="1624.3600000000001" y="390.5" width="54.64" height="14" rx="3" class="c-mask"/>
           <text x="1651.68" y="400.5" class="t-muted" font-size="9" text-anchor="middle">respalda</text>
         </g>
-        <g data-edge-from="Evidencia" data-edge-to="ObservacionSSOMA" data-edge-label="respalda" data-edge-key="40" data-edge-id="r40" data-er-ends="many one optional">
+        <g data-edge-from="Evidencia" data-edge-to="ObservacionSSOMA" data-edge-label="respalda" data-edge-key="41" data-edge-id="r41" data-er-ends="many one optional">
           <rect x="1484.3600000000001" y="821" width="54.64" height="14" rx="3" class="c-mask"/>
           <text x="1511.68" y="831" class="t-muted" font-size="9" text-anchor="middle">respalda</text>
         </g>
-        <g data-edge-from="InformeTecnico" data-edge-to="OrdenServicio" data-edge-label="genera" data-edge-key="41" data-edge-id="r41" data-er-ends="many one optional">
+        <g data-edge-from="InformeTecnico" data-edge-to="OrdenServicio" data-edge-label="genera" data-edge-key="42" data-edge-id="r42" data-er-ends="many one optional">
           <rect x="1271.76" y="300" width="43.48" height="14" rx="3" class="c-mask"/>
           <text x="1293.5" y="310" class="t-muted" font-size="9" text-anchor="middle">genera</text>
         </g>
-        <g data-edge-from="InformeTecnico" data-edge-to="Empleado" data-edge-label="elabora" data-edge-key="42" data-edge-id="r42" data-er-ends="many one optional">
+        <g data-edge-from="InformeTecnico" data-edge-to="Empleado" data-edge-label="elabora" data-edge-key="43" data-edge-id="r43" data-er-ends="many one optional">
           <rect x="1365.72" y="1308" width="49.06" height="14" rx="3" class="c-mask"/>
           <text x="1390.25" y="1318" class="t-muted" font-size="9" text-anchor="middle">elabora</text>
         </g>
-        <g data-edge-from="ObservacionCliente" data-edge-to="InformeTecnico" data-edge-label="recibe" data-edge-key="43" data-edge-id="r43" data-er-ends="many one optional">
+        <g data-edge-from="ObservacionCliente" data-edge-to="InformeTecnico" data-edge-label="recibe" data-edge-key="44" data-edge-id="r44" data-er-ends="many one optional">
           <rect x="1519.26" y="1440" width="43.48" height="14" rx="3" class="c-mask"/>
           <text x="1541" y="1450" class="t-muted" font-size="9" text-anchor="middle">recibe</text>
         </g>
-        <g data-edge-from="Pago" data-edge-to="OrdenServicio" data-edge-label="se paga con" data-edge-key="44" data-edge-id="r44" data-er-ends="many one optional">
+        <g data-edge-from="Pago" data-edge-to="OrdenServicio" data-edge-label="se paga con" data-edge-key="45" data-edge-id="r45" data-er-ends="many one optional">
           <rect x="1357.5" y="1660.25" width="71.38" height="14" rx="3" class="c-mask"/>
           <text x="1393.19" y="1670.25" class="t-muted" font-size="9" text-anchor="middle">se paga con</text>
         </g>
