@@ -41,6 +41,7 @@ Lima, diciembre de 2026
 | 1.10 | 09/12/2026 | Roy Farid Puris Ricaldi | Rediseño con Archify del diagrama entidad-relación lógico (3.3.1), del físico (4.2.1) y del diagrama de documentos (4.2.2), a partir de la especificación Mermaid, del catálogo de SQL Server y de los `$jsonSchema` de MongoDB; versión del diagrama físico en ERD Editor (4.2.1). |
 | 1.11 | 13/12/2026 | Roy Farid Puris Ricaldi | Áreas de desarrollo y plan de crecimiento de Roy Farid Puris Ricaldi en el Student Outcome 7.c2. |
 | 1.12 | 13/12/2026 | Lenin Giomar Castro Aguirre | Procedimiento `sp_reporte_embudo_comercial` (Q01), tabla `cotizacion_historial` y trigger `tr_cotizacion_historial`, medición de los planes de ejecución y plan de crecimiento en el Student Outcome 7.c2. |
+| 1.13 | 13/12/2026 | Roy Farid Puris Ricaldi | Entidad `CotizacionHistorial` en el modelo conceptual y lógico (3.1, 3.2 y 3.3.1); diagramas lógico y físico (Archify y ERD Editor) regenerados con 26 tablas y 72 claves foráneas, y cifras actualizadas en 4.2.1 y en las conclusiones. |
 
 *Cada fila lleva un solo autor. Agregar una fila por cada versión relevante (secciones nuevas, correcciones por retroalimentación del docente, etc.).*
 
@@ -443,7 +444,7 @@ Además, el entrevistado pidió que registrar la información sea rápido y no g
 
 ## 3.1. Entidades
 
-A partir de la entrevista, de los requisitos y de la arquitectura SaaS multi-inquilino de Keel, se identificaron **25 entidades**. Se parte de la entidad raíz `Tenant` (empresa reparadora suscrita) y el resto se ordena según la etapa del proceso en la que aparecen dentro de los cinco módulos del sistema.
+A partir de la entrevista, de los requisitos y de la arquitectura SaaS multi-inquilino de Keel, se identificaron **26 entidades**. Se parte de la entidad raíz `Tenant` (empresa reparadora suscrita) y el resto se ordena según la etapa del proceso en la que aparecen dentro de los cinco módulos del sistema.
 
 | Entidad | Descripción |
 | :---- | :---- |
@@ -456,6 +457,7 @@ A partir de la entrevista, de los requisitos y de la arquitectura SaaS multi-inq
 | Inspeccion | Revisión técnica previa que permite definir el alcance y cotizar. |
 | Cotizacion | Propuesta económica enviada al cliente. Cada cambio genera una nueva versión, y los trabajos adicionales que aparecen durante la ejecución se cotizan por separado. |
 | DetalleCotizacion | Cada línea de una cotización. |
+| CotizacionHistorial | Registro de cada cambio de estado de una cotización, con la fecha y el usuario, para auditar la negociación. |
 | OrdenServicio | Orden que se abre al aprobarse una cotización y agrupa todo el trabajo de una reparación. |
 | Trabajo | Parte del alcance de una orden que se asigna a un responsable. |
 | Empleado | Persona que trabaja en la empresa reparadora: técnicos, jefe técnico, almacén, compras, SSOMA, operaciones y administración. |
@@ -613,6 +615,18 @@ Para cada entidad se listan sus atributos principales. PK indica la clave primar
 | `unidad` | Unidad de medida, por ejemplo horas o kilos. |
 | `precio_unitario` | Precio por unidad. |
 | `subtotal` | Cantidad por precio unitario. |
+
+#### CotizacionHistorial
+
+| Atributo | Descripción |
+| :---- | :---- |
+| `id_historial` (PK) | Identificador del evento. |
+| `id_tenant` (FK) | Tenant al que pertenece el registro. |
+| `id_cotizacion` (FK) | Cotización cuyo estado cambió. |
+| `estado_anterior` | Estado previo; vacío cuando la cotización se registra por primera vez. |
+| `estado_nuevo` | Estado que tomó la cotización. |
+| `fecha_cambio` | Fecha y hora del cambio. |
+| `usuario` | Usuario que hizo el cambio. |
 
 #### OrdenServicio
 
@@ -857,7 +871,7 @@ Para cada entidad se listan sus atributos principales. PK indica la clave primar
 
 ### 3.3.1. Diagrama entidad-relación lógico
 
-El diagrama muestra las **25 entidades** (la entidad raíz `Tenant` y las 24 entidades operativas de los cinco módulos) con sus atributos y las relaciones entre ellas. Se dibujó con **Archify**, con la misma notación que el diagrama físico de la sección 4.2.1, a partir de la especificación del modelo lógico en Mermaid (incluida en la versión Markdown del informe del repositorio), de modo que entidades, atributos, verbos y cardinalidades son los mismos.
+El diagrama muestra las **26 entidades** (la entidad raíz `Tenant` y las 25 entidades operativas de los cinco módulos) con sus atributos y las relaciones entre ellas. Se dibujó con **Archify**, con la misma notación que el diagrama físico de la sección 4.2.1, a partir de la especificación del modelo lógico en Mermaid (incluida en la versión Markdown del informe del repositorio), de modo que entidades, atributos, verbos y cardinalidades son los mismos.
 
 <p align="center"><img src="images/diagrama-er-logico.png" alt="Diagrama entidad-relación lógico de Keel dibujado con Archify" width="100%"></p>
 
@@ -868,7 +882,7 @@ Lectura del diagrama:
 - **Bandas de color:** agrupan las entidades por módulo: Núcleo SaaS, M1 Clientes y solicitudes, M2 Cotizaciones, M3 Operación técnica, M4 Almacén y compras y M5 Calidad, cierre y pagos.
 - **Atributos:** cada entidad lista sus atributos con su tipo lógico (`int`, `string`, `decimal`, `date`, `bool`); `PK` marca el identificador y `FK` el atributo que referencia a otra entidad.
 - **Relaciones:** se dibujan en notación pata de gallo con el verbo que las nombra (por ejemplo, *Cliente posee Embarcacion*). La barra indica «uno», la pata de gallo «muchos» y el círculo que ese extremo es opcional (cero).
-- **Relaciones no dibujadas:** `Tenant` se relaciona 1:N con las otras 24 entidades (todas tienen `id_tenant`), y `Trabajo` precede a otro `Trabajo` (atributo `id_trabajo_previo`). Esas 25 relaciones están en la especificación, pero no se dibujan como línea para no saturar el diagrama.
+- **Relaciones no dibujadas:** `Tenant` se relaciona 1:N con las otras 25 entidades (todas tienen `id_tenant`), y `Trabajo` precede a otro `Trabajo` (atributo `id_trabajo_previo`). Esas 26 relaciones están en la especificación, pero no se dibujan como línea para no saturar el diagrama.
 
 <details>
 <summary>Ver la especificación del diagrama en Mermaid</summary>
@@ -883,6 +897,7 @@ erDiagram
     Tenant ||--o{ Inspeccion : "aisla"
     Tenant ||--o{ Cotizacion : "aisla"
     Tenant ||--o{ DetalleCotizacion : "aisla"
+    Tenant ||--o{ CotizacionHistorial : "aisla"
     Tenant ||--o{ OrdenServicio : "aisla"
     Tenant ||--o{ Trabajo : "aisla"
     Tenant ||--o{ Empleado : "emplea"
@@ -909,6 +924,7 @@ erDiagram
     Solicitud ||--o{ Cotizacion : "genera"
     Representante |o--o{ Cotizacion : "aprueba"
     Cotizacion ||--|{ DetalleCotizacion : "contiene"
+    Cotizacion ||--|{ CotizacionHistorial : "registra"
     Articulo |o--o{ DetalleCotizacion : "aparece en"
     Cotizacion ||--o| OrdenServicio : "origina"
     OrdenServicio |o--o{ Cotizacion : "adicionales"
@@ -1054,6 +1070,15 @@ erDiagram
         string unidad
         decimal precio_unitario
         decimal subtotal
+    }
+    CotizacionHistorial {
+        int id_historial PK
+        int id_tenant FK
+        int id_cotizacion FK
+        string estado_anterior
+        string estado_nuevo
+        date fecha_cambio
+        string usuario
     }
     OrdenServicio {
         int id_orden PK
@@ -2382,10 +2407,10 @@ A continuación, se presenta el **diagrama entidad-relación físico** de la bas
 
 #### Descripción y distribución visual de los módulos en el diagrama
 
-El diagrama refleja con fidelidad la topología multi-inquilino del modelo de datos de Keel. Para facilitar su interpretación técnica, la tabla transversal **`tenant`** se articula con los **cinco conglomerados o clústeres funcionales interconectados** que agrupan las 24 tablas operativas:
+El diagrama refleja con fidelidad la topología multi-inquilino del modelo de datos de Keel. Para facilitar su interpretación técnica, la tabla transversal **`tenant`** se articula con los **cinco conglomerados o clústeres funcionales interconectados** que agrupan las 25 tablas operativas:
 
 1. **Clúster Comercial y de Clientes:** Compuesto por `cliente`, `representante`, `embarcacion`, `equipo`, `solicitud` e `inspeccion`. Este módulo modela el ingreso de las solicitudes comerciales de cada tenant y su vinculación con los activos navales a ser intervenidos. Cada cliente se conecta con cardinalidad 1 a N con sus representantes y sus embarcaciones, las cuales a su vez albergan sus equipos críticos de refrigeración y maquinaria.
-2. **Clúster de Presupuestos y Cotizaciones:** Nucleado en `cotizacion` y `detalle_cotizacion`. Gobierna la estructura financiera previa al servicio. Se conecta con `solicitud` para reflejar la cotización inicial y con `orden_servicio` mediante una relación bidireccional que permite la facturación de adicionales imprevistos reportados por los técnicos.
+2. **Clúster de Presupuestos y Cotizaciones:** Nucleado en `cotizacion`, `detalle_cotizacion` y `cotizacion_historial`. Gobierna la estructura financiera previa al servicio, y el historial guarda cada cambio de estado de la cotización. Se conecta con `solicitud` para reflejar la cotización inicial y con `orden_servicio` mediante una relación bidireccional que permite la facturación de adicionales imprevistos reportados por los técnicos.
 3. **Clúster Operativo y Gestión de Proyectos:** Integrado por `orden_servicio`, `trabajo`, `empleado`, `participacion_trabajo` y `avance_trabajo`. Es el núcleo operativo de Keel. La orden de servicio actúa como entidad ordenadora, dividiéndose en múltiples trabajos técnicos que cuentan con dependencias jerárquicas de precedencia (`id_trabajo_previo`), asignación de cuadrillas con horas trabajadas (`participacion_trabajo`) y reportes móviles de progreso físico con porcentaje de avance (`avance_trabajo`).
 4. **Clúster de Logística, Almacén y Adquisiciones:** Conformado por `articulo`, `movimiento_almacen`, `proveedor`, `orden_compra` y `detalle_compra`. Modela el flujo físico y valorizado de materiales del tenant. La tabla `movimiento_almacen` enlaza el inventario directamente con los trabajos operativos en que son consumidos los repuestos, mientras que `orden_compra` y `detalle_compra` gestionan las reposiciones con proveedores externos ante roturas de stock mínimo.
 5. **Clúster de Calidad, SSOMA, Cierre y Cobranza:** Conformado por `prueba`, `observacion_ssoma`, `evidencia`, `informe_tecnico`, `observacion_cliente` y `pago`. Garantiza que ninguna reparación sea entregada o dada por cerrada sin antes contar con protocolos de prueba validados, controles de seguridad ambiental y laboral cerrados, evidencia fotográfica y documental vinculada, informe técnico de conformidad emitido y los pagos debidamente conciliados y verificados por el área administrativa.
@@ -2395,21 +2420,21 @@ El diagrama refleja con fidelidad la topología multi-inquilino del modelo de da
 - **Bandas de color:** cada banda agrupa las tablas de un módulo funcional (Núcleo SaaS, M1 a M5) y lleva su nombre en la esquina superior.
 - **Marcas de columna:** `PK` clave primaria, `FK` clave foránea y `UK` columna que forma parte de una restricción `UNIQUE`. A la derecha va el tipo físico (`int`, `varchar(n)`, `decimal(p,s)`, `datetime2`, etc.), y la palabra `null` marca las columnas que admiten `NULL`; las demás son `NOT NULL`.
 - **Líneas:** cada línea es una restricción `FOREIGN KEY` dibujada en notación pata de gallo (*crow's foot*): la pata múltiple queda en la tabla hija (N) y la barra simple en la tabla padre (1). El círculo indica que ese extremo es opcional: en el lado hijo, que un padre puede no tener hijos; en el lado padre, que la columna FK admite `NULL`. Las FK compuestas (`id_tenant` + identificador) se dibujan como una sola relación.
-- **Relaciones con `tenant`:** las 24 tablas de negocio tienen `FK id_tenant → tenant(id_tenant)`. Esas 24 líneas no se dibujan para no saturar el diagrama; la columna `id_tenant` aparece marcada como `FK` en cada tabla.
+- **Relaciones con `tenant`:** las 25 tablas de negocio tienen `FK id_tenant → tenant(id_tenant)`. Esas 25 líneas no se dibujan para no saturar el diagrama; la columna `id_tenant` aparece marcada como `FK` en cada tabla.
 - **Autorreferencia:** `trabajo.id_trabajo_previo` es una `FK` hacia la propia tabla `trabajo` (precedencia entre trabajos); se muestra como columna `FK` y no como línea.
 - **Tablas asociativas:** `participacion_trabajo` muestra `PK` y `FK` en `id_trabajo` e `id_empleado`, es decir, una clave primaria compuesta cuyas dos columnas son a la vez FK hacia `trabajo` y `empleado`.
 
-La versión del diagrama previa al historial muestra 25 tablas, 251 columnas y 45 líneas, que con las 24 FK hacia `tenant` y la autorreferencia suman las 70 restricciones `FOREIGN KEY` de la base.
+En total el diagrama muestra 26 tablas, 258 columnas y 46 líneas, que con las 25 FK hacia `tenant` y la autorreferencia suman las 72 restricciones `FOREIGN KEY` de la base.
 
 #### Diagrama en ERD Editor (Visual Studio Code)
 
-El enunciado indica la extensión **ERD Editor** de Visual Studio Code para el diagrama físico, así que el mismo modelo se cargó también en esa herramienta. Se usó su función de importación de DDL (*Import SQL DDL*) con las sentencias `CREATE TABLE` y `ALTER TABLE … FOREIGN KEY` de `create_bd_keel.sql`; ERD Editor reconoció las 25 tablas, sus columnas, claves primarias, restricciones `UNIQUE` y las 70 claves foráneas, y después se ordenaron las tablas por módulo, en el mismo orden que el diagrama anterior. El archivo del diagrama es `diagramas/bd_keel.erd.json`: al abrirlo en Visual Studio Code con la extensión ERD Editor (`dineug.vuerd-vscode`) se edita y se exporta directamente.
+El enunciado indica la extensión **ERD Editor** de Visual Studio Code para el diagrama físico, así que el mismo modelo se cargó también en esa herramienta. Se usó su función de importación de DDL (*Import SQL DDL*) con las sentencias `CREATE TABLE` y `ALTER TABLE … FOREIGN KEY` de `create_bd_keel.sql`; ERD Editor reconoció las 26 tablas, sus columnas, claves primarias, restricciones `UNIQUE` y las 72 claves foráneas, y después se ordenaron las tablas por módulo, en el mismo orden que el diagrama anterior. El archivo del diagrama es `diagramas/bd_keel.erd.json`: al abrirlo en Visual Studio Code con la extensión ERD Editor (`dineug.vuerd-vscode`) se edita y se exporta directamente.
 
 <p align="center"><img src="images/diagrama-er-fisico-erd-editor.png" alt="Diagrama entidad-relación físico de BD_Keel en ERD Editor" width="100%"></p>
 
 *Figura: diagrama entidad-relación físico de `BD_Keel` en ERD Editor, importado del DDL de `create_bd_keel.sql`.*
 
-En este diagrama la llave dorada marca la clave primaria y la llave roja la clave foránea; junto a cada columna se muestran su tipo, `N-N` (`NOT NULL`) o `NULL`, y `UQ` resaltado cuando la columna forma parte de una restricción `UNIQUE`. A diferencia del diagrama de Archify, aquí sí se dibujan las 24 relaciones hacia `tenant` y la autorreferencia de `trabajo`, por eso hay más líneas.
+En este diagrama la llave dorada marca la clave primaria y la llave roja la clave foránea; junto a cada columna se muestran su tipo, `N-N` (`NOT NULL`) o `NULL`, y `UQ` resaltado cuando la columna forma parte de una restricción `UNIQUE`. A diferencia del diagrama de Archify, aquí sí se dibujan las 25 relaciones hacia `tenant` y la autorreferencia de `trabajo`, por eso hay más líneas.
 
 ##### Procedimiento para visualizar el diagrama en SQL Server Management Studio
 
@@ -2418,7 +2443,7 @@ El repositorio incluye también la versión vectorial `images/diagrama-er-fisico
 2. En el panel del Explorador de Objetos (*Object Explorer*), expandir el nodo `Databases` $\rightarrow$ `BD_Keel`.
 3. Desplegar la carpeta **Database Diagrams**. Al acceder por primera vez, aceptar el cuadro de diálogo del motor para crear los objetos de soporte del sistema (`dbo.sysdiagrams`).
 4. Hacer clic derecho sobre **Database Diagrams** y seleccionar **New Database Diagram**.
-5. En el cuadro emergente *Add Table*, seleccionar las **25 tablas** del esquema físico compilado y presionar **Add**.
+5. En el cuadro emergente *Add Table*, seleccionar las **26 tablas** del esquema físico compilado y presionar **Add**.
 6. El motor dibujará automáticamente la totalidad de tablas y conectará las **70 relaciones de clave foránea**. Finalmente, el usuario puede organizar los clústeres funcionales y exportar el diagrama mediante *Copy Diagram to Clipboard* o guardarlo directamente en el catálogo del motor.
 
 ### 4.2.2. Diagrama de documentos
@@ -4096,7 +4121,7 @@ print("Consultas de BD_Keel_NoSQL completadas.");
 3. **El aislamiento multi-inquilino es verificable.** Con `id_tenant` en cada clave única y en cada FK, más la política RLS, dos empresas pueden registrar el mismo RUC y el mismo número de orden sin verse entre sí (C12 y N13).
 4. **MongoDB complementa a SQL Server en lo que el modelo relacional representa mal.** Las inspecciones con mediciones variables, las bitácoras de campo con fotos y checklists SSOMA distintos por riesgo, y el informe técnico como documento de lectura se guardan como documentos; el `$jsonSchema` en modo `strict`/`error` conserva la calidad de los datos, como lo comprueba N09. Esta conclusión coincide con la literatura: ninguno de los dos modelos reemplaza al otro y cada uno tiene ventajas en escenarios concretos (Khan et al., 2023; Bernal y Molina, 2022).
 5. **Ambas bases cuentan la misma historia.** Los campos `*_sql` de cada documento apuntan a su fila maestra, y los datos de prueba de MongoDB son los mismos del escenario relacional, así que una consulta puede pasar de una base a otra sin búsquedas por texto.
-6. **Los procedimientos y funciones encapsulan reglas reutilizables.** Los cuatro procedimientos validan con mensajes claros lo que las restricciones rechazarían con un error técnico, y las cuatro funciones calculan avance, saldo, historial y kardex de la misma forma en cualquier consulta.
+6. **Los procedimientos y funciones encapsulan reglas reutilizables.** Los cuatro procedimientos transaccionales validan con mensajes claros lo que las restricciones rechazarían con un error técnico, el procedimiento de reporte de la Q01 filtra con `HAVING` y valida sus parámetros, y las cuatro funciones calculan avance, saldo, historial y kardex de la misma forma en cualquier consulta.
 
 ### Recomendaciones
 
