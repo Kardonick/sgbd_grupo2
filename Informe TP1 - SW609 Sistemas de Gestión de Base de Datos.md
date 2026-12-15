@@ -3090,7 +3090,7 @@ EXEC dbo.sp_reporte_carga_tecnicos @horas_umbral = 24;
 | 1 | Luis Huamán Torres | Refrigeración | 2 | 1 | 25.00 | 104.2 | SOBRECARGADO |
 | 2 | Miguel Paredes León | Electricidad y control | 2 | 2 | 22.00 | 91.7 | NORMAL |
 
-**Plan de ejecución: cursor contra conjuntos.** Se ejecutó [`medir_q07.sql`](evidencias/medir_q07.sql) en SQL Server 2025 (instancia local del equipo de Franz), con caché caliente y `SET STATISTICS IO/TIME ON`. El script compara el procedimiento con la versión basada en conjuntos: la misma consulta (con el filtro opcional por orden) resuelta con un solo `SELECT … GROUP BY` y un `CASE` para la clasificación. Ambas devuelven las mismas filas. Las lecturas son la suma de todas las sentencias de cada versión.
+**Plan de ejecución: cursor contra conjuntos.** Se ejecutó [`medir_q07.sql`](evidencias/medir_q07.sql) en SQL Server 2025 (instancia local del equipo de Franz), con caché caliente y `SET STATISTICS IO/TIME ON`. En una sola ejecución, el script mide el cursor con el índice original, el cursor con el índice con `INCLUDE` y la versión basada en conjuntos: la misma consulta (con el filtro opcional por orden) resuelta con un solo `SELECT … GROUP BY` y un `CASE` para la clasificación. Al terminar, deja el índice como lo crea `create_bd_keel.sql`. Las tres versiones devuelven las mismas filas. Las lecturas son la suma de todas las sentencias de cada versión.
 
 | Lecturas lógicas | Cursor, índice original | Cursor, índice con `INCLUDE` | Conjuntos |
 | :--- | ---: | ---: | ---: |
@@ -3101,6 +3101,8 @@ EXEC dbo.sp_reporte_carga_tecnicos @horas_umbral = 24;
 | `@reporte` (tabla variable) | 6 | 6 | — |
 | **Total** | **60** | **46** | **24** |
 | CPU / tiempo transcurrido | 0 ms / 1–2 ms | 0 ms / 1–2 ms | 0 ms / 1 ms |
+
+Capturas de SSMS: [lecturas lógicas](evidencias/captura_q07_mensajes.png), [plan por conjuntos](evidencias/captura_q07_plan_conjuntos.png) y [plan antes del índice](evidencias/captura_q07_antes_indice.png).
 
 **Lo que mostró el plan.**
 
