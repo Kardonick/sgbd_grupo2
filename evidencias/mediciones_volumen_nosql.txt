@@ -1,0 +1,39 @@
+V1 | colección | lote | documentos | ms
+V1 | inspecciones_tecnicas | 1 | 5000 | 419
+V1 | inspecciones_tecnicas | 2 | 5000 | 356
+V1 | inspecciones_tecnicas | 3 | 5000 | 345
+V1 | inspecciones_tecnicas | 4 | 5000 | 464
+V1 | inspecciones_tecnicas | 5 | 5000 | 332
+V1 | inspecciones_tecnicas | 6 | 5000 | 371
+Subtotal | inspecciones_tecnicas | 30000 | 2287 ms
+V1 | bitacoras_campo | 1 | 5000 | 296
+V1 | bitacoras_campo | 2 | 5000 | 280
+V1 | bitacoras_campo | 3 | 5000 | 313
+V1 | bitacoras_campo | 4 | 5000 | 319
+V1 | bitacoras_campo | 5 | 5000 | 292
+V1 | bitacoras_campo | 6 | 5000 | 333
+V1 | bitacoras_campo | 7 | 5000 | 304
+V1 | bitacoras_campo | 8 | 5000 | 283
+V1 | bitacoras_campo | 9 | 5000 | 292
+V1 | bitacoras_campo | 10 | 5000 | 280
+Subtotal | bitacoras_campo | 50000 | 2992 ms
+V1 | informes_tecnicos | 1 | 5000 | 414
+V1 | informes_tecnicos | 2 | 5000 | 360
+V1 | informes_tecnicos | 3 | 5000 | 330
+V1 | informes_tecnicos | 4 | 5000 | 278
+Subtotal | informes_tecnicos | 20000 | 1382 ms
+TOTAL | 100000 documentos | 6661 ms en insertMany
+
+MongoDB 8.0.40 | inquilino 3 | embarcación y orden 100001
+Caso | variante | etapa | documentos | claves | filas | mediana ms | cinco tiempos ms
+V2 | sin índice | COLLSCAN | 30002 | 0 | 30 | 18 | 18, 17, 19, 17, 22
+V3 | sin índice | COLLSCAN | 50005 | 0 | 3 | 27 | 24, 26, 27, 35, 28
+V2 | con índice | IXSCAN | 30 | 30 | 30 | 0 | 0, 0, 0, 0, 0
+V3 | con índice | IXSCAN | 3 | 3 | 3 | 0 | 0, 0, 0, 0, 0
+V3: 3 trabajos, 6 avances
+
+Espacio | documentos | size (MiB) | storageSize (MiB) | totalIndexSize (MiB)
+inspecciones_tecnicas | 30002 | 31.456 | 4.414 | 1.301
+bitacoras_campo | 50005 | 36.055 | 3.844 | 2.055
+informes_tecnicos | 20001 | 19.057 | 2.039 | 0.910
+TOTAL | 100008 | 86.567 | 10.297 | 4.266

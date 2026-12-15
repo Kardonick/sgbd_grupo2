@@ -48,6 +48,9 @@ sqlcmd -S .\SQLEXPRESS -E -W -s "|" -i consultas_integrantes_bd_keel.sql
 mongosh --quiet create_bd_keel_nosql.js
 mongosh --quiet carga_datos_bd_keel_nosql.js
 mongosh --quiet consultas_bd_keel_nosql.js
+
+# Opcional: carga de 100 000 documentos del inquilino 3
+mongosh --quiet carga_volumen_bd_keel_nosql.js
 ```
 
 Los scripts de creación recrean las bases desde cero y los de consultas no dejan cambios en los datos, así que todo puede ejecutarse varias veces.
@@ -68,6 +71,19 @@ Cada optimización siguió el ciclo **medir → analizar el plan real → optimi
 | Q07 `sp_reporte_carga_tecnicos` (cursor), índice original frente a `INCLUDE` | 60 | 46 | **−23 %** | El `INCLUDE` quita el *Key Lookup* sobre `participacion_trabajo`. La misma consulta por conjuntos lee 24, porque no copia el resultado a una tabla de trabajo. |
 
 El análisis completo está en la sección 4.4.3 del informe. Las mediciones están en [`evidencias/mediciones_sql.txt`](evidencias/mediciones_sql.txt), y los planes (`.sqlplan`), capturas y scripts de medición (`medir_*.sql`), en [`evidencias/`](evidencias/). Los datos de volumen se agregan en una transacción que se revierte, así que la carga del escenario no cambia.
+
+### Prueba de volumen: SQL Server frente a MongoDB
+
+Los scripts opcionales `carga_volumen_bd_keel.sql` y `carga_volumen_bd_keel_nosql.js` cargan el inquilino 3 con **333.000 filas** en SQL Server y **100.000 documentos** en MongoDB. Las dos bases se midieron en el mismo equipo, con los mismos datos y la mediana de cinco ejecuciones:
+
+| Caso | Motor | Sin índice | Con índice | Operador |
+| --- | --- | ---: | ---: | --- |
+| V2 · historial de la embarcación 100001 | SQL Server | 1.224 lecturas | 212 lecturas | Clustered Index Scan → Index Seek |
+| | MongoDB | 30.002 documentos | 30 documentos | COLLSCAN → IXSCAN |
+| V3 · avance de la orden 100001 | SQL Server | 1.723 lecturas | 35 lecturas | Clustered Index Scan → Index Seek |
+| | MongoDB | 50.005 documentos | 3 documentos | COLLSCAN → IXSCAN |
+
+La carga tardó 5,0 s en SQL Server y 6,7 s en MongoDB. En espacio, SQL Server reservó 54,5 MiB y MongoDB ocupó 10,3 MiB en disco gracias a la compresión. El análisis está en la sección 4.4.4 del informe; las mediciones, en [`evidencias/mediciones_volumen_sql.txt`](evidencias/mediciones_volumen_sql.txt) y [`evidencias/mediciones_volumen_nosql.txt`](evidencias/mediciones_volumen_nosql.txt).
 
 ## Equipo
 
