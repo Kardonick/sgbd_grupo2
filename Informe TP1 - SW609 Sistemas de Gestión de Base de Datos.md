@@ -2497,7 +2497,7 @@ El diagrama se guardó en la base con el nombre **`dgm_bd_keel`**. Contiene las 
 
 <p align="center"><img src="images/diagrama-er-fisico-ssms.png" alt="Diagrama dgm_bd_keel de BD_Keel en SQL Server Management Studio" width="100%"></p>
 
-*Figura: diagrama `dgm_bd_keel` en SQL Server Management Studio 22, con las 26 tablas ordenadas por módulo. [Captura de SSMS](evidencias/captura_ssms_diagrama.png) con el diagrama abierto y guardado en `BD_Keel` → *Diagramas de base de datos*.*
+*Figura: diagrama `dgm_bd_keel` en SQL Server Management Studio 22, con las 26 tablas ordenadas por módulo. [Captura de SSMS](evidencias/captura_ssms_diagrama.png) con el diagrama abierto y guardado en `BD_Keel`, en la carpeta «Diagramas de base de datos».*
 
 ### 4.2.2. Diagrama de documentos
 
