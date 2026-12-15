@@ -44,6 +44,9 @@ Lima, diciembre de 2026
 | 1.13 | 13/12/2026 | Roy Farid Puris Ricaldi | Entidad `CotizacionHistorial` en el modelo conceptual y lógico (3.1, 3.2 y 3.3.1); diagramas lógico y físico (Archify y ERD Editor) regenerados con 26 tablas y 72 claves foráneas, y cifras actualizadas en 4.2.1 y en las conclusiones. |
 | 1.14 | 13/12/2026 | Dair David Ramos Jacay | Normalización del modelo relacional en 1FN, 2FN y 3FN (3.3.2) y verificación de la 3FN en el esquema físico (4.2.1). |
 | 1.15 | 14/12/2026 | Franz Pool Nuñez Villazana | Q07 como procedimiento de reporte `sp_reporte_carga_tecnicos` con cursor, `IF…ELSE` y `TRY…CATCH`, comparación del plan de ejecución contra la versión basada en conjuntos e índice `ix_participacion_empleado` con `INCLUDE` (4.4.1). |
+| 1.16 | 14/12/2026 | Roy Farid Puris Ricaldi | Métricas de rendimiento: resumen de las mediciones con su análisis y las optimizaciones que justifican (4.4.3), con gráfico de lecturas lógicas. |
+| 1.17 | 14/12/2026 | Lenin Giomar Castro Aguirre | Diagrama de documentos y modelo editable de MongoDB en Hackolade (4.2.2). |
+| 1.18 | 14/12/2026 | Lenin Giomar Castro Aguirre | Capturas de los planes y las lecturas lógicas de Q01 con volumen. |
 
 *Cada fila lleva un solo autor. Agregar una fila por cada versión relevante (secciones nuevas, correcciones por retroalimentación del docente, etc.).*
 
@@ -88,6 +91,7 @@ Lima, diciembre de 2026
   - [4.4. Consultas](#44-consultas)
     - [4.4.1. Consultas para la base de datos relacional](#441-consultas-para-la-base-de-datos-relacional)
     - [4.4.2. Consultas para la base de datos no relacional](#442-consultas-para-la-base-de-datos-no-relacional)
+    - [4.4.3. Métricas de rendimiento: medición, análisis y optimización](#443-métricas-de-rendimiento-medición-análisis-y-optimización)
 - [Conclusiones](#conclusiones)
   - [Conclusiones y recomendaciones](#conclusiones-y-recomendaciones)
   - [Video About-the-Team](#video-about-the-team)
@@ -2504,6 +2508,14 @@ Lectura del diagrama:
 - **Marcas de clave:** `PK` es el `_id` del documento, `FK` un campo `*_sql` que guarda el identificador de una fila de SQL Server y `UK` un campo que forma parte de un índice único (los índices completos se detallan en la tabla siguiente). `id_tenant` se marca `→ tenant` y aísla a cada inquilino; esas tres referencias no se dibujan para no saturar el diagrama.
 - **Referencias a SQL Server:** las líneas punteadas van de cada colección a la tabla relacional de la que provienen sus campos `*_sql`. Son líneas punteadas porque no son claves foráneas: MongoDB no las tiene, así que son referencias que la aplicación resuelve, y las consultas de la sección 4.4.2 las usan para cruzar ambas bases.
 
+#### Diagrama en Hackolade
+
+El [modelo editable](diagramas/bd_keel_nosql.hck.json) se importó desde MongoDB con la versión de prueba de Hackolade Studio 9.0.0 y se cotejó con los validadores de las tres colecciones. El diagrama muestra sus campos, subdocumentos, arreglos y tipos. El asterisco identifica los campos obligatorios.
+
+<p align="center"><img src="images/diagrama-documentos-hackolade.png" alt="Tres colecciones de BD_Keel_NoSQL en Hackolade" width="100%"></p>
+
+*Figura: estructura de las colecciones de `BD_Keel_NoSQL` en Hackolade.*
+
 #### Estrategia de indexación documental multi-tenant
 
 Para evitar escaneos completos de colección (*Collection Scans*) y garantizar el aislamiento eficiente por inquilino, cada colección define índices compuestos encabezados por `id_tenant`:
@@ -2760,6 +2772,8 @@ Capturas del acceso a `solicitud` en SSMS [antes](evidencias/captura_q01_antes.p
 El operador principal pasó de leer 12.003 filas de la tabla a acceder a las 34 del rango. Ambos reportes devolvieron los mismos resultados. La reducción de lecturas en un rango selectivo justifica conservar el índice. El [script de medición](evidencias/medir_q01.sql) revierte la carga y el cambio temporal del índice.
 
 Planes reales de la prueba con volumen [sin índice](evidencias/plan_q01_volumen_antes.sqlplan) y [con índice](evidencias/plan_q01_volumen_despues.sqlplan). Las mediciones de ambos escenarios están en el [registro de métricas](evidencias/mediciones_sql.txt).
+
+Capturas de SSMS de la prueba con volumen: [sin índice](evidencias/captura_q01_volumen_antes.png), [con índice](evidencias/captura_q01_volumen_despues.png) y [lecturas lógicas](evidencias/captura_q01_volumen_mensajes.png).
 
 ##### Q02. Negociación: variación entre versiones de una cotización
 
@@ -4273,6 +4287,33 @@ print("Consultas de BD_Keel_NoSQL completadas.");
 <p align="center"><img src="evidencias/captura_14_consultas_mongodb_ramos.png" alt="Ejecución de las consultas N10 a N12" width="100%"></p>
 
 *Figura: ejecución de N10 a N12 en el equipo `Len`, dibujada a partir de la salida real de `mongosh`.*
+
+### 4.4.3. Métricas de rendimiento: medición, análisis y optimización
+
+Esta sección reúne en un solo lugar las métricas medidas en las secciones 4.3.1, 4.4.1 y 4.4.2. Cada optimización siguió el mismo ciclo: **medir** la consulta o la escritura tal como estaba, **analizar** el plan de ejecución real para encontrar el operador costoso, **optimizar** con un cambio concreto y **volver a medir** con los mismos datos.
+
+**Cómo se midió.** En SQL Server se usaron `SET STATISTICS IO ON` y `SET STATISTICS TIME ON` y el plan de ejecución real de SSMS (archivos `.sqlplan`), siempre con caché caliente para comparar en igualdad de condiciones. La métrica principal son las **lecturas lógicas**: las páginas de 8 KB que el motor lee. A diferencia del tiempo, no varían entre ejecuciones ni entre equipos. El tiempo de CPU se informa como referencia, porque con pocos milisegundos una sola ejecución no basta para afirmar una mejora. Para medir con volumen se agregaron datos temporales en una transacción que se revierte al final, así que la carga del escenario queda igual. En MongoDB se usó `explain("executionStats")`.
+
+| # | Caso | Métrica | Antes | Después | Cambio | Decisión |
+| :--- | :--- | :--- | ---: | ---: | ---: | :--- |
+| M1 | Q01 `sp_reporte_embudo_comercial`, escenario base (3 solicitudes) | Lecturas de `solicitud` | 14 | 14 | 0 % | Con tan pocas filas el índice no cambia el plan; hay que medir con volumen. |
+| M2 | Q01 con 12.002 solicitudes del inquilino 1 | Lecturas de `solicitud` | 164 | 19 | −88 % | Se conserva `ix_solicitud_tenant_fecha`: el plan pasa de `Clustered Index Scan` a `Index Seek`. |
+| M3 | `UPDATE` del estado de una cotización, sin y con `tr_cotizacion_historial` | Lecturas lógicas totales | 4 | 10 | +6 | Costo aceptado: es el precio de auditar cada cambio de estado en el motor. |
+| M4 | Historial de una cotización entre 9.009 eventos | Lecturas de `cotizacion_historial` | 58 | 2 | −97 % | Se conserva `ix_cotizacion_historial_cot`: el plan pasa de `Clustered Index Scan` a `Index Seek`. |
+| M5 | N03 en MongoDB: historial de inspecciones de una nave | Documentos examinados / devueltos | — | 1 / 1 | — | El índice compuesto `ix_insp_tenant_embarcacion_fecha` resuelve el filtro y el orden (`IXSCAN`). |
+
+<p align="center"><img src="images/metricas-rendimiento.png" alt="Lecturas lógicas antes y después de cada índice" width="85%"></p>
+
+*Figura: lecturas lógicas de M1, M2 y M4 sin el índice y con él. Fuente: [registro de métricas](evidencias/mediciones_sql.txt).*
+
+**Análisis.**
+
+1. **Las optimizaciones se decidieron con volumen, no con el escenario de prueba.** Con tres solicitudes (M1), el optimizador lee lo mismo con el índice nuevo y sin él, y la diferencia de 1 ms está dentro del ruido. Con 12.002 solicitudes (M2), el mismo reporte lee 164 páginas recorriendo toda la tabla, y con el índice por (`id_tenant`, `fecha_recepcion`) lee 19: solo las 34 filas del rango. La decisión de crear el índice se apoya en M2: la tabla `solicitud` crece con cada pedido de un cliente, y el escenario de prueba no muestra ese crecimiento.
+2. **Cada índice se justifica por su consulta.** Los dos índices (M2 y M4) empiezan por `id_tenant`, igual que el filtro de la política RLS y de la aplicación, e incluyen (`INCLUDE`) las columnas que la consulta necesita, así que el motor no vuelve a la tabla para buscarlas. A cambio, cada `INSERT` en `solicitud` y en `cotizacion_historial` mantiene una entrada más. Ese costo es pequeño porque las solicitudes y los cambios de estado se escriben una vez y se consultan muchas.
+3. **El trigger tiene un costo medido y aceptado.** Con `tr_cotizacion_historial` activo, el mismo `UPDATE` lee 6 páginas más (M3): la escritura del evento y las comprobaciones de las claves foráneas hacia `cotizacion` y `tenant`. Una cotización cambia de estado pocas veces en su vida (de `Borrador` a `Enviada` y luego a `Aprobada`, `Rechazada` o `Vencida`), así que el costo total es bajo frente a tener una auditoría que ninguna aplicación puede saltarse. El índice de M4 compensa el costo en la lectura del historial.
+4. **MongoDB sigue el mismo criterio.** Todas las consultas filtran primero por `id_tenant`. En N03 (M5), el plan ganador es `IXSCAN` sobre el índice compuesto y examina un documento por cada documento devuelto, la proporción ideal.
+
+Los planes reales, las capturas de SSMS y los scripts de medición están en `evidencias/` y se enlazan desde la consulta de cada caso: Q01 y el historial en la sección 4.4.1 y en "Historial de cotizaciones" de la 4.3.1, y N03 en la sección 4.4.2.
 
 # Conclusiones
 
