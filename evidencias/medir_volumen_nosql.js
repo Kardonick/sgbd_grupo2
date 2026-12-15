@@ -76,6 +76,9 @@ async function medir(caso, variante, esperado, filas, consultar) {
   if (avancesV3 !== 6) throw new Error("V3 debe devolver 6 avances en total.");
   print("V3: " + resultadoV3.length + " trabajos, " + avancesV3 + " avances");
 
+  // storageSize y totalIndexSize se leen del disco: fsync fuerza un checkpoint de
+  // WiredTiger para que no salgan casi en cero justo después de la carga.
+  keelDb.adminCommand({ fsync: 1 });
   print("\nEspacio | documentos | size (MiB) | storageSize (MiB) | totalIndexSize (MiB)");
   const mib = (bytes) => (Number(bytes) / 1024 ** 2).toFixed(3);
   const totales = [0, 0, 0, 0];
