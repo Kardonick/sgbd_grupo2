@@ -1,27 +1,44 @@
 <div align="center">
 
-<p align="center"><img src="images/logo-uni.png" alt="Logo de la Universidad Nacional de Ingeniería" width="223"></p>  
-**UNIVERSIDAD NACIONAL DE INGENIERÍA**  
-**Ingeniería de Software**  
+<img src="images/logo-uni.png" alt="Logo de la Universidad Nacional de Ingeniería" width="200">
+
+<br>
+
+**UNIVERSIDAD NACIONAL DE INGENIERÍA**
+
+**Ingeniería de Software**
+
+<br>
+
 **Período:** 2026-2  
 **Curso:** Sistema de Gestión de Base de Datos  
 **Código:** SW609-U  
-**Docente:** Mg. Richard Leonardo Berrocal Navarro  
-**INFORME DE TRABAJO FINAL (TF1)**  
-**Nombre del startup:** DALERST  
-**Nombre del producto:** Keel  
+**Docente:** Mg. Richard Leonardo Berrocal Navarro
+
+<br>
+
+**INFORME DE TRABAJO FINAL (TF1)**
+
+<br>
+
+**Nombre del startup:** DALERST &nbsp;&nbsp;|&nbsp;&nbsp; **Nombre del producto:** Keel
+
 **Relación de integrantes**
 
 | Código | Apellidos y nombres |
-| :---- | :---- |
+| :---: | :--- |
 | 20244028F | Nuñez Villazana Franz Pool |
 | 20244011F | Puris Ricaldi Roy Farid |
 | 20240243J | Castro Aguirre Lenin Giomar |
 | 20232156D | Ramos Jacay Dair David |
 
+<br>
+
 Lima, diciembre de 2026
 
 </div>
+
+<div style="page-break-before: always;"></div>
 
 # Registro de versiones del informe
 
