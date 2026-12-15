@@ -5,7 +5,7 @@
 **Ingeniería de Software**  
 **Período:** 2026-2  
 **Curso:** Sistema de Gestión de Base de Datos  
-**Código:** SW609  
+**Código:** SW609-U  
 **Docente:** Mg. Richard Leonardo Berrocal Navarro  
 **INFORME DE TRABAJO FINAL (TF1)**  
 **Nombre del startup:** DALERST  
