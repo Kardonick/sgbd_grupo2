@@ -4465,8 +4465,8 @@ Consultar las [mediciones de SQL Server](evidencias/mediciones_volumen_sql.txt),
 
 - [Carga de volumen en SQL Server](evidencias/captura_volumen_sql_carga.png): tiempo por bloque, filas por tabla y total.
 - [Las 16 pruebas de integridad en `OK` con el volumen cargado](evidencias/captura_volumen_sql_pruebas.png): `consultas_bd_keel.sql` en SSMS.
-- **V2 en SQL Server** muestra clustered Index Scan e Index Seek del historial de inspecciones ([sin índice](evidencias/captura_volumen_sql_v2_sin_indice.png) y [con índice](evidencias/captura_volumen_sql_v2_con_indice.png)).
-- **V2 en MongoDB** muestra cOLLSCAN e IXSCAN para la embarcación 100001 ([sin índice](evidencias/captura_volumen_nosql_v2_sin_indice.png) y [con índice](evidencias/captura_volumen_nosql_v2_con_indice.png)).
+- **V2 en SQL Server** muestra Clustered Index Scan e Index Seek del historial de inspecciones ([sin índice](evidencias/captura_volumen_sql_v2_sin_indice.png) y [con índice](evidencias/captura_volumen_sql_v2_con_indice.png)).
+- **V2 en MongoDB** muestra COLLSCAN e IXSCAN para la embarcación 100001 ([sin índice](evidencias/captura_volumen_nosql_v2_sin_indice.png) y [con índice](evidencias/captura_volumen_nosql_v2_con_indice.png)).
 - **V3 en SQL Server** muestra recorrido completo e Index Seek de los avances de la orden 100001 ([sin índice](evidencias/captura_volumen_sql_v3_sin_indice.png) y [con índice](evidencias/captura_volumen_sql_v3_con_indice.png)).
 
 # Conclusiones
