@@ -68,6 +68,7 @@ Lima, diciembre de 2026
 | 1.21 | 14/12/2026 | Franz Pool Nuñez Villazana | Prueba de volumen en SQL Server (4.4.4): inquilino 3 con 333.000 filas, tiempos de carga (V1), análisis de la carga y capturas. |
 | 1.22 | 14/12/2026 | Dair David Ramos Jacay | Áreas de desarrollo y plan de crecimiento de Dair David Ramos Jacay en el Student Outcome 7.c2, y actualización de 7.c1 con la normalización del modelo relacional (1FN–3FN). |
 | 1.23 | 15/12/2026 | Franz Pool Nuñez Villazana | Diagrama `dgm_bd_keel` de la base en SQL Server Management Studio, con las 26 tablas ordenadas por módulo (4.2.1). |
+| 1.24 | 15/12/2026 | Lenin Giomar Castro Aguirre | Carga de MongoDB, resultados de V2 y V3, espacio y comparación con SQL Server (4.4.4). |
 
 *Cada fila lleva un solo autor. Agregar una fila por cada versión relevante (secciones nuevas, correcciones por retroalimentación del docente, etc.).*
 
@@ -4366,7 +4367,7 @@ El volumen va en un inquilino nuevo, el 3 (*Astillero Volumen S.A.C.*). La polí
 | `inspeccion` | 30.000 | `informe_tecnico` | 20.000 |
 | | | **Total** | **333.000** |
 
-Conteo de documentos de MongoDB por colección: *pendiente, lo completa Lenin (#40).*
+Los **100.000 documentos** del inquilino 3 se distribuyeron en 30.000 inspecciones, 50.000 bitácoras y 20.000 informes técnicos. N01–N12 conservaron los mismos resultados después de la carga.
 
 #### Métricas, medidas e instrumentos
 
@@ -4408,22 +4409,65 @@ Casos medidos en las dos bases, con los mismos parámetros: **V1**, carga masiva
 2. **Las tablas grandes y simples cargan más rápido.** `inspeccion` y `avance_trabajo`, con 3 claves foráneas y un índice secundario cada una, superan las 19.000 filas por segundo. Insertar por conjuntos permite que el motor compruebe cada clave foránea con un `Merge Join` sobre todo el bloque, en lugar de una búsqueda por fila.
 3. **El tiempo total varía entre ejecuciones en el mismo equipo.** En tres cargas seguidas el total fue de 33,7 s, 19,7 s (con el plan real activado en dos bloques) y 31,5 s. En dos de ellas un solo bloque tardó entre 10 y 14 s más de lo normal: `trabajo` en la primera (17,2 s, frente a 3,1–3,5 s en las otras) y `solicitud` en la de la captura (12,7 s, frente a 2,2 s). El salto cambia de bloque y no se repite, así que no lo causa la tabla. La traza por defecto de SQL Server registra que los archivos de datos y de registro crecen de 64 MB en 64 MB durante la carga, pero esos crecimientos suman entre 0,4 y 1,4 s por ejecución y no explican un salto de 10 a 14 s; la causa no se determinó. Por eso, para comparar V1 entre las dos bases, los tiempos de carga oficiales se toman en un solo equipo (#40). Como referencia, la misma carga tardó 8,5 s en el equipo de Roy.
 
+#### Carga (V1) en MongoDB
+
+La carga del inquilino 3 se hizo en lotes de 5.000 documentos con validación `strict/error`. El enlace con SQL Server se mantiene por los campos `*_sql` y la regla `100000 + n`. El número de orden usa el formato del validador documental (`OS-2025-xxxxx`); en SQL Server se muestra como `OS-V-xxxxx`. Ambos conservan el mismo `id_orden_sql`.
+
+| Colección | Documentos del inquilino 3 | Tiempo de inserción (s) |
+| --- | ---: | ---: |
+| `inspecciones_tecnicas` | 30.000 | 2,287 |
+| `bitacoras_campo` | 50.000 | 2,992 |
+| `informes_tecnicos` | 20.000 | 1,382 |
+| **Total** | **100.000** | **6,661** |
+
 #### Resultados de V2 y V3
 
-*Pendiente: lo completa Lenin (#40) con las mediciones de las dos bases en su computadora.*
+Las dos bases se midieron en la misma computadora, con procesador AMD Ryzen 7 7435HS y 23,7 GiB de RAM utilizable en Windows. SQL Server 2025 (17.0.5075.4) y MongoDB 8.0.40 corrieron en Docker Desktop. Las demás pruebas del informe se documentaron con MongoDB 9. En SQL Server se ejecutó la misma carga y las mismas consultas en una base aislada llamada `BD_Keel_Volumen40`. Se calentó la caché antes de medir y se tomó la mediana de cinco ejecuciones.
+
+| V2. Historial de la embarcación 100001 | SQL Server sin índice | SQL Server con índice | MongoDB sin índice | MongoDB con índice |
+| --- | ---: | ---: | ---: | ---: |
+| Resultados | 30 | 30 | 30 | 30 |
+| Lecturas lógicas (páginas de 8 KiB) | 1.224 | 212 | — | — |
+| Documentos / claves examinados | — | — | 30.002 / 0 | 30 / 30 |
+| Mediana (ms) | 12,381 | 0,000 | 18 | 0 |
+| Operador de acceso | Clustered Index Scan | Index Seek | COLLSCAN | IXSCAN |
+
+| V3. Avance de la orden 100001 | SQL Server sin índice | SQL Server con índice | MongoDB sin índice | MongoDB con índice |
+| --- | ---: | ---: | ---: | ---: |
+| Trabajos / avances | 3 / 6 | 3 / 6 | 3 / 6 | 3 / 6 |
+| Lecturas lógicas (páginas de 8 KiB) | 1.723 | 35 | — | — |
+| Documentos / claves examinados | — | — | 50.005 / 0 | 3 / 3 |
+| Mediana (ms) | 24,769 | 0,000 | 27 | 0 |
+| Operador de acceso | Clustered Index Scan | Index Seek | COLLSCAN | IXSCAN |
+
+Un tiempo de 0 ms indica que la consulta quedó por debajo de la resolución registrada. Las lecturas de páginas y los documentos examinados son unidades distintas. Ambas permiten comparar el recorrido completo con su variante indexada dentro de cada motor.
 
 #### Espacio
 
-*Pendiente: lo completa Lenin (#40).*
+| Alcance | Registros | Datos (MiB) | Datos almacenados (MiB) | Índices (MiB) |
+| --- | ---: | ---: | ---: | ---: |
+| SQL Server, 14 tablas medidas | 333.073 | 38,34 | — | 11,37 |
+| MongoDB, tres colecciones | 100.008 | 86,567 | 10,297 | 4,266 |
+
+SQL Server reservó 54,50 MiB para las 14 tablas medidas. Los conteos de espacio incluyen las filas y documentos de la carga base. En MongoDB, `size` representa el tamaño lógico y `storageSize` el espacio de almacenamiento con la compresión de WiredTiger. SQL Server reporta páginas de datos e índices con `sp_spaceused`.
 
 #### Análisis comparativo
 
-*Pendiente: lo completa Lenin (#40).*
+- En este equipo, SQL Server cargó 313.000 filas más las 20.000 del trigger en 5,025 s. MongoDB insertó 100.000 documentos en 6,661 s acumulados de `insertMany`. SQL Server cargó por conjuntos en una transacción con claves foráneas y triggers. MongoDB confirmó 20 lotes con validación de esquema activa. La distinta granularidad de las filas y documentos y el alcance de los cronómetros limitan la comparación directa de tasas.
+- En V2, el índice bajó las lecturas de SQL Server de 1.224 a 212 páginas. MongoDB pasó de examinar 30.002 documentos a 30. El índice de inquilino, embarcación y fecha apoya el filtro y el orden.
+- En V3, el índice redujo las lecturas de SQL Server de 1.723 a 35 páginas. MongoDB leyó 3 bitácoras de las 50.005 y agrupó los 6 avances embebidos en esas bitácoras.
+- Los documentos sumaron 86,567 MiB lógicos y ocuparon 10,297 MiB en almacenamiento. En las 14 tablas de SQL Server, `sp_spaceused` reportó 38,34 MiB de datos y 11,37 MiB de índices. Las tres colecciones de MongoDB ocuparon 4,266 MiB en índices.
+- En Keel, SQL Server conserva las relaciones y la integridad de las operaciones. MongoDB permite consultar inspecciones y bitácoras con sus detalles embebidos. Ambas consultas de volumen se benefician de índices que empiezan por el inquilino y la clave del caso.
+
+Consultar las [mediciones de SQL Server](evidencias/mediciones_volumen_sql.txt), [mediciones de MongoDB](evidencias/mediciones_volumen_nosql.txt), [planes V2 sin índice](evidencias/plan_volumen_v2_sin_indice.sqlplan) y [con índice](evidencias/plan_volumen_v2_con_indice.sqlplan), [planes V3 sin índice](evidencias/plan_volumen_v3_sin_indice.sqlplan) y [con índice](evidencias/plan_volumen_v3_con_indice.sqlplan).
 
 #### Capturas
 
 - [Carga de volumen en SQL Server](evidencias/captura_volumen_sql_carga.png): tiempo por bloque, filas por tabla y total.
 - [Las 16 pruebas de integridad en `OK` con el volumen cargado](evidencias/captura_volumen_sql_pruebas.png): `consultas_bd_keel.sql` en SSMS.
+- **V2 en SQL Server** muestra Clustered Index Scan e Index Seek del historial de inspecciones ([sin índice](evidencias/captura_volumen_sql_v2_sin_indice.png) y [con índice](evidencias/captura_volumen_sql_v2_con_indice.png)).
+- **V2 en MongoDB** muestra COLLSCAN e IXSCAN para la embarcación 100001 ([sin índice](evidencias/captura_volumen_nosql_v2_sin_indice.png) y [con índice](evidencias/captura_volumen_nosql_v2_con_indice.png)).
+- **V3 en SQL Server** muestra recorrido completo e Index Seek de los avances de la orden 100001 ([sin índice](evidencias/captura_volumen_sql_v3_sin_indice.png) y [con índice](evidencias/captura_volumen_sql_v3_con_indice.png)).
 
 # Conclusiones
 

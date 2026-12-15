@@ -1,0 +1,564 @@
+Changed database context to 'BD_Keel_Volumen40'.
+== V1. Tiempo de carga por bloque
+bloque                                   filas       ms          filas_por_segundo
+---------------------------------------- ----------- ----------- -----------------
+cliente                                          300           8             37500
+representante                                    600          25             24000
+embarcacion                                     1000          54             18519
+empleado                                         100           4             25000
+equipo                                          1000          29             34483
+solicitud                                      30000         607             49423
+inspeccion                                     30000         301             99668
+cotizacion + historial (trigger)               20000         876             22831
+detalle_cotizacion                             40000         335            119403
+orden_servicio (trigger de cierre)             20000         453             44150
+trabajo                                        50000         775             64516
+avance_trabajo                                100000        1101             90827
+informe_tecnico                                20000         441             45351
+== Filas del inquilino 3 por tabla
+tabla                filas
+-------------------- -----------
+cliente                      300
+representante                600
+embarcacion                 1000
+empleado                     100
+equipo                      1000
+solicitud                  30000
+inspeccion                 30000
+cotizacion                 20000
+cotizacion_historial       20000
+detalle_cotizacion         40000
+orden_servicio             20000
+trabajo                    50000
+avance_trabajo            100000
+informe_tecnico            20000
+TOTAL                     333000
+ms_total    filas_por_segundo_total
+----------- -----------------------
+       5025                   62289
+Carga de volumen completada.
+
+Changed database context to 'BD_Keel_Volumen40'.
+== V2, recorrido completo (parametro 100001)
+id_inspeccion|fecha|id_solicitud|fecha_recepcion|urgencia|observaciones
+-------------|-----|------------|---------------|--------|-------------
+129001|2026-08-05|129001|2026-08-04 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 129001
+128001|2026-07-16|128001|2026-07-15 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 128001
+127001|2026-06-26|127001|2026-06-25 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 127001
+126001|2026-06-06|126001|2026-06-05 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 126001
+125001|2026-05-17|125001|2026-05-16 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 125001
+124001|2026-04-27|124001|2026-04-26 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 124001
+123001|2026-04-07|123001|2026-04-06 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 123001
+122001|2026-03-18|122001|2026-03-17 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 122001
+121001|2026-02-26|121001|2026-02-25 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 121001
+120001|2026-02-06|120001|2026-02-05 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 120001
+119001|2026-01-17|119001|2026-01-16 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 119001
+118001|2025-12-28|118001|2025-12-27 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 118001
+117001|2025-12-08|117001|2025-12-07 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 117001
+116001|2025-11-18|116001|2025-11-17 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 116001
+115001|2025-10-29|115001|2025-10-28 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 115001
+114001|2025-10-09|114001|2025-10-08 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 114001
+113001|2025-09-19|113001|2025-09-18 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 113001
+112001|2025-08-30|112001|2025-08-29 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 112001
+111001|2025-08-10|111001|2025-08-09 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 111001
+110001|2025-07-21|110001|2025-07-20 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 110001
+109001|2025-07-01|109001|2025-06-30 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 109001
+108001|2025-06-11|108001|2025-06-10 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 108001
+107001|2025-05-22|107001|2025-05-21 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 107001
+106001|2025-05-02|106001|2025-05-01 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 106001
+105001|2025-04-12|105001|2025-04-11 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 105001
+104001|2025-03-23|104001|2025-03-22 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 104001
+103001|2025-03-03|103001|2025-03-02 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 103001
+102001|2025-02-11|102001|2025-02-10 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 102001
+101001|2025-01-22|101001|2025-01-21 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 101001
+100001|2025-01-02|100001|2025-01-01 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 100001
+id_inspeccion|fecha|id_solicitud|fecha_recepcion|urgencia|observaciones
+-------------|-----|------------|---------------|--------|-------------
+129001|2026-08-05|129001|2026-08-04 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 129001
+128001|2026-07-16|128001|2026-07-15 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 128001
+127001|2026-06-26|127001|2026-06-25 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 127001
+126001|2026-06-06|126001|2026-06-05 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 126001
+125001|2026-05-17|125001|2026-05-16 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 125001
+124001|2026-04-27|124001|2026-04-26 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 124001
+123001|2026-04-07|123001|2026-04-06 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 123001
+122001|2026-03-18|122001|2026-03-17 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 122001
+121001|2026-02-26|121001|2026-02-25 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 121001
+120001|2026-02-06|120001|2026-02-05 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 120001
+119001|2026-01-17|119001|2026-01-16 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 119001
+118001|2025-12-28|118001|2025-12-27 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 118001
+117001|2025-12-08|117001|2025-12-07 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 117001
+116001|2025-11-18|116001|2025-11-17 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 116001
+115001|2025-10-29|115001|2025-10-28 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 115001
+114001|2025-10-09|114001|2025-10-08 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 114001
+113001|2025-09-19|113001|2025-09-18 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 113001
+112001|2025-08-30|112001|2025-08-29 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 112001
+111001|2025-08-10|111001|2025-08-09 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 111001
+110001|2025-07-21|110001|2025-07-20 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 110001
+109001|2025-07-01|109001|2025-06-30 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 109001
+108001|2025-06-11|108001|2025-06-10 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 108001
+107001|2025-05-22|107001|2025-05-21 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 107001
+106001|2025-05-02|106001|2025-05-01 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 106001
+105001|2025-04-12|105001|2025-04-11 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 105001
+104001|2025-03-23|104001|2025-03-22 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 104001
+103001|2025-03-03|103001|2025-03-02 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 103001
+102001|2025-02-11|102001|2025-02-10 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 102001
+101001|2025-01-22|101001|2025-01-21 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 101001
+100001|2025-01-02|100001|2025-01-01 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 100001
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Workfile'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'inspeccion'. Scan count 1, logical reads 755, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'solicitud'. Scan count 1, logical reads 469, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+id_inspeccion|fecha|id_solicitud|fecha_recepcion|urgencia|observaciones
+-------------|-----|------------|---------------|--------|-------------
+129001|2026-08-05|129001|2026-08-04 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 129001
+128001|2026-07-16|128001|2026-07-15 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 128001
+127001|2026-06-26|127001|2026-06-25 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 127001
+126001|2026-06-06|126001|2026-06-05 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 126001
+125001|2026-05-17|125001|2026-05-16 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 125001
+124001|2026-04-27|124001|2026-04-26 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 124001
+123001|2026-04-07|123001|2026-04-06 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 123001
+122001|2026-03-18|122001|2026-03-17 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 122001
+121001|2026-02-26|121001|2026-02-25 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 121001
+120001|2026-02-06|120001|2026-02-05 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 120001
+119001|2026-01-17|119001|2026-01-16 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 119001
+118001|2025-12-28|118001|2025-12-27 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 118001
+117001|2025-12-08|117001|2025-12-07 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 117001
+116001|2025-11-18|116001|2025-11-17 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 116001
+115001|2025-10-29|115001|2025-10-28 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 115001
+114001|2025-10-09|114001|2025-10-08 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 114001
+113001|2025-09-19|113001|2025-09-18 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 113001
+112001|2025-08-30|112001|2025-08-29 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 112001
+111001|2025-08-10|111001|2025-08-09 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 111001
+110001|2025-07-21|110001|2025-07-20 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 110001
+109001|2025-07-01|109001|2025-06-30 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 109001
+108001|2025-06-11|108001|2025-06-10 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 108001
+107001|2025-05-22|107001|2025-05-21 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 107001
+106001|2025-05-02|106001|2025-05-01 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 106001
+105001|2025-04-12|105001|2025-04-11 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 105001
+104001|2025-03-23|104001|2025-03-22 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 104001
+103001|2025-03-03|103001|2025-03-02 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 103001
+102001|2025-02-11|102001|2025-02-10 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 102001
+101001|2025-01-22|101001|2025-01-21 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 101001
+100001|2025-01-02|100001|2025-01-01 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 100001
+id_inspeccion|fecha|id_solicitud|fecha_recepcion|urgencia|observaciones
+-------------|-----|------------|---------------|--------|-------------
+129001|2026-08-05|129001|2026-08-04 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 129001
+128001|2026-07-16|128001|2026-07-15 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 128001
+127001|2026-06-26|127001|2026-06-25 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 127001
+126001|2026-06-06|126001|2026-06-05 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 126001
+125001|2026-05-17|125001|2026-05-16 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 125001
+124001|2026-04-27|124001|2026-04-26 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 124001
+123001|2026-04-07|123001|2026-04-06 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 123001
+122001|2026-03-18|122001|2026-03-17 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 122001
+121001|2026-02-26|121001|2026-02-25 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 121001
+120001|2026-02-06|120001|2026-02-05 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 120001
+119001|2026-01-17|119001|2026-01-16 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 119001
+118001|2025-12-28|118001|2025-12-27 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 118001
+117001|2025-12-08|117001|2025-12-07 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 117001
+116001|2025-11-18|116001|2025-11-17 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 116001
+115001|2025-10-29|115001|2025-10-28 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 115001
+114001|2025-10-09|114001|2025-10-08 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 114001
+113001|2025-09-19|113001|2025-09-18 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 113001
+112001|2025-08-30|112001|2025-08-29 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 112001
+111001|2025-08-10|111001|2025-08-09 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 111001
+110001|2025-07-21|110001|2025-07-20 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 110001
+109001|2025-07-01|109001|2025-06-30 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 109001
+108001|2025-06-11|108001|2025-06-10 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 108001
+107001|2025-05-22|107001|2025-05-21 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 107001
+106001|2025-05-02|106001|2025-05-01 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 106001
+105001|2025-04-12|105001|2025-04-11 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 105001
+104001|2025-03-23|104001|2025-03-22 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 104001
+103001|2025-03-03|103001|2025-03-02 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 103001
+102001|2025-02-11|102001|2025-02-10 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 102001
+101001|2025-01-22|101001|2025-01-21 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 101001
+100001|2025-01-02|100001|2025-01-01 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 100001
+id_inspeccion|fecha|id_solicitud|fecha_recepcion|urgencia|observaciones
+-------------|-----|------------|---------------|--------|-------------
+129001|2026-08-05|129001|2026-08-04 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 129001
+128001|2026-07-16|128001|2026-07-15 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 128001
+127001|2026-06-26|127001|2026-06-25 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 127001
+126001|2026-06-06|126001|2026-06-05 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 126001
+125001|2026-05-17|125001|2026-05-16 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 125001
+124001|2026-04-27|124001|2026-04-26 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 124001
+123001|2026-04-07|123001|2026-04-06 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 123001
+122001|2026-03-18|122001|2026-03-17 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 122001
+121001|2026-02-26|121001|2026-02-25 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 121001
+120001|2026-02-06|120001|2026-02-05 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 120001
+119001|2026-01-17|119001|2026-01-16 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 119001
+118001|2025-12-28|118001|2025-12-27 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 118001
+117001|2025-12-08|117001|2025-12-07 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 117001
+116001|2025-11-18|116001|2025-11-17 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 116001
+115001|2025-10-29|115001|2025-10-28 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 115001
+114001|2025-10-09|114001|2025-10-08 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 114001
+113001|2025-09-19|113001|2025-09-18 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 113001
+112001|2025-08-30|112001|2025-08-29 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 112001
+111001|2025-08-10|111001|2025-08-09 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 111001
+110001|2025-07-21|110001|2025-07-20 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 110001
+109001|2025-07-01|109001|2025-06-30 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 109001
+108001|2025-06-11|108001|2025-06-10 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 108001
+107001|2025-05-22|107001|2025-05-21 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 107001
+106001|2025-05-02|106001|2025-05-01 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 106001
+105001|2025-04-12|105001|2025-04-11 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 105001
+104001|2025-03-23|104001|2025-03-22 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 104001
+103001|2025-03-03|103001|2025-03-02 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 103001
+102001|2025-02-11|102001|2025-02-10 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 102001
+101001|2025-01-22|101001|2025-01-21 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 101001
+100001|2025-01-02|100001|2025-01-01 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 100001
+id_inspeccion|fecha|id_solicitud|fecha_recepcion|urgencia|observaciones
+-------------|-----|------------|---------------|--------|-------------
+129001|2026-08-05|129001|2026-08-04 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 129001
+128001|2026-07-16|128001|2026-07-15 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 128001
+127001|2026-06-26|127001|2026-06-25 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 127001
+126001|2026-06-06|126001|2026-06-05 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 126001
+125001|2026-05-17|125001|2026-05-16 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 125001
+124001|2026-04-27|124001|2026-04-26 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 124001
+123001|2026-04-07|123001|2026-04-06 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 123001
+122001|2026-03-18|122001|2026-03-17 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 122001
+121001|2026-02-26|121001|2026-02-25 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 121001
+120001|2026-02-06|120001|2026-02-05 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 120001
+119001|2026-01-17|119001|2026-01-16 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 119001
+118001|2025-12-28|118001|2025-12-27 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 118001
+117001|2025-12-08|117001|2025-12-07 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 117001
+116001|2025-11-18|116001|2025-11-17 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 116001
+115001|2025-10-29|115001|2025-10-28 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 115001
+114001|2025-10-09|114001|2025-10-08 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 114001
+113001|2025-09-19|113001|2025-09-18 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 113001
+112001|2025-08-30|112001|2025-08-29 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 112001
+111001|2025-08-10|111001|2025-08-09 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 111001
+110001|2025-07-21|110001|2025-07-20 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 110001
+109001|2025-07-01|109001|2025-06-30 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 109001
+108001|2025-06-11|108001|2025-06-10 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 108001
+107001|2025-05-22|107001|2025-05-21 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 107001
+106001|2025-05-02|106001|2025-05-01 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 106001
+105001|2025-04-12|105001|2025-04-11 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 105001
+104001|2025-03-23|104001|2025-03-22 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 104001
+103001|2025-03-03|103001|2025-03-02 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 103001
+102001|2025-02-11|102001|2025-02-10 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 102001
+101001|2025-01-22|101001|2025-01-21 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 101001
+100001|2025-01-02|100001|2025-01-01 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 100001
+== V2, con indice (parametro 100001)
+id_inspeccion|fecha|id_solicitud|fecha_recepcion|urgencia|observaciones
+-------------|-----|------------|---------------|--------|-------------
+129001|2026-08-05|129001|2026-08-04 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 129001
+128001|2026-07-16|128001|2026-07-15 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 128001
+127001|2026-06-26|127001|2026-06-25 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 127001
+126001|2026-06-06|126001|2026-06-05 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 126001
+125001|2026-05-17|125001|2026-05-16 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 125001
+124001|2026-04-27|124001|2026-04-26 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 124001
+123001|2026-04-07|123001|2026-04-06 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 123001
+122001|2026-03-18|122001|2026-03-17 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 122001
+121001|2026-02-26|121001|2026-02-25 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 121001
+120001|2026-02-06|120001|2026-02-05 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 120001
+119001|2026-01-17|119001|2026-01-16 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 119001
+118001|2025-12-28|118001|2025-12-27 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 118001
+117001|2025-12-08|117001|2025-12-07 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 117001
+116001|2025-11-18|116001|2025-11-17 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 116001
+115001|2025-10-29|115001|2025-10-28 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 115001
+114001|2025-10-09|114001|2025-10-08 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 114001
+113001|2025-09-19|113001|2025-09-18 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 113001
+112001|2025-08-30|112001|2025-08-29 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 112001
+111001|2025-08-10|111001|2025-08-09 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 111001
+110001|2025-07-21|110001|2025-07-20 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 110001
+109001|2025-07-01|109001|2025-06-30 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 109001
+108001|2025-06-11|108001|2025-06-10 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 108001
+107001|2025-05-22|107001|2025-05-21 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 107001
+106001|2025-05-02|106001|2025-05-01 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 106001
+105001|2025-04-12|105001|2025-04-11 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 105001
+104001|2025-03-23|104001|2025-03-22 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 104001
+103001|2025-03-03|103001|2025-03-02 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 103001
+102001|2025-02-11|102001|2025-02-10 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 102001
+101001|2025-01-22|101001|2025-01-21 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 101001
+100001|2025-01-02|100001|2025-01-01 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 100001
+id_inspeccion|fecha|id_solicitud|fecha_recepcion|urgencia|observaciones
+-------------|-----|------------|---------------|--------|-------------
+129001|2026-08-05|129001|2026-08-04 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 129001
+128001|2026-07-16|128001|2026-07-15 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 128001
+127001|2026-06-26|127001|2026-06-25 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 127001
+126001|2026-06-06|126001|2026-06-05 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 126001
+125001|2026-05-17|125001|2026-05-16 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 125001
+124001|2026-04-27|124001|2026-04-26 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 124001
+123001|2026-04-07|123001|2026-04-06 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 123001
+122001|2026-03-18|122001|2026-03-17 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 122001
+121001|2026-02-26|121001|2026-02-25 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 121001
+120001|2026-02-06|120001|2026-02-05 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 120001
+119001|2026-01-17|119001|2026-01-16 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 119001
+118001|2025-12-28|118001|2025-12-27 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 118001
+117001|2025-12-08|117001|2025-12-07 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 117001
+116001|2025-11-18|116001|2025-11-17 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 116001
+115001|2025-10-29|115001|2025-10-28 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 115001
+114001|2025-10-09|114001|2025-10-08 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 114001
+113001|2025-09-19|113001|2025-09-18 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 113001
+112001|2025-08-30|112001|2025-08-29 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 112001
+111001|2025-08-10|111001|2025-08-09 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 111001
+110001|2025-07-21|110001|2025-07-20 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 110001
+109001|2025-07-01|109001|2025-06-30 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 109001
+108001|2025-06-11|108001|2025-06-10 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 108001
+107001|2025-05-22|107001|2025-05-21 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 107001
+106001|2025-05-02|106001|2025-05-01 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 106001
+105001|2025-04-12|105001|2025-04-11 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 105001
+104001|2025-03-23|104001|2025-03-22 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 104001
+103001|2025-03-03|103001|2025-03-02 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 103001
+102001|2025-02-11|102001|2025-02-10 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 102001
+101001|2025-01-22|101001|2025-01-21 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 101001
+100001|2025-01-02|100001|2025-01-01 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 100001
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'inspeccion'. Scan count 30, logical reads 150, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'solicitud'. Scan count 1, logical reads 62, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+id_inspeccion|fecha|id_solicitud|fecha_recepcion|urgencia|observaciones
+-------------|-----|------------|---------------|--------|-------------
+129001|2026-08-05|129001|2026-08-04 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 129001
+128001|2026-07-16|128001|2026-07-15 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 128001
+127001|2026-06-26|127001|2026-06-25 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 127001
+126001|2026-06-06|126001|2026-06-05 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 126001
+125001|2026-05-17|125001|2026-05-16 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 125001
+124001|2026-04-27|124001|2026-04-26 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 124001
+123001|2026-04-07|123001|2026-04-06 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 123001
+122001|2026-03-18|122001|2026-03-17 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 122001
+121001|2026-02-26|121001|2026-02-25 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 121001
+120001|2026-02-06|120001|2026-02-05 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 120001
+119001|2026-01-17|119001|2026-01-16 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 119001
+118001|2025-12-28|118001|2025-12-27 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 118001
+117001|2025-12-08|117001|2025-12-07 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 117001
+116001|2025-11-18|116001|2025-11-17 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 116001
+115001|2025-10-29|115001|2025-10-28 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 115001
+114001|2025-10-09|114001|2025-10-08 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 114001
+113001|2025-09-19|113001|2025-09-18 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 113001
+112001|2025-08-30|112001|2025-08-29 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 112001
+111001|2025-08-10|111001|2025-08-09 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 111001
+110001|2025-07-21|110001|2025-07-20 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 110001
+109001|2025-07-01|109001|2025-06-30 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 109001
+108001|2025-06-11|108001|2025-06-10 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 108001
+107001|2025-05-22|107001|2025-05-21 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 107001
+106001|2025-05-02|106001|2025-05-01 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 106001
+105001|2025-04-12|105001|2025-04-11 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 105001
+104001|2025-03-23|104001|2025-03-22 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 104001
+103001|2025-03-03|103001|2025-03-02 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 103001
+102001|2025-02-11|102001|2025-02-10 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 102001
+101001|2025-01-22|101001|2025-01-21 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 101001
+100001|2025-01-02|100001|2025-01-01 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 100001
+id_inspeccion|fecha|id_solicitud|fecha_recepcion|urgencia|observaciones
+-------------|-----|------------|---------------|--------|-------------
+129001|2026-08-05|129001|2026-08-04 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 129001
+128001|2026-07-16|128001|2026-07-15 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 128001
+127001|2026-06-26|127001|2026-06-25 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 127001
+126001|2026-06-06|126001|2026-06-05 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 126001
+125001|2026-05-17|125001|2026-05-16 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 125001
+124001|2026-04-27|124001|2026-04-26 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 124001
+123001|2026-04-07|123001|2026-04-06 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 123001
+122001|2026-03-18|122001|2026-03-17 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 122001
+121001|2026-02-26|121001|2026-02-25 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 121001
+120001|2026-02-06|120001|2026-02-05 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 120001
+119001|2026-01-17|119001|2026-01-16 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 119001
+118001|2025-12-28|118001|2025-12-27 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 118001
+117001|2025-12-08|117001|2025-12-07 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 117001
+116001|2025-11-18|116001|2025-11-17 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 116001
+115001|2025-10-29|115001|2025-10-28 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 115001
+114001|2025-10-09|114001|2025-10-08 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 114001
+113001|2025-09-19|113001|2025-09-18 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 113001
+112001|2025-08-30|112001|2025-08-29 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 112001
+111001|2025-08-10|111001|2025-08-09 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 111001
+110001|2025-07-21|110001|2025-07-20 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 110001
+109001|2025-07-01|109001|2025-06-30 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 109001
+108001|2025-06-11|108001|2025-06-10 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 108001
+107001|2025-05-22|107001|2025-05-21 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 107001
+106001|2025-05-02|106001|2025-05-01 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 106001
+105001|2025-04-12|105001|2025-04-11 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 105001
+104001|2025-03-23|104001|2025-03-22 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 104001
+103001|2025-03-03|103001|2025-03-02 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 103001
+102001|2025-02-11|102001|2025-02-10 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 102001
+101001|2025-01-22|101001|2025-01-21 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 101001
+100001|2025-01-02|100001|2025-01-01 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 100001
+id_inspeccion|fecha|id_solicitud|fecha_recepcion|urgencia|observaciones
+-------------|-----|------------|---------------|--------|-------------
+129001|2026-08-05|129001|2026-08-04 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 129001
+128001|2026-07-16|128001|2026-07-15 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 128001
+127001|2026-06-26|127001|2026-06-25 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 127001
+126001|2026-06-06|126001|2026-06-05 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 126001
+125001|2026-05-17|125001|2026-05-16 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 125001
+124001|2026-04-27|124001|2026-04-26 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 124001
+123001|2026-04-07|123001|2026-04-06 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 123001
+122001|2026-03-18|122001|2026-03-17 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 122001
+121001|2026-02-26|121001|2026-02-25 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 121001
+120001|2026-02-06|120001|2026-02-05 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 120001
+119001|2026-01-17|119001|2026-01-16 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 119001
+118001|2025-12-28|118001|2025-12-27 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 118001
+117001|2025-12-08|117001|2025-12-07 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 117001
+116001|2025-11-18|116001|2025-11-17 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 116001
+115001|2025-10-29|115001|2025-10-28 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 115001
+114001|2025-10-09|114001|2025-10-08 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 114001
+113001|2025-09-19|113001|2025-09-18 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 113001
+112001|2025-08-30|112001|2025-08-29 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 112001
+111001|2025-08-10|111001|2025-08-09 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 111001
+110001|2025-07-21|110001|2025-07-20 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 110001
+109001|2025-07-01|109001|2025-06-30 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 109001
+108001|2025-06-11|108001|2025-06-10 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 108001
+107001|2025-05-22|107001|2025-05-21 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 107001
+106001|2025-05-02|106001|2025-05-01 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 106001
+105001|2025-04-12|105001|2025-04-11 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 105001
+104001|2025-03-23|104001|2025-03-22 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 104001
+103001|2025-03-03|103001|2025-03-02 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 103001
+102001|2025-02-11|102001|2025-02-10 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 102001
+101001|2025-01-22|101001|2025-01-21 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 101001
+100001|2025-01-02|100001|2025-01-01 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 100001
+id_inspeccion|fecha|id_solicitud|fecha_recepcion|urgencia|observaciones
+-------------|-----|------------|---------------|--------|-------------
+129001|2026-08-05|129001|2026-08-04 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 129001
+128001|2026-07-16|128001|2026-07-15 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 128001
+127001|2026-06-26|127001|2026-06-25 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 127001
+126001|2026-06-06|126001|2026-06-05 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 126001
+125001|2026-05-17|125001|2026-05-16 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 125001
+124001|2026-04-27|124001|2026-04-26 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 124001
+123001|2026-04-07|123001|2026-04-06 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 123001
+122001|2026-03-18|122001|2026-03-17 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 122001
+121001|2026-02-26|121001|2026-02-25 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 121001
+120001|2026-02-06|120001|2026-02-05 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 120001
+119001|2026-01-17|119001|2026-01-16 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 119001
+118001|2025-12-28|118001|2025-12-27 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 118001
+117001|2025-12-08|117001|2025-12-07 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 117001
+116001|2025-11-18|116001|2025-11-17 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 116001
+115001|2025-10-29|115001|2025-10-28 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 115001
+114001|2025-10-09|114001|2025-10-08 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 114001
+113001|2025-09-19|113001|2025-09-18 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 113001
+112001|2025-08-30|112001|2025-08-29 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 112001
+111001|2025-08-10|111001|2025-08-09 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 111001
+110001|2025-07-21|110001|2025-07-20 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 110001
+109001|2025-07-01|109001|2025-06-30 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 109001
+108001|2025-06-11|108001|2025-06-10 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 108001
+107001|2025-05-22|107001|2025-05-21 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 107001
+106001|2025-05-02|106001|2025-05-01 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 106001
+105001|2025-04-12|105001|2025-04-11 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 105001
+104001|2025-03-23|104001|2025-03-22 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 104001
+103001|2025-03-03|103001|2025-03-02 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 103001
+102001|2025-02-11|102001|2025-02-10 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 102001
+101001|2025-01-22|101001|2025-01-21 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 101001
+100001|2025-01-02|100001|2025-01-01 08:00:00|Baja|Inspeccion del sistema RSW por la solicitud 100001
+== V3, recorrido completo (parametro 100001)
+id_trabajo|descripcion|estado|avances|ultimo_porcentaje|ultimo_reporte
+----------|-----------|------|-------|-----------------|--------------
+100001|Trabajo 1 de la orden OS-V-00001|Terminado|2|100.00|2025-01-07 17:00:00
+120001|Trabajo 2 de la orden OS-V-00001|Terminado|2|100.00|2025-01-07 17:00:00
+140001|Trabajo 3 de la orden OS-V-00001|Terminado|2|100.00|2025-01-07 17:00:00
+id_trabajo|descripcion|estado|avances|ultimo_porcentaje|ultimo_reporte
+----------|-----------|------|-------|-----------------|--------------
+100001|Trabajo 1 de la orden OS-V-00001|Terminado|2|100.00|2025-01-07 17:00:00
+120001|Trabajo 2 de la orden OS-V-00001|Terminado|2|100.00|2025-01-07 17:00:00
+140001|Trabajo 3 de la orden OS-V-00001|Terminado|2|100.00|2025-01-07 17:00:00
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Workfile'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'avance_trabajo'. Scan count 1, logical reads 1069, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'trabajo'. Scan count 1, logical reads 654, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+id_trabajo|descripcion|estado|avances|ultimo_porcentaje|ultimo_reporte
+----------|-----------|------|-------|-----------------|--------------
+100001|Trabajo 1 de la orden OS-V-00001|Terminado|2|100.00|2025-01-07 17:00:00
+120001|Trabajo 2 de la orden OS-V-00001|Terminado|2|100.00|2025-01-07 17:00:00
+140001|Trabajo 3 de la orden OS-V-00001|Terminado|2|100.00|2025-01-07 17:00:00
+id_trabajo|descripcion|estado|avances|ultimo_porcentaje|ultimo_reporte
+----------|-----------|------|-------|-----------------|--------------
+100001|Trabajo 1 de la orden OS-V-00001|Terminado|2|100.00|2025-01-07 17:00:00
+120001|Trabajo 2 de la orden OS-V-00001|Terminado|2|100.00|2025-01-07 17:00:00
+140001|Trabajo 3 de la orden OS-V-00001|Terminado|2|100.00|2025-01-07 17:00:00
+id_trabajo|descripcion|estado|avances|ultimo_porcentaje|ultimo_reporte
+----------|-----------|------|-------|-----------------|--------------
+100001|Trabajo 1 de la orden OS-V-00001|Terminado|2|100.00|2025-01-07 17:00:00
+120001|Trabajo 2 de la orden OS-V-00001|Terminado|2|100.00|2025-01-07 17:00:00
+140001|Trabajo 3 de la orden OS-V-00001|Terminado|2|100.00|2025-01-07 17:00:00
+id_trabajo|descripcion|estado|avances|ultimo_porcentaje|ultimo_reporte
+----------|-----------|------|-------|-----------------|--------------
+100001|Trabajo 1 de la orden OS-V-00001|Terminado|2|100.00|2025-01-07 17:00:00
+120001|Trabajo 2 de la orden OS-V-00001|Terminado|2|100.00|2025-01-07 17:00:00
+140001|Trabajo 3 de la orden OS-V-00001|Terminado|2|100.00|2025-01-07 17:00:00
+== V3, con indice (parametro 100001)
+id_trabajo|descripcion|estado|avances|ultimo_porcentaje|ultimo_reporte
+----------|-----------|------|-------|-----------------|--------------
+100001|Trabajo 1 de la orden OS-V-00001|Terminado|2|100.00|2025-01-07 17:00:00
+120001|Trabajo 2 de la orden OS-V-00001|Terminado|2|100.00|2025-01-07 17:00:00
+140001|Trabajo 3 de la orden OS-V-00001|Terminado|2|100.00|2025-01-07 17:00:00
+id_trabajo|descripcion|estado|avances|ultimo_porcentaje|ultimo_reporte
+----------|-----------|------|-------|-----------------|--------------
+100001|Trabajo 1 de la orden OS-V-00001|Terminado|2|100.00|2025-01-07 17:00:00
+120001|Trabajo 2 de la orden OS-V-00001|Terminado|2|100.00|2025-01-07 17:00:00
+140001|Trabajo 3 de la orden OS-V-00001|Terminado|2|100.00|2025-01-07 17:00:00
+Table 'avance_trabajo'. Scan count 3, logical reads 24, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'trabajo'. Scan count 1, logical reads 11, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+id_trabajo|descripcion|estado|avances|ultimo_porcentaje|ultimo_reporte
+----------|-----------|------|-------|-----------------|--------------
+100001|Trabajo 1 de la orden OS-V-00001|Terminado|2|100.00|2025-01-07 17:00:00
+120001|Trabajo 2 de la orden OS-V-00001|Terminado|2|100.00|2025-01-07 17:00:00
+140001|Trabajo 3 de la orden OS-V-00001|Terminado|2|100.00|2025-01-07 17:00:00
+id_trabajo|descripcion|estado|avances|ultimo_porcentaje|ultimo_reporte
+----------|-----------|------|-------|-----------------|--------------
+100001|Trabajo 1 de la orden OS-V-00001|Terminado|2|100.00|2025-01-07 17:00:00
+120001|Trabajo 2 de la orden OS-V-00001|Terminado|2|100.00|2025-01-07 17:00:00
+140001|Trabajo 3 de la orden OS-V-00001|Terminado|2|100.00|2025-01-07 17:00:00
+id_trabajo|descripcion|estado|avances|ultimo_porcentaje|ultimo_reporte
+----------|-----------|------|-------|-----------------|--------------
+100001|Trabajo 1 de la orden OS-V-00001|Terminado|2|100.00|2025-01-07 17:00:00
+120001|Trabajo 2 de la orden OS-V-00001|Terminado|2|100.00|2025-01-07 17:00:00
+140001|Trabajo 3 de la orden OS-V-00001|Terminado|2|100.00|2025-01-07 17:00:00
+id_trabajo|descripcion|estado|avances|ultimo_porcentaje|ultimo_reporte
+----------|-----------|------|-------|-----------------|--------------
+100001|Trabajo 1 de la orden OS-V-00001|Terminado|2|100.00|2025-01-07 17:00:00
+120001|Trabajo 2 de la orden OS-V-00001|Terminado|2|100.00|2025-01-07 17:00:00
+140001|Trabajo 3 de la orden OS-V-00001|Terminado|2|100.00|2025-01-07 17:00:00
+== Resumen de V2 y V3
+caso|variante|filas_devueltas|lecturas_logicas|mediana_ms|minimo_ms|maximo_ms
+----|--------|---------------|----------------|----------|---------|---------
+V2|recorrido completo|30|1224|12.381|8.261|12.471
+V2|con indice|30|212|.000|.000|4.105
+V3|recorrido completo|3|1723|24.769|20.590|29.054
+V3|con indice|3|35|.000|.000|.000
+== Tiempos de las 5 ejecuciones (ms)
+caso|variante|ejecucion|ms
+----|--------|---------|--
+V2|recorrido completo|1|12.417
+V2|recorrido completo|2|12.380
+V2|recorrido completo|3|12.381
+V2|recorrido completo|4|12.471
+V2|recorrido completo|5|8.261
+V2|con indice|1|.000
+V2|con indice|2|4.105
+V2|con indice|3|.000
+V2|con indice|4|.000
+V2|con indice|5|.000
+V3|recorrido completo|1|29.054
+V3|recorrido completo|2|24.769
+V3|recorrido completo|3|24.752
+V3|recorrido completo|4|28.843
+V3|recorrido completo|5|20.590
+V3|con indice|1|.000
+V3|con indice|2|.000
+V3|con indice|3|.000
+V3|con indice|4|.000
+V3|con indice|5|.000
+== Espacio por tabla (sp_spaceused)
+tabla|filas|datos_mb|indices_mb|reservado_mb
+-----|-----|--------|----------|------------
+solicitud|30003|3.65|1.84|6.09
+inspeccion|30002|5.87|.57|6.77
+cotizacion|20005|2.84|1.70|5.29
+cotizacion_historial|20009|.88|.86|1.95
+detalle_cotizacion|40015|4.06|.73|5.08
+orden_servicio|20003|1.96|1.31|3.84
+trabajo|50005|5.08|1.81|7.34
+avance_trabajo|100006|8.31|1.80|10.39
+informe_tecnico|20001|5.39|.40|6.14
+cliente|303|.04|.05|.34
+representante|603|.06|.08|.34
+embarcacion|1003|.09|.13|.47
+empleado|111|.02|.03|.14
+equipo|1004|.09|.05|.33
+TOTAL|333073|38.34|11.37|54.50
+== Espacio de la base (sp_spaceused)
+database_name|database_size|unallocated space
+-------------|-------------|-----------------
+BD_Keel_Volumen40|336.00 MB|9.95 MB
+reserved|data|index_size|unused
+--------|----|----------|------
+63544 KB|41352 KB|13552 KB|8640 KB
+== Equipo y version
+version_sql_server|cpus_logicas|ram_gb
+------------------|------------|------
+Microsoft SQL Server 2025 (RTM-CU11-GDR) (KB5133577) - 17.0.5075.4 (X64)
+	Dec  2 2026 22:35:02
+	Copyright (C) 2025 Microsoft Corporation
+	Enterprise Developer Edition (64-bit) on Linux (Ubuntu 24.04.5 LTS) <X64>|16|9.2

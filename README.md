@@ -48,6 +48,9 @@ sqlcmd -S .\SQLEXPRESS -E -W -s "|" -i consultas_integrantes_bd_keel.sql
 mongosh --quiet create_bd_keel_nosql.js
 mongosh --quiet carga_datos_bd_keel_nosql.js
 mongosh --quiet consultas_bd_keel_nosql.js
+
+# Opcional: carga de 100 000 documentos del inquilino 3
+mongosh --quiet carga_volumen_bd_keel_nosql.js
 ```
 
 Los scripts de creación recrean las bases desde cero y los de consultas no dejan cambios en los datos, así que todo puede ejecutarse varias veces.
