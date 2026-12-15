@@ -30,11 +30,17 @@ numero|estado|trabajos|terminados|en_espera|avance_pct
 ------|------|--------|----------|---------|----------
 OS-2026-0018|Cerrada|2|2|0|100.00
 OS-2026-0021|En ejecucion|2|1|1|65.00
-== Q07. Horas-hombre por tecnico (Nunez)
-ranking|tecnico|especialidad|como_responsable|como_apoyo|horas
--------|-------|------------|----------------|----------|-----
-1|Luis Huamán Torres|Refrigeración|2|1|25.00
-2|Miguel Paredes León|Electricidad y control|2|2|22.00
+== Q07. Carga de los tecnicos con cursor (Nunez)
+ranking|tecnico|especialidad|como_responsable|como_apoyo|horas|pct_umbral|carga
+-------|-------|------------|----------------|----------|-----|----------|-----
+1|Luis Huamán Torres|Refrigeración|2|1|25.00|125.0|SOBRECARGADO
+2|Miguel Paredes León|Electricidad y control|2|2|22.00|110.0|SOBRECARGADO
+ranking|tecnico|especialidad|como_responsable|como_apoyo|horas|pct_umbral|carga
+-------|-------|------------|----------------|----------|-----|----------|-----
+1|Luis Huamán Torres|Refrigeración|2|1|25.00|104.2|SOBRECARGADO
+2|Miguel Paredes León|Electricidad y control|2|2|22.00|91.7|NORMAL
+El umbral de horas debe ser mayor que cero.
+La orden indicada no existe para este inquilino.
 == Q08. Trabajos atrasados o en espera (Nunez)
 numero|id_trabajo|descripcion|estado|fecha_fin_prevista|dias_atraso|responsable|depende_de|motivo_espera
 ------|----------|-----------|------|------------------|-----------|-----------|----------|-------------
@@ -127,4 +133,5 @@ SQL_STORED_PROCEDURE|sp_cerrar_orden
 SQL_STORED_PROCEDURE|sp_registrar_avance
 SQL_STORED_PROCEDURE|sp_registrar_salida
 SQL_STORED_PROCEDURE|sp_registrar_solicitud
+SQL_STORED_PROCEDURE|sp_reporte_carga_tecnicos
 SQL_STORED_PROCEDURE|sp_reporte_embudo_comercial

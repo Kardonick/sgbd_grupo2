@@ -43,9 +43,12 @@ Lima, diciembre de 2026
 | 1.12 | 13/12/2026 | Lenin Giomar Castro Aguirre | Procedimiento `sp_reporte_embudo_comercial` (Q01), tabla `cotizacion_historial` y trigger `tr_cotizacion_historial`, medición de los planes de ejecución y plan de crecimiento en el Student Outcome 7.c2. |
 | 1.13 | 13/12/2026 | Roy Farid Puris Ricaldi | Entidad `CotizacionHistorial` en el modelo conceptual y lógico (3.1, 3.2 y 3.3.1); diagramas lógico y físico (Archify y ERD Editor) regenerados con 26 tablas y 72 claves foráneas, y cifras actualizadas en 4.2.1 y en las conclusiones. |
 | 1.14 | 13/12/2026 | Dair David Ramos Jacay | Normalización del modelo relacional en 1FN, 2FN y 3FN (3.3.2) y verificación de la 3FN en el esquema físico (4.2.1). |
+| 1.15 | 14/12/2026 | Franz Pool Nuñez Villazana | Q07 como procedimiento de reporte `sp_reporte_carga_tecnicos` con cursor, `IF…ELSE` y `TRY…CATCH`, comparación del plan de ejecución contra la versión basada en conjuntos e índice `ix_participacion_empleado` con `INCLUDE` (4.4.1). |
 | 1.16 | 14/12/2026 | Roy Farid Puris Ricaldi | Métricas de rendimiento: resumen de las mediciones con su análisis y las optimizaciones que justifican (4.4.3), con gráfico de lecturas lógicas. |
 | 1.17 | 14/12/2026 | Lenin Giomar Castro Aguirre | Diagrama de documentos y modelo editable de MongoDB en Hackolade (4.2.2). |
 | 1.18 | 14/12/2026 | Lenin Giomar Castro Aguirre | Capturas de los planes y las lecturas lógicas de Q01 con volumen. |
+| 1.19 | 14/12/2026 | Franz Pool Nuñez Villazana | Áreas de desarrollo y plan de crecimiento de Franz Pool Nuñez Villazana en el Student Outcome 7.c2, y su parte del 7.c1 actualizada con el trabajo del TF1. |
+| 1.20 | 14/12/2026 | Roy Farid Puris Ricaldi | Métrica de la Q07 (cursor frente a conjuntos e índice con `INCLUDE`) en el resumen de métricas de rendimiento (4.4.3). |
 
 *Cada fila lleva un solo autor. Agregar una fila por cada versión relevante (secciones nuevas, correcciones por retroalimentación del docente, etc.).*
 
@@ -107,8 +110,8 @@ ABET - EAC - Student Outcome 7: la capacidad de adquirir y aplicar nuevos conoci
 
 | Criterio específico | Acciones realizadas | Conclusiones |
 | :---- | :---- | :---- |
-| 7.c1. Actualiza conceptos y conocimientos necesarios para su desarrollo profesional y, en especial, para su proyecto en soluciones de ingeniería de software. | **Lenin Giomar Castro Aguirre.** TF1: diseñó las consultas del módulo comercial (embudo por cliente, versiones de cotización con `LAG`, tiempos de respuesta), los procedimientos `sp_registrar_solicitud` y `sp_reporte_embudo_comercial`, la función `fn_historial_embarcacion` y el trigger de historial de cotizaciones; en MongoDB aprendió `$unwind`/`$group` y la lectura de `explain()` para comprobar el uso de índices.<br><br>**Franz Pool Nuñez Villazana.** TP1: perfil del startup y primera versión del informe. TF1: consultas de avance y horas-hombre, el procedimiento `sp_registrar_avance` con validaciones de negocio y la función `fn_porcentaje_avance_orden`; en MongoDB, actualizaciones atómicas (`$push`, `$set`) y su interacción con la validación `$jsonSchema`.<br><br>**Roy Farid Puris Ricaldi.** TP1: capítulos I a III. EP y TF1: correcciones de integridad con FK compuestas, triggers de kardex y recepción parcial; scripts de carga coherentes entre ambas bases; consultas de inventario con funciones de ventana, `sp_registrar_salida` y `fn_kardex_articulo`; en MongoDB, `$unionWith` y pruebas del validador.<br><br>**Dair David Ramos Jacay.** TP1: evaluación del SGBD relacional y diagrama físico. TF1: arquitectura multi-inquilino con RLS, enfoque no relacional (colecciones, `$jsonSchema`, patrones), consultas de calidad, SSOMA y cobranza, `sp_cerrar_orden` y `fn_saldo_orden`; en MongoDB, `$objectToArray` y `$dateDiff`. | TP1: el equipo pasó de la entrevista a un modelo relacional normalizado. EP: la retroalimentación mostró que un modelo que se ve correcto puede aceptar datos incoherentes. TF1: el equipo aprendió a llevar las reglas de negocio al motor (FK compuestas, `CHECK`, triggers, RLS, `$jsonSchema`) y a demostrarlas con pruebas negativas, y a elegir para cada dato el modelo que mejor lo representa. |
-| 7.c2. Reconoce la necesidad del aprendizaje permanente para el desempeño profesional y el desarrollo de proyectos en soluciones de ingeniería de software. | **Lenin Giomar Castro Aguirre.** Como líder técnico revisó la retroalimentación de la evaluación parcial y coordinó el reclamo y la distribución del trabajo; reconoce que el diseño debe validarse con datos reales y no solo con el modelo. Le interesa seguir desarrollándose en DevOps y ampliar la experiencia que ha ganado en distintos proyectos. Durante el ciclo 2027-1, quiere hacerse cargo del proceso de entrega de un proyecto en equipo y darle seguimiento después del despliegue. Al cierre del ciclo, se propone automatizar las pruebas y la publicación de al menos dos versiones y documentar un ejercicio de recuperación ante un despliegue fallido.<br><br>**Franz Pool Nuñez Villazana.** Incorporó `THROW`, `XACT_ABORT` y transacciones explícitas, temas nuevos para el equipo, para que su procedimiento deje la base consistente ante un error.<br><br>**Roy Farid Puris Ricaldi.** Estudió la documentación oficial de Row-Level Security, triggers y del validador de MongoDB 9 para corregir las observaciones de la EP con pruebas reproducibles. Le interesa desarrollarse en ingeniería y administración de bases de datos, sobre todo en integridad de datos y rendimiento de consultas, y en la automatización de su despliegue. Su plan de crecimiento: en el próximo ciclo, preparar la certificación Microsoft DP-300 (*Azure Database Administrator Associate*) practicando la lectura de planes de ejecución e índices sobre `BD_Keel`; luego, versionar los scripts de la base como migraciones con pruebas automáticas en GitHub Actions, a partir del flujo GitFlow que ya usa el equipo; y, a mediano plazo, rendir la certificación MongoDB Associate Developer.<br><br>**Dair David Ramos Jacay.** Contrastó la elección de MongoDB con literatura académica reciente sobre SQL y NoSQL (Khan et al., 2023; Bernal y Molina, 2022) para justificar el enfoque híbrido. | Cada entrega exigió herramientas que el equipo no dominaba al inicio (RLS, funciones de ventana, *Aggregation Framework*, validación de esquemas). El equipo concluye que el aprendizaje permanente, apoyado en documentación oficial y literatura revisada por pares, es parte del trabajo del ingeniero de software y no una etapa previa a él. |
+| 7.c1. Actualiza conceptos y conocimientos necesarios para su desarrollo profesional y, en especial, para su proyecto en soluciones de ingeniería de software. | **Lenin Giomar Castro Aguirre.** TF1: diseñó las consultas del módulo comercial (embudo por cliente, versiones de cotización con `LAG`, tiempos de respuesta), los procedimientos `sp_registrar_solicitud` y `sp_reporte_embudo_comercial`, la función `fn_historial_embarcacion` y el trigger de historial de cotizaciones; en MongoDB aprendió `$unwind`/`$group` y la lectura de `explain()` para comprobar el uso de índices.<br><br>**Franz Pool Nuñez Villazana.** TP1: perfil del startup y primera versión del informe. TF1: consultas de avance y de trabajos atrasados, el procedimiento de reporte `sp_reporte_carga_tecnicos` con cursor, `IF…ELSE` y `TRY…CATCH`, el procedimiento `sp_registrar_avance` con validaciones de negocio y la función `fn_porcentaje_avance_orden`; comparó el plan de ejecución del cursor contra la versión por conjuntos y agregó un índice con `INCLUDE` que eliminó un *Key Lookup*; en MongoDB, actualizaciones atómicas (`$push`, `$set`) y su interacción con la validación `$jsonSchema`.<br><br>**Roy Farid Puris Ricaldi.** TP1: capítulos I a III. EP y TF1: correcciones de integridad con FK compuestas, triggers de kardex y recepción parcial; scripts de carga coherentes entre ambas bases; consultas de inventario con funciones de ventana, `sp_registrar_salida` y `fn_kardex_articulo`; en MongoDB, `$unionWith` y pruebas del validador.<br><br>**Dair David Ramos Jacay.** TP1: evaluación del SGBD relacional y diagrama físico. TF1: arquitectura multi-inquilino con RLS, enfoque no relacional (colecciones, `$jsonSchema`, patrones), consultas de calidad, SSOMA y cobranza, `sp_cerrar_orden` y `fn_saldo_orden`; en MongoDB, `$objectToArray` y `$dateDiff`. | TP1: el equipo pasó de la entrevista a un modelo relacional normalizado. EP: la retroalimentación mostró que un modelo que se ve correcto puede aceptar datos incoherentes. TF1: el equipo aprendió a llevar las reglas de negocio al motor (FK compuestas, `CHECK`, triggers, RLS, `$jsonSchema`) y a demostrarlas con pruebas negativas, y a elegir para cada dato el modelo que mejor lo representa. |
+| 7.c2. Reconoce la necesidad del aprendizaje permanente para el desempeño profesional y el desarrollo de proyectos en soluciones de ingeniería de software. | **Lenin Giomar Castro Aguirre.** Como líder técnico revisó la retroalimentación de la evaluación parcial y coordinó el reclamo y la distribución del trabajo; reconoce que el diseño debe validarse con datos reales y no solo con el modelo. Le interesa seguir desarrollándose en DevOps y ampliar la experiencia que ha ganado en distintos proyectos. Durante el ciclo 2027-1, quiere hacerse cargo del proceso de entrega de un proyecto en equipo y darle seguimiento después del despliegue. Al cierre del ciclo, se propone automatizar las pruebas y la publicación de al menos dos versiones y documentar un ejercicio de recuperación ante un despliegue fallido.<br><br>**Franz Pool Nuñez Villazana.** Incorporó `THROW`, `XACT_ABORT` y transacciones explícitas, temas nuevos para el equipo, para que su procedimiento deje la base consistente ante un error, y aprendió a leer planes de ejecución y estadísticas de E/S para justificar un índice con mediciones. Le interesa desarrollarse en análisis de datos y en desarrollo de videojuegos, dos áreas que se cruzan en la analítica de jugadores. Su plan de crecimiento: durante el ciclo 2027-1, preparar la certificación Microsoft PL-300 (*Power BI Data Analyst Associate*) y, como práctica, construir un tablero en Power BI sobre `BD_Keel` con la carga de los técnicos y el avance de las órdenes; en paralelo, terminar y publicar un videojuego corto en Unity o Godot participando en una *game jam*; y, al cierre del ciclo, unir ambas áreas registrando la telemetría de ese juego (partidas, niveles, abandonos) en una base de datos y analizándola en un tablero.<br><br>**Roy Farid Puris Ricaldi.** Estudió la documentación oficial de Row-Level Security, triggers y del validador de MongoDB 9 para corregir las observaciones de la EP con pruebas reproducibles. Le interesa desarrollarse en ingeniería y administración de bases de datos, sobre todo en integridad de datos y rendimiento de consultas, y en la automatización de su despliegue. Su plan de crecimiento: en el próximo ciclo, preparar la certificación Microsoft DP-300 (*Azure Database Administrator Associate*) practicando la lectura de planes de ejecución e índices sobre `BD_Keel`; luego, versionar los scripts de la base como migraciones con pruebas automáticas en GitHub Actions, a partir del flujo GitFlow que ya usa el equipo; y, a mediano plazo, rendir la certificación MongoDB Associate Developer.<br><br>**Dair David Ramos Jacay.** Contrastó la elección de MongoDB con literatura académica reciente sobre SQL y NoSQL (Khan et al., 2023; Bernal y Molina, 2022) para justificar el enfoque híbrido. | Cada entrega exigió herramientas que el equipo no dominaba al inicio (RLS, funciones de ventana, *Aggregation Framework*, validación de esquemas). El equipo concluye que el aprendizaje permanente, apoyado en documentación oficial y literatura revisada por pares, es parte del trabajo del ingeniero de software y no una etapa previa a él. |
 
 # Capítulo I: Introducción
 
@@ -2542,7 +2545,7 @@ Los scripts de ambas bases están en la raíz del repositorio y se ejecutan en e
 | 1 | `create_bd_keel.sql` | DDL: base `BD_Keel`, 26 tablas, 72 claves foráneas, 63 restricciones `CHECK`, 14 `UNIQUE`, 28 índices no agrupados `ix_*`, 4 triggers y la política RLS. Recrea la base desde cero. |
 | 2 | `carga_datos_bd_keel.sql` | DML: dos reparaciones del inquilino 1 (una cerrada y otra en curso) y una orden abierta del inquilino 2. Se ejecuta en una sola transacción; si algo falla no queda nada a medias. |
 | 3 | `consultas_bd_keel.sql` | Consultas de verificación del escenario (C0–C12) y pruebas negativas de integridad. No modifica datos. |
-| 4 | `consultas_integrantes_bd_keel.sql` | Las 20 consultas de la sección 4.4.1: 11 consultas, 5 procedimientos almacenados y 4 funciones, cinco elementos por integrante. Las demostraciones que modifican datos se revierten. |
+| 4 | `consultas_integrantes_bd_keel.sql` | Las 20 consultas de la sección 4.4.1: 10 consultas, 6 procedimientos almacenados y 4 funciones, cinco elementos por integrante. Las demostraciones que modifican datos se revierten. |
 
 ```bat
 sqlcmd -S .\SQLEXPRESS -E -b -i create_bd_keel.sql
@@ -2707,7 +2710,7 @@ Todas se ejecutan como el inquilino 1, así que RLS filtra cada consulta. Las qu
 | Q04 | Lenin Castro | Procedimiento almacenado | `sp_registrar_solicitud` |
 | Q05 | Lenin Castro | Función de tabla | `fn_historial_embarcacion` |
 | Q06 | Franz Nuñez | Consulta | Avance de cada orden de servicio |
-| Q07 | Franz Nuñez | Consulta | Horas-hombre por técnico |
+| Q07 | Franz Nuñez | Procedimiento de reporte con cursor | `sp_reporte_carga_tecnicos`: carga de los técnicos |
 | Q08 | Franz Nuñez | Consulta | Trabajos atrasados o detenidos a la fecha de corte |
 | Q09 | Franz Nuñez | Procedimiento almacenado | `sp_registrar_avance` |
 | Q10 | Franz Nuñez | Función escalar | `fn_porcentaje_avance_orden` |
@@ -2967,29 +2970,155 @@ ORDER BY os.numero;
 | OS-2026-0018 | Cerrada | 2 | 2 | 0 | 100.00 |
 | OS-2026-0021 | En ejecucion | 2 | 1 | 1 | 65.00 |
 
-##### Q07. Horas-hombre por técnico
+##### Q07. Procedimiento de reporte `sp_reporte_carga_tecnicos` (cursor)
 
-**Propósito.** Carga de trabajo de la cuadrilla y ranking (DENSE_RANK), con el detalle de en cuántos trabajos fue responsable o apoyo. **Esperado:** Luis Huamán 25.0 h y Miguel Paredes 22.0 h.
+**Propósito.** Reporte de carga de la cuadrilla para el jefe técnico: horas-hombre de cada técnico, ranking (`DENSE_RANK`), en cuántos trabajos fue responsable o apoyo y un nivel de carga frente a un umbral de horas. Reemplaza a la consulta de horas-hombre por técnico de la versión anterior y cubre el requisito del Criterio 2 de un procedimiento de reporte con cursores, `IF…ELSE` y manejo de errores.
+
+**Decisiones.**
+
+- **Cursor `LOCAL FAST_FORWARD`.** `LOCAL` limita el cursor al procedimiento, así que no choca con otro cursor del mismo nombre en la sesión. `FAST_FORWARD` es de solo lectura y solo avanza, que es el tipo más liviano.
+- **`IF…ELSE` por fila.** Cada técnico se clasifica como `SOBRECARGADO` si supera el umbral, `NORMAL` si está entre el 50 % y el 100 % del umbral y `DISPONIBLE` en otro caso. Las filas se acumulan en la tabla variable `@reporte`, que se devuelve al final ordenada por ranking.
+- **`TRY…CATCH` con `THROW`.** Rechaza un umbral nulo o menor o igual a cero (50205), una sesión sin inquilino (50206) y una orden que no existe para el inquilino actual (50207). En el `CATCH`, `CURSOR_STATUS('local', 'cur')` indica si el cursor existe (`>= -1`) y si está abierto (`>= 0`), para cerrarlo y liberarlo antes de relanzar el error. Así un fallo no deja el cursor reservado en la sesión.
+- **Filtro opcional por orden.** `@id_orden = NULL` reporta toda la cuadrilla del inquilino; con un valor, solo las horas de los trabajos de esa orden.
 
 ```sql
-SELECT DENSE_RANK() OVER (ORDER BY SUM(p.horas_trabajadas) DESC) AS ranking,
-       e.nombres + ' ' + e.apellidos AS tecnico,
-       e.especialidad,
-       SUM(CASE WHEN p.funcion = 'Responsable' THEN 1 ELSE 0 END) AS como_responsable,
-       SUM(CASE WHEN p.funcion = 'Apoyo' THEN 1 ELSE 0 END) AS como_apoyo,
-       SUM(p.horas_trabajadas) AS horas
-FROM dbo.participacion_trabajo p
-JOIN dbo.empleado e ON e.id_empleado = p.id_empleado
-GROUP BY e.id_empleado, e.nombres, e.apellidos, e.especialidad
-ORDER BY ranking;
+CREATE OR ALTER PROCEDURE dbo.sp_reporte_carga_tecnicos
+    @horas_umbral DECIMAL(6,2) = 20,
+    @id_orden INT = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @reporte TABLE (
+        id_empleado INT NOT NULL PRIMARY KEY,
+        tecnico VARCHAR(201) NOT NULL,
+        especialidad VARCHAR(100) NULL,
+        como_responsable INT NOT NULL,
+        como_apoyo INT NOT NULL,
+        horas DECIMAL(9,2) NOT NULL,
+        carga VARCHAR(12) NOT NULL
+    );
+    DECLARE @id_empleado INT, @tecnico VARCHAR(201), @especialidad VARCHAR(100),
+            @como_responsable INT, @como_apoyo INT, @horas DECIMAL(9,2),
+            @carga VARCHAR(12);
+
+    BEGIN TRY
+        IF @horas_umbral IS NULL OR @horas_umbral <= 0
+            THROW 50205, N'El umbral de horas debe ser mayor que cero.', 1;
+
+        DECLARE @tenant INT = TRY_CAST(SESSION_CONTEXT(N'id_tenant') AS INT);
+        IF @tenant IS NULL
+            THROW 50206, N'Defina el inquilino con sp_set_session_context antes de consultar.', 1;
+
+        IF @id_orden IS NOT NULL AND NOT EXISTS (
+            SELECT 1 FROM dbo.orden_servicio
+            WHERE id_orden = @id_orden AND id_tenant = @tenant)
+            THROW 50207, N'La orden indicada no existe para este inquilino.', 1;
+
+        DECLARE cur CURSOR LOCAL FAST_FORWARD FOR
+            SELECT e.id_empleado,
+                   e.nombres + ' ' + e.apellidos,
+                   e.especialidad,
+                   SUM(CASE WHEN p.funcion = 'Responsable' THEN 1 ELSE 0 END),
+                   SUM(CASE WHEN p.funcion = 'Apoyo' THEN 1 ELSE 0 END),
+                   SUM(p.horas_trabajadas)
+            FROM dbo.participacion_trabajo p
+            JOIN dbo.empleado e ON e.id_empleado = p.id_empleado
+            JOIN dbo.trabajo t ON t.id_trabajo = p.id_trabajo
+            WHERE p.id_tenant = @tenant
+              AND (@id_orden IS NULL OR t.id_orden = @id_orden)
+            GROUP BY e.id_empleado, e.nombres, e.apellidos, e.especialidad;
+
+        OPEN cur;
+        FETCH NEXT FROM cur INTO @id_empleado, @tecnico, @especialidad,
+                                 @como_responsable, @como_apoyo, @horas;
+        WHILE @@FETCH_STATUS = 0
+        BEGIN
+            IF @horas > @horas_umbral
+                SET @carga = 'SOBRECARGADO';
+            ELSE IF @horas >= @horas_umbral * 0.5
+                SET @carga = 'NORMAL';
+            ELSE
+                SET @carga = 'DISPONIBLE';
+
+            INSERT INTO @reporte (id_empleado, tecnico, especialidad, como_responsable, como_apoyo, horas, carga)
+            VALUES (@id_empleado, @tecnico, @especialidad, @como_responsable, @como_apoyo, @horas, @carga);
+
+            FETCH NEXT FROM cur INTO @id_empleado, @tecnico, @especialidad,
+                                     @como_responsable, @como_apoyo, @horas;
+        END;
+        CLOSE cur;
+        DEALLOCATE cur;
+
+        SELECT DENSE_RANK() OVER (ORDER BY r.horas DESC) AS ranking,
+               r.tecnico, r.especialidad, r.como_responsable, r.como_apoyo, r.horas,
+               CAST(100.0 * r.horas / @horas_umbral AS DECIMAL(6,1)) AS pct_umbral,
+               r.carga
+        FROM @reporte r
+        ORDER BY ranking, r.tecnico;
+    END TRY
+    BEGIN CATCH
+        -- -1 = cerrado, >= 0 = abierto, -3 = no existe: se libera en ambos casos.
+        IF CURSOR_STATUS('local', 'cur') >= -1
+        BEGIN
+            IF CURSOR_STATUS('local', 'cur') >= 0
+                CLOSE cur;
+            DEALLOCATE cur;
+        END;
+        THROW;
+    END CATCH;
+END;
 ```
 
-**Resultado obtenido:**
+**Demostración.** **Esperado:** con umbral 20, Luis Huamán (25.0 h) y Miguel Paredes (22.0 h) salen `SOBRECARGADO`; con umbral 24, solo Luis (Miguel queda `NORMAL`). El umbral 0 devuelve el error 50205 y una orden inexistente el 50207.
 
-| `ranking` | `tecnico` | `especialidad` | `como_responsable` | `como_apoyo` | `horas` |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | Luis Huamán Torres | Refrigeración | 2 | 1 | 25.00 |
-| 2 | Miguel Paredes León | Electricidad y control | 2 | 2 | 22.00 |
+```sql
+EXEC dbo.sp_reporte_carga_tecnicos @horas_umbral = 20;
+EXEC dbo.sp_reporte_carga_tecnicos @horas_umbral = 24;
+-- En el script, @horas_umbral = 0 devuelve el error 50205 y @id_orden = -1 el 50207.
+```
+
+**Resultado obtenido (umbral 20):**
+
+| `ranking` | `tecnico` | `especialidad` | `como_responsable` | `como_apoyo` | `horas` | `pct_umbral` | `carga` |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 1 | Luis Huamán Torres | Refrigeración | 2 | 1 | 25.00 | 125.0 | SOBRECARGADO |
+| 2 | Miguel Paredes León | Electricidad y control | 2 | 2 | 22.00 | 110.0 | SOBRECARGADO |
+
+**Resultado obtenido (umbral 24):**
+
+| `ranking` | `tecnico` | `especialidad` | `como_responsable` | `como_apoyo` | `horas` | `pct_umbral` | `carga` |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 1 | Luis Huamán Torres | Refrigeración | 2 | 1 | 25.00 | 104.2 | SOBRECARGADO |
+| 2 | Miguel Paredes León | Electricidad y control | 2 | 2 | 22.00 | 91.7 | NORMAL |
+
+**Plan de ejecución: cursor contra conjuntos.** Se ejecutó [`medir_q07.sql`](evidencias/medir_q07.sql) en SQL Server 2025 (instancia local del equipo de Franz), con caché caliente y `SET STATISTICS IO/TIME ON`. En una sola ejecución, el script mide el cursor con el índice original, el cursor con el índice con `INCLUDE` y la versión basada en conjuntos: la misma consulta (con el filtro opcional por orden) resuelta con un solo `SELECT … GROUP BY` y un `CASE` para la clasificación. Al terminar, deja el índice como lo crea `create_bd_keel.sql`. Las tres versiones devuelven las mismas filas. Las lecturas son la suma de todas las sentencias de cada versión.
+
+| Lecturas lógicas | Cursor, índice original | Cursor, índice con `INCLUDE` | Conjuntos |
+| :--- | ---: | ---: | ---: |
+| `participacion_trabajo` | 16 | 2 | 8 |
+| `empleado` | 14 | 14 | 14 |
+| `trabajo` | 14 | 14 | 2 |
+| `Worktable` (copia del cursor) | 10 | 10 | 0 |
+| `@reporte` (tabla variable) | 6 | 6 | — |
+| **Total** | **60** | **46** | **24** |
+| CPU / tiempo transcurrido | 0 ms / 1–2 ms | 0 ms / 1–2 ms | 0 ms / 1 ms |
+
+Capturas de SSMS: [lecturas lógicas](evidencias/captura_q07_mensajes.png), [plan por conjuntos](evidencias/captura_q07_plan_conjuntos.png) y [plan antes del índice](evidencias/captura_q07_antes_indice.png).
+
+**Lo que mostró el plan.**
+
+- **El cursor copia el resultado a una tabla de trabajo.** El `OPEN` ejecuta la consulta completa y la inserta en un `Worktable` (*Inserción en índice clúster* `CWT_PrimaryKey`, 49 % del costo). Después, cada `FETCH` lee una fila de esa copia y cada `INSERT` escribe en `@reporte`. De ahí salen las 16 lecturas que la versión por conjuntos no tiene.
+- **Key Lookup sobre `participacion_trabajo`.** Con el índice original `ix_participacion_empleado (id_tenant, id_empleado)`, el plan del cursor buscaba cada participación en ese índice y volvía a la tabla (`pk_participacion_trabajo`) por `horas_trabajadas` y `funcion`. Se agregaron esas dos columnas con `INCLUDE` en `create_bd_keel.sql`: el *Key Lookup* desapareció y las lecturas de la tabla bajaron de 16 a 2. La versión por conjuntos no usa ese índice (recorre `ix_trabajo_orden` y busca por la clave primaria), así que no cambia.
+- **Tiempo.** Con 2 técnicos y 7 participaciones, las dos versiones tardan 0 ms de CPU y 1–2 ms en total; la diferencia de tiempo no es medible a esta escala.
+
+Planes reales: [cursor con el índice original](evidencias/plan_q07_cursor_antes_indice.sqlplan), [cursor con el índice con `INCLUDE`](evidencias/plan_q07_cursor.sqlplan) y [versión por conjuntos](evidencias/plan_q07_conjuntos.sqlplan).
+
+<p align="center"><img src="evidencias/captura_q07_plan.png" alt="Plan real del OPEN del cursor de sp_reporte_carga_tecnicos en SSMS" width="100%"></p>
+
+*Figura: plan real del `OPEN cur` de `sp_reporte_carga_tecnicos` en SSMS, con el `Index Seek` sobre `ix_participacion_empleado` y sin Key Lookup.*
+
+**Conclusión.** Aun con el índice mejorado, el cursor lee casi el doble que la versión por conjuntos (46 contra 24 lecturas), porque copia el resultado a una tabla de trabajo y procesa los técnicos fila a fila. Con el volumen del escenario no se nota en el tiempo, pero ese costo crece con cada técnico. El cursor se justifica cuando cada fila necesita lógica propia, como la clasificación con `IF…ELSE` de este reporte. Para una agregación simple conviene la versión por conjuntos, que hace lo mismo con un `CASE`. El índice con `INCLUDE` se conserva porque quita el *Key Lookup* sin costo para el resto de las consultas.
 
 ##### Q08. Trabajos atrasados o detenidos a la fecha de corte
 
@@ -3578,6 +3707,8 @@ SELECT * FROM @res;
 | SQL_STORED_PROCEDURE | sp_registrar_avance |
 | SQL_STORED_PROCEDURE | sp_registrar_salida |
 | SQL_STORED_PROCEDURE | sp_registrar_solicitud |
+| SQL_STORED_PROCEDURE | sp_reporte_carga_tecnicos |
+| SQL_STORED_PROCEDURE | sp_reporte_embudo_comercial |
 
 #### Verificación del escenario de carga
 
@@ -4174,10 +4305,11 @@ Esta sección reúne en un solo lugar las métricas medidas en las secciones 4.3
 | M3 | `UPDATE` del estado de una cotización, sin y con `tr_cotizacion_historial` | Lecturas lógicas totales | 4 | 10 | +6 | Costo aceptado: es el precio de auditar cada cambio de estado en el motor. |
 | M4 | Historial de una cotización entre 9.009 eventos | Lecturas de `cotizacion_historial` | 58 | 2 | −97 % | Se conserva `ix_cotizacion_historial_cot`: el plan pasa de `Clustered Index Scan` a `Index Seek`. |
 | M5 | N03 en MongoDB: historial de inspecciones de una nave | Documentos examinados / devueltos | — | 1 / 1 | — | El índice compuesto `ix_insp_tenant_embarcacion_fecha` resuelve el filtro y el orden (`IXSCAN`). |
+| M6 | Q07 `sp_reporte_carga_tecnicos` (cursor), con el índice original y con `INCLUDE` | Lecturas lógicas totales | 60 | 46 | −23 % | Se agregan `horas_trabajadas` y `funcion` con `INCLUDE` a `ix_participacion_empleado`: desaparece el *Key Lookup* sobre `participacion_trabajo`. La misma consulta por conjuntos lee 24. |
 
-<p align="center"><img src="images/metricas-rendimiento.png" alt="Lecturas lógicas antes y después de cada índice" width="85%"></p>
+<p align="center"><img src="images/metricas-rendimiento.png" alt="Lecturas lógicas antes y después de optimizar" width="85%"></p>
 
-*Figura: lecturas lógicas de M1, M2 y M4 sin el índice y con él. Fuente: [registro de métricas](evidencias/mediciones_sql.txt).*
+*Figura: lecturas lógicas de M1, M2, M4 y M6 antes y después de optimizar. Fuente: [registro de métricas](evidencias/mediciones_sql.txt).*
 
 **Análisis.**
 
@@ -4185,8 +4317,9 @@ Esta sección reúne en un solo lugar las métricas medidas en las secciones 4.3
 2. **Cada índice se justifica por su consulta.** Los dos índices (M2 y M4) empiezan por `id_tenant`, igual que el filtro de la política RLS y de la aplicación, e incluyen (`INCLUDE`) las columnas que la consulta necesita, así que el motor no vuelve a la tabla para buscarlas. A cambio, cada `INSERT` en `solicitud` y en `cotizacion_historial` mantiene una entrada más. Ese costo es pequeño porque las solicitudes y los cambios de estado se escriben una vez y se consultan muchas.
 3. **El trigger tiene un costo medido y aceptado.** Con `tr_cotizacion_historial` activo, el mismo `UPDATE` lee 6 páginas más (M3): la escritura del evento y las comprobaciones de las claves foráneas hacia `cotizacion` y `tenant`. Una cotización cambia de estado pocas veces en su vida (de `Borrador` a `Enviada` y luego a `Aprobada`, `Rechazada` o `Vencida`), así que el costo total es bajo frente a tener una auditoría que ninguna aplicación puede saltarse. El índice de M4 compensa el costo en la lectura del historial.
 4. **MongoDB sigue el mismo criterio.** Todas las consultas filtran primero por `id_tenant`. En N03 (M5), el plan ganador es `IXSCAN` sobre el índice compuesto y examina un documento por cada documento devuelto, la proporción ideal.
+5. **El cursor tiene un costo propio, aunque se optimice.** En la Q07 (M6), el `INCLUDE` baja las lecturas de `participacion_trabajo` de 16 a 2 porque el índice ya contiene las horas y la función, y el total pasa de 60 a 46. Aun así, el cursor copia el resultado en una tabla de trabajo (`Worktable`) y lo recorre fila a fila, y por eso lee casi el doble que la misma consulta resuelta por conjuntos (24). Se mantiene el cursor porque el reporte pedido recorre a cada técnico y lo clasifica con `IF…ELSE`, y porque con siete participaciones las dos versiones tardan 0 ms de CPU. Con muchos más técnicos convendría la versión por conjuntos, que logra la misma clasificación con un `CASE`.
 
-Los planes reales, las capturas de SSMS y los scripts de medición están en `evidencias/` y se enlazan desde la consulta de cada caso: Q01 y el historial en la sección 4.4.1 y en "Historial de cotizaciones" de la 4.3.1, y N03 en la sección 4.4.2.
+Los planes reales, las capturas de SSMS y los scripts de medición están en `evidencias/` y se enlazan desde la consulta de cada caso: Q01, Q07 y el historial en la sección 4.4.1 y en "Historial de cotizaciones" de la 4.3.1, y N03 en la sección 4.4.2.
 
 # Conclusiones
 
