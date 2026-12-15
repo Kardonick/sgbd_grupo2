@@ -133,4 +133,5 @@ SQL_STORED_PROCEDURE|sp_cerrar_orden
 SQL_STORED_PROCEDURE|sp_registrar_avance
 SQL_STORED_PROCEDURE|sp_registrar_salida
 SQL_STORED_PROCEDURE|sp_registrar_solicitud
+SQL_STORED_PROCEDURE|sp_reporte_carga_tecnicos
 SQL_STORED_PROCEDURE|sp_reporte_embudo_comercial

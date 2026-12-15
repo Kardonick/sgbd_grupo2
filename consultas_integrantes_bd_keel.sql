@@ -940,12 +940,12 @@ GO
 
 -- ----------------------------------------------------------------------------
 -- Objetos creados por este script
--- Esperado: 5 procedimientos y 4 funciones.
+-- Esperado: 6 procedimientos y 4 funciones.
 -- ----------------------------------------------------------------------------
 PRINT '== Objetos programables';
 SELECT o.type_desc AS tipo, o.name AS objeto
 FROM sys.objects o
-WHERE o.name IN ('sp_reporte_embudo_comercial', 'sp_registrar_solicitud',
+WHERE o.name IN ('sp_reporte_embudo_comercial', 'sp_registrar_solicitud', 'sp_reporte_carga_tecnicos',
                  'sp_registrar_avance', 'sp_registrar_salida', 'sp_cerrar_orden',
                  'fn_historial_embarcacion', 'fn_porcentaje_avance_orden', 'fn_kardex_articulo', 'fn_saldo_orden')
 ORDER BY o.type_desc, o.name;
