@@ -2,19 +2,19 @@
 == V1. Tiempo de carga por bloque
 bloque|filas|ms|filas_por_segundo
 ------|-----|--|-----------------
-cliente|300|39|7692
-representante|600|36|16667
-embarcacion|1000|54|18519
-empleado|100|9|11111
-equipo|1000|62|16129
-solicitud|30000|2181|13755
-inspeccion|30000|1409|21292
-cotizacion + historial (trigger)|20000|2882|6940
-detalle_cotizacion|40000|1582|25284
-orden_servicio (trigger de cierre)|20000|1615|12384
-trabajo|50000|17202|2907
-avance_trabajo|100000|4672|21404
-informe_tecnico|20000|1916|10438
+cliente|300|23|13043
+representante|600|33|18182
+embarcacion|1000|70|14286
+empleado|100|10|10000
+equipo|1000|168|5952
+solicitud|30000|12711|2360
+inspeccion|30000|1390|21583
+cotizacion + historial (trigger)|20000|2911|6870
+detalle_cotizacion|40000|1488|26882
+orden_servicio (trigger de cierre)|20000|1748|11442
+trabajo|50000|3470|14409
+avance_trabajo|100000|5110|19569
+informe_tecnico|20000|2307|8669
 == Filas del inquilino 3 por tabla
 tabla|filas
 -----|-----
@@ -35,5 +35,5 @@ informe_tecnico|20000
 TOTAL|333000
 ms_total|filas_por_segundo_total
 --------|-----------------------
-33682|9293
+31452|9952
 Carga de volumen completada.
