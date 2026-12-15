@@ -49,6 +49,7 @@ Lima, diciembre de 2026
 | 1.18 | 14/12/2026 | Lenin Giomar Castro Aguirre | Capturas de los planes y las lecturas lógicas de Q01 con volumen. |
 | 1.19 | 14/12/2026 | Franz Pool Nuñez Villazana | Áreas de desarrollo y plan de crecimiento de Franz Pool Nuñez Villazana en el Student Outcome 7.c2, y su parte del 7.c1 actualizada con el trabajo del TF1. |
 | 1.20 | 14/12/2026 | Roy Farid Puris Ricaldi | Métrica de la Q07 (cursor frente a conjuntos e índice con `INCLUDE`) en el resumen de métricas de rendimiento (4.4.3). |
+| 1.21 | 14/12/2026 | Franz Pool Nuñez Villazana | Prueba de volumen en SQL Server (4.4.4): inquilino 3 con 333.000 filas, tiempos de carga (V1), análisis de la carga y capturas. |
 | 1.22 | 15/12/2026 | Franz Pool Nuñez Villazana | Diagrama `dgm_bd_keel` de la base en SQL Server Management Studio, con las 26 tablas ordenadas por módulo (4.2.1). |
 
 *Cada fila lleva un solo autor. Agregar una fila por cada versión relevante (secciones nuevas, correcciones por retroalimentación del docente, etc.).*
@@ -95,6 +96,7 @@ Lima, diciembre de 2026
     - [4.4.1. Consultas para la base de datos relacional](#441-consultas-para-la-base-de-datos-relacional)
     - [4.4.2. Consultas para la base de datos no relacional](#442-consultas-para-la-base-de-datos-no-relacional)
     - [4.4.3. Métricas de rendimiento: medición, análisis y optimización](#443-métricas-de-rendimiento-medición-análisis-y-optimización)
+    - [4.4.4. Prueba de volumen: SQL Server frente a MongoDB](#444-prueba-de-volumen-sql-server-frente-a-mongodb)
 - [Conclusiones](#conclusiones)
   - [Conclusiones y recomendaciones](#conclusiones-y-recomendaciones)
   - [Video About-the-Team](#video-about-the-team)
@@ -4327,6 +4329,84 @@ Esta sección reúne en un solo lugar las métricas medidas en las secciones 4.3
 5. **El cursor tiene un costo propio, aunque se optimice.** En la Q07 (M6), el `INCLUDE` baja las lecturas de `participacion_trabajo` de 16 a 2 porque el índice ya contiene las horas y la función, y el total pasa de 60 a 46. Aun así, el cursor copia el resultado en una tabla de trabajo (`Worktable`) y lo recorre fila a fila, y por eso lee casi el doble que la misma consulta resuelta por conjuntos (24). Se mantiene el cursor porque el reporte pedido recorre a cada técnico y lo clasifica con `IF…ELSE`, y porque con siete participaciones las dos versiones tardan 0 ms de CPU. Con muchos más técnicos convendría la versión por conjuntos, que logra la misma clasificación con un `CASE`.
 
 Los planes reales, las capturas de SSMS y los scripts de medición están en `evidencias/` y se enlazan desde la consulta de cada caso: Q01, Q07 y el historial en la sección 4.4.1 y en "Historial de cotizaciones" de la 4.3.1, y N03 en la sección 4.4.2.
+
+### 4.4.4. Prueba de volumen: SQL Server frente a MongoDB
+
+#### Objetivo y datos cargados
+
+El escenario de prueba tiene 137 filas en `BD_Keel`, muy pocas para que un índice cambie el plan de ejecución (sección 4.4.3, M1). Esta prueba carga **al menos 100.000 registros en cada base** y mide, con los mismos casos y los mismos instrumentos, qué cambia al usar el modelo relacional o el de documentos: la carga, el espacio, el trabajo de lectura y el efecto de los índices.
+
+El volumen va en un inquilino nuevo, el 3 (*Astillero Volumen S.A.C.*). La política RLS y el filtro por `id_tenant` lo separan del escenario: con el volumen cargado, Q01–Q20 y las 16 pruebas de integridad devuelven exactamente lo mismo que sin él, y solo cambian los conteos de C2. Para que las dos bases cuenten la misma historia, la fila *n* de cada tabla del inquilino 3 tiene el identificador **100000 + n** (`IDENTITY_INSERT`), y los campos `*_sql` de los documentos de MongoDB apuntan a esas mismas filas. Las fórmulas de cada relación están en el encabezado de [`carga_volumen_bd_keel.sql`](carga_volumen_bd_keel.sql).
+
+| Tabla de SQL Server | Filas del inquilino 3 | Tabla de SQL Server | Filas del inquilino 3 |
+| :--- | ---: | :--- | ---: |
+| `cliente` | 300 | `cotizacion` | 20.000 |
+| `representante` | 600 | `cotizacion_historial` (trigger) | 20.000 |
+| `embarcacion` | 1.000 | `detalle_cotizacion` | 40.000 |
+| `empleado` | 100 | `orden_servicio` | 20.000 |
+| `equipo` | 1.000 | `trabajo` | 50.000 |
+| `solicitud` | 30.000 | `avance_trabajo` (2 por trabajo) | 100.000 |
+| `inspeccion` | 30.000 | `informe_tecnico` | 20.000 |
+| | | **Total** | **333.000** |
+
+Conteo de documentos de MongoDB por colección: *pendiente, lo completa Lenin (#40).*
+
+#### Métricas, medidas e instrumentos
+
+| Métrica | Medida (unidad) | Instrumento en SQL Server | Instrumento en MongoDB |
+| :--- | :--- | :--- | :--- |
+| Tiempo de carga | segundos totales y registros por segundo | `SYSDATETIME()` antes y después de cada bloque de `INSERT` | `Date.now()` en `mongosh` antes y después de cada `insertMany` |
+| Espacio ocupado | MB de datos y MB de índices | `sp_spaceused` por tabla | `db.<coleccion>.stats()`: `size`, `storageSize` y `totalIndexSize` |
+| Trabajo de lectura | lecturas lógicas (páginas de 8 KB) / documentos y claves examinados | `SET STATISTICS IO ON` | `explain("executionStats")`: `totalDocsExamined` y `totalKeysExamined` |
+| Tiempo de consulta | ms, mediana de 5 ejecuciones con caché caliente | `SET STATISTICS TIME ON` y `SYSDATETIME()` | `executionStats.executionTimeMillis` |
+| Plan de acceso | operador principal | Plan de ejecución real de SSMS (`Index Seek` / `Clustered Index Scan`) | `winningPlan` (`IXSCAN` / `COLLSCAN`) y *Explain Plan* de MongoDB Compass |
+
+Casos medidos en las dos bases, con los mismos parámetros: **V1**, carga masiva; **V2**, historial de inspecciones de la embarcación 100001 (30 inspecciones); y **V3**, avance de la orden 100001 (3 trabajos con 6 avances). V2 y V3 se miden dos veces: forzando el recorrido completo (`WITH (INDEX(0))` en SQL Server y `.hint({ $natural: 1 })` en MongoDB) y con su índice, sin borrar ninguno. En SQL Server los mide [`medir_volumen_sql.sql`](evidencias/medir_volumen_sql.sql).
+
+#### Carga (V1) en SQL Server
+
+`carga_volumen_bd_keel.sql` inserta cada tabla con un solo `INSERT … SELECT` sobre `GENERATE_SERIES`, sin bucles, en una única transacción: si un bloque falla no queda nada a medias. No desactiva ninguna clave foránea, `CHECK`, trigger ni la política RLS, porque su costo es parte de lo que se mide. Se midió en el equipo de Franz (SQL Server 2025 Standard Developer 17.0.1000.7, 28 CPU lógicas y 15,7 GB de RAM), en la ejecución de la captura:
+
+| Bloque | Filas | Tiempo (ms) | Filas por segundo |
+| :--- | ---: | ---: | ---: |
+| `cliente` / `representante` / `embarcacion` | 300 / 600 / 1.000 | 23 / 33 / 70 | 13.043 / 18.182 / 14.286 |
+| `empleado` / `equipo` | 100 / 1.000 | 10 / 168 | 10.000 / 5.952 |
+| `solicitud` | 30.000 | 12.711 | 2.360 |
+| `inspeccion` | 30.000 | 1.390 | 21.583 |
+| `cotizacion` (más 20.000 filas de historial por el trigger) | 20.000 | 2.911 | 6.870 |
+| `detalle_cotizacion` | 40.000 | 1.488 | 26.882 |
+| `orden_servicio` | 20.000 | 1.748 | 11.442 |
+| `trabajo` | 50.000 | 3.470 | 14.409 |
+| `avance_trabajo` | 100.000 | 5.110 | 19.569 |
+| `informe_tecnico` | 20.000 | 2.307 | 8.669 |
+| **Total** | **313.000 + 20.000 del trigger** | **31.452** | **9.952** |
+
+<p align="center"><img src="evidencias/captura_volumen_sql_carga.png" alt="Fin de carga_volumen_bd_keel.sql en SSMS" width="100%"></p>
+
+*Figura: final de `carga_volumen_bd_keel.sql` en SSMS, con el tiempo por bloque, las filas por tabla (TOTAL 333.000) y el tiempo total. Salida en [`salida_carga_volumen_bd_keel.txt`](evidencias/salida_carga_volumen_bd_keel.txt).*
+
+**Análisis de la carga.**
+
+1. **La integridad declarada en el motor se paga al escribir.** `cotizacion` carga a unas 6.900 filas por segundo y `detalle_cotizacion`, a unas 26.900, cuatro veces más rápido. El plan de ejecución explica la diferencia: cada cotización actualiza 5 estructuras (la clave primaria, los dos `UNIQUE` y los índices por solicitud y por orden), comprueba 3 claves foráneas y dispara `tr_cotizacion_historial`, que escribe otra fila con su propia clave foránea compuesta. Cada línea de detalle solo mantiene 2 estructuras y comprueba 2 claves foráneas. `orden_servicio`, con 4 claves foráneas, 4 estructuras y el trigger de cierre, también queda por debajo de las tablas simples (unas 11.400 filas por segundo).
+2. **Las tablas grandes y simples cargan más rápido.** `inspeccion` y `avance_trabajo`, con 3 claves foráneas y un índice secundario cada una, superan las 19.000 filas por segundo. Insertar por conjuntos permite que el motor compruebe cada clave foránea con un `Merge Join` sobre todo el bloque, en lugar de una búsqueda por fila.
+3. **El tiempo total varía entre ejecuciones en el mismo equipo.** En tres cargas seguidas el total fue de 33,7 s, 19,7 s (con el plan real activado en dos bloques) y 31,5 s. En dos de ellas un solo bloque tardó entre 10 y 14 s más de lo normal: `trabajo` en la primera (17,2 s, frente a 3,1–3,5 s en las otras) y `solicitud` en la de la captura (12,7 s, frente a 2,2 s). El salto cambia de bloque y no se repite, así que no lo causa la tabla. La traza por defecto de SQL Server registra que los archivos de datos y de registro crecen de 64 MB en 64 MB durante la carga, pero esos crecimientos suman entre 0,4 y 1,4 s por ejecución y no explican un salto de 10 a 14 s; la causa no se determinó. Por eso, para comparar V1 entre las dos bases, los tiempos de carga oficiales se toman en un solo equipo (#40). Como referencia, la misma carga tardó 8,5 s en el equipo de Roy.
+
+#### Resultados de V2 y V3
+
+*Pendiente: lo completa Lenin (#40) con las mediciones de las dos bases en su computadora.*
+
+#### Espacio
+
+*Pendiente: lo completa Lenin (#40).*
+
+#### Análisis comparativo
+
+*Pendiente: lo completa Lenin (#40).*
+
+#### Capturas
+
+- [Carga de volumen en SQL Server](evidencias/captura_volumen_sql_carga.png): tiempo por bloque, filas por tabla y total.
+- [Las 16 pruebas de integridad en `OK` con el volumen cargado](evidencias/captura_volumen_sql_pruebas.png): `consultas_bd_keel.sql` en SSMS.
 
 # Conclusiones
 
