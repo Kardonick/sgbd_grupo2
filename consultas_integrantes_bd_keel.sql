@@ -243,6 +243,101 @@ BEGIN
 END;
 GO
 
+-- ----------------------------------------------------------------------------
+-- Q07 (procedimiento). sp_reporte_carga_tecnicos: carga de horas-hombre de
+-- cada técnico con ranking y clasificación. Recorre a los técnicos con un
+-- cursor y clasifica cada fila con IF...ELSE: SOBRECARGADO si supera el
+-- umbral, NORMAL entre el 50 % y el 100 % del umbral y DISPONIBLE por debajo.
+-- Valida los parámetros con TRY...CATCH y libera el cursor también si falla.
+-- ----------------------------------------------------------------------------
+CREATE OR ALTER PROCEDURE dbo.sp_reporte_carga_tecnicos
+    @horas_umbral DECIMAL(6,2) = 20,
+    @id_orden INT = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @reporte TABLE (
+        id_empleado INT NOT NULL PRIMARY KEY,
+        tecnico VARCHAR(201) NOT NULL,
+        especialidad VARCHAR(100) NULL,
+        como_responsable INT NOT NULL,
+        como_apoyo INT NOT NULL,
+        horas DECIMAL(9,2) NOT NULL,
+        carga VARCHAR(12) NOT NULL
+    );
+    DECLARE @id_empleado INT, @tecnico VARCHAR(201), @especialidad VARCHAR(100),
+            @como_responsable INT, @como_apoyo INT, @horas DECIMAL(9,2),
+            @carga VARCHAR(12);
+
+    BEGIN TRY
+        IF @horas_umbral IS NULL OR @horas_umbral <= 0
+            THROW 50205, N'El umbral de horas debe ser mayor que cero.', 1;
+
+        DECLARE @tenant INT = TRY_CAST(SESSION_CONTEXT(N'id_tenant') AS INT);
+        IF @tenant IS NULL
+            THROW 50206, N'Defina el inquilino con sp_set_session_context antes de consultar.', 1;
+
+        IF @id_orden IS NOT NULL AND NOT EXISTS (
+            SELECT 1 FROM dbo.orden_servicio
+            WHERE id_orden = @id_orden AND id_tenant = @tenant)
+            THROW 50207, N'La orden indicada no existe para este inquilino.', 1;
+
+        DECLARE cur CURSOR LOCAL FAST_FORWARD FOR
+            SELECT e.id_empleado,
+                   e.nombres + ' ' + e.apellidos,
+                   e.especialidad,
+                   SUM(CASE WHEN p.funcion = 'Responsable' THEN 1 ELSE 0 END),
+                   SUM(CASE WHEN p.funcion = 'Apoyo' THEN 1 ELSE 0 END),
+                   SUM(p.horas_trabajadas)
+            FROM dbo.participacion_trabajo p
+            JOIN dbo.empleado e ON e.id_empleado = p.id_empleado
+            JOIN dbo.trabajo t ON t.id_trabajo = p.id_trabajo
+            WHERE p.id_tenant = @tenant
+              AND (@id_orden IS NULL OR t.id_orden = @id_orden)
+            GROUP BY e.id_empleado, e.nombres, e.apellidos, e.especialidad;
+
+        OPEN cur;
+        FETCH NEXT FROM cur INTO @id_empleado, @tecnico, @especialidad,
+                                 @como_responsable, @como_apoyo, @horas;
+        WHILE @@FETCH_STATUS = 0
+        BEGIN
+            IF @horas > @horas_umbral
+                SET @carga = 'SOBRECARGADO';
+            ELSE IF @horas >= @horas_umbral * 0.5
+                SET @carga = 'NORMAL';
+            ELSE
+                SET @carga = 'DISPONIBLE';
+
+            INSERT INTO @reporte (id_empleado, tecnico, especialidad, como_responsable, como_apoyo, horas, carga)
+            VALUES (@id_empleado, @tecnico, @especialidad, @como_responsable, @como_apoyo, @horas, @carga);
+
+            FETCH NEXT FROM cur INTO @id_empleado, @tecnico, @especialidad,
+                                     @como_responsable, @como_apoyo, @horas;
+        END;
+        CLOSE cur;
+        DEALLOCATE cur;
+
+        SELECT DENSE_RANK() OVER (ORDER BY r.horas DESC) AS ranking,
+               r.tecnico, r.especialidad, r.como_responsable, r.como_apoyo, r.horas,
+               CAST(100.0 * r.horas / @horas_umbral AS DECIMAL(6,1)) AS pct_umbral,
+               r.carga
+        FROM @reporte r
+        ORDER BY ranking, r.tecnico;
+    END TRY
+    BEGIN CATCH
+        -- -1 = cerrado, >= 0 = abierto, -3 = no existe: se libera en ambos casos.
+        IF CURSOR_STATUS('local', 'cur') >= -1
+        BEGIN
+            IF CURSOR_STATUS('local', 'cur') >= 0
+                CLOSE cur;
+            DEALLOCATE cur;
+        END;
+        THROW;
+    END CATCH;
+END;
+GO
+
 -- ============================================================================
 -- ROY FARID PURIS RICALDI - Módulo 4
 -- ============================================================================
@@ -507,22 +602,37 @@ ORDER BY os.numero;
 GO
 
 -- ----------------------------------------------------------------------------
--- Q07 (Nuñez). Horas-hombre por técnico
--- Propósito: carga de trabajo de la cuadrilla y ranking (DENSE_RANK), con el
--- detalle de en cuántos trabajos fue responsable o apoyo.
--- Esperado: Luis Huamán 25.0 h y Miguel Paredes 22.0 h.
+-- Q07 (Nuñez). Carga de los técnicos (procedimiento con cursor)
+-- Propósito: ranking de horas-hombre de la cuadrilla (DENSE_RANK), en cuántos
+-- trabajos fue responsable o apoyo cada técnico y su nivel de carga.
+-- Esperado: con umbral 20, Luis Huamán (25.0 h) y Miguel Paredes (22.0 h)
+-- salen SOBRECARGADO; con umbral 24, solo Luis (Miguel queda NORMAL).
+-- El tercer llamado rechaza el umbral 0 (50205) y el cuarto una orden que
+-- no existe (50207).
 -- ----------------------------------------------------------------------------
-PRINT '== Q07. Horas-hombre por tecnico (Nunez)';
-SELECT DENSE_RANK() OVER (ORDER BY SUM(p.horas_trabajadas) DESC) AS ranking,
-       e.nombres + ' ' + e.apellidos AS tecnico,
-       e.especialidad,
-       SUM(CASE WHEN p.funcion = 'Responsable' THEN 1 ELSE 0 END) AS como_responsable,
-       SUM(CASE WHEN p.funcion = 'Apoyo' THEN 1 ELSE 0 END) AS como_apoyo,
-       SUM(p.horas_trabajadas) AS horas
-FROM dbo.participacion_trabajo p
-JOIN dbo.empleado e ON e.id_empleado = p.id_empleado
-GROUP BY e.id_empleado, e.nombres, e.apellidos, e.especialidad
-ORDER BY ranking;
+PRINT '== Q07. Carga de los tecnicos con cursor (Nunez)';
+EXEC dbo.sp_reporte_carga_tecnicos @horas_umbral = 20;
+EXEC dbo.sp_reporte_carga_tecnicos @horas_umbral = 24;
+
+BEGIN TRY
+    EXEC dbo.sp_reporte_carga_tecnicos @horas_umbral = 0;
+    THROW 50208, N'La Q07 aceptó un umbral de horas igual a cero.', 1;
+END TRY
+BEGIN CATCH
+    IF ERROR_NUMBER() <> 50205
+        THROW;
+    PRINT ERROR_MESSAGE();
+END CATCH;
+
+BEGIN TRY
+    EXEC dbo.sp_reporte_carga_tecnicos @horas_umbral = 20, @id_orden = -1;
+    THROW 50208, N'La Q07 aceptó una orden inexistente.', 1;
+END TRY
+BEGIN CATCH
+    IF ERROR_NUMBER() <> 50207
+        THROW;
+    PRINT ERROR_MESSAGE();
+END CATCH;
 GO
 
 -- ----------------------------------------------------------------------------
@@ -830,12 +940,12 @@ GO
 
 -- ----------------------------------------------------------------------------
 -- Objetos creados por este script
--- Esperado: 5 procedimientos y 4 funciones.
+-- Esperado: 6 procedimientos y 4 funciones.
 -- ----------------------------------------------------------------------------
 PRINT '== Objetos programables';
 SELECT o.type_desc AS tipo, o.name AS objeto
 FROM sys.objects o
-WHERE o.name IN ('sp_reporte_embudo_comercial', 'sp_registrar_solicitud',
+WHERE o.name IN ('sp_reporte_embudo_comercial', 'sp_registrar_solicitud', 'sp_reporte_carga_tecnicos',
                  'sp_registrar_avance', 'sp_registrar_salida', 'sp_cerrar_orden',
                  'fn_historial_embarcacion', 'fn_porcentaje_avance_orden', 'fn_kardex_articulo', 'fn_saldo_orden')
 ORDER BY o.type_desc, o.name;
