@@ -4385,7 +4385,6 @@ Robbi, S. D., Kristiyono, A. E., Prawoto, A., Evrianto, H. A., Cahyaningtyas, C.
 
 | Entrega | Video | URL |
 | :--- | :--- | :--- |
-| Trabajo parcial (TP1) | Exposición del trabajo parcial | *[completar]* |
 | Trabajo final (TF1) | Exposición del trabajo final | *[completar]* |
 | Trabajo final (TF1) | Video About-the-Team | *[completar]* |
 
