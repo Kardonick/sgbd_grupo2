@@ -47,6 +47,8 @@ Lima, diciembre de 2026
 | 1.16 | 14/12/2026 | Roy Farid Puris Ricaldi | Métricas de rendimiento: resumen de las mediciones con su análisis y las optimizaciones que justifican (4.4.3), con gráfico de lecturas lógicas. |
 | 1.17 | 14/12/2026 | Lenin Giomar Castro Aguirre | Diagrama de documentos y modelo editable de MongoDB en Hackolade (4.2.2). |
 | 1.18 | 14/12/2026 | Lenin Giomar Castro Aguirre | Capturas de los planes y las lecturas lógicas de Q01 con volumen. |
+| 1.19 | 14/12/2026 | Franz Pool Nuñez Villazana | Áreas de desarrollo y plan de crecimiento de Franz Pool Nuñez Villazana en el Student Outcome 7.c2, y su parte del 7.c1 actualizada con el trabajo del TF1. |
+| 1.20 | 14/12/2026 | Roy Farid Puris Ricaldi | Métrica de la Q07 (cursor frente a conjuntos e índice con `INCLUDE`) en el resumen de métricas de rendimiento (4.4.3). |
 
 *Cada fila lleva un solo autor. Agregar una fila por cada versión relevante (secciones nuevas, correcciones por retroalimentación del docente, etc.).*
 
@@ -4303,10 +4305,11 @@ Esta sección reúne en un solo lugar las métricas medidas en las secciones 4.3
 | M3 | `UPDATE` del estado de una cotización, sin y con `tr_cotizacion_historial` | Lecturas lógicas totales | 4 | 10 | +6 | Costo aceptado: es el precio de auditar cada cambio de estado en el motor. |
 | M4 | Historial de una cotización entre 9.009 eventos | Lecturas de `cotizacion_historial` | 58 | 2 | −97 % | Se conserva `ix_cotizacion_historial_cot`: el plan pasa de `Clustered Index Scan` a `Index Seek`. |
 | M5 | N03 en MongoDB: historial de inspecciones de una nave | Documentos examinados / devueltos | — | 1 / 1 | — | El índice compuesto `ix_insp_tenant_embarcacion_fecha` resuelve el filtro y el orden (`IXSCAN`). |
+| M6 | Q07 `sp_reporte_carga_tecnicos` (cursor), con el índice original y con `INCLUDE` | Lecturas lógicas totales | 60 | 46 | −23 % | Se agregan `horas_trabajadas` y `funcion` con `INCLUDE` a `ix_participacion_empleado`: desaparece el *Key Lookup* sobre `participacion_trabajo`. La misma consulta por conjuntos lee 24. |
 
-<p align="center"><img src="images/metricas-rendimiento.png" alt="Lecturas lógicas antes y después de cada índice" width="85%"></p>
+<p align="center"><img src="images/metricas-rendimiento.png" alt="Lecturas lógicas antes y después de optimizar" width="85%"></p>
 
-*Figura: lecturas lógicas de M1, M2 y M4 sin el índice y con él. Fuente: [registro de métricas](evidencias/mediciones_sql.txt).*
+*Figura: lecturas lógicas de M1, M2, M4 y M6 antes y después de optimizar. Fuente: [registro de métricas](evidencias/mediciones_sql.txt).*
 
 **Análisis.**
 
@@ -4314,8 +4317,9 @@ Esta sección reúne en un solo lugar las métricas medidas en las secciones 4.3
 2. **Cada índice se justifica por su consulta.** Los dos índices (M2 y M4) empiezan por `id_tenant`, igual que el filtro de la política RLS y de la aplicación, e incluyen (`INCLUDE`) las columnas que la consulta necesita, así que el motor no vuelve a la tabla para buscarlas. A cambio, cada `INSERT` en `solicitud` y en `cotizacion_historial` mantiene una entrada más. Ese costo es pequeño porque las solicitudes y los cambios de estado se escriben una vez y se consultan muchas.
 3. **El trigger tiene un costo medido y aceptado.** Con `tr_cotizacion_historial` activo, el mismo `UPDATE` lee 6 páginas más (M3): la escritura del evento y las comprobaciones de las claves foráneas hacia `cotizacion` y `tenant`. Una cotización cambia de estado pocas veces en su vida (de `Borrador` a `Enviada` y luego a `Aprobada`, `Rechazada` o `Vencida`), así que el costo total es bajo frente a tener una auditoría que ninguna aplicación puede saltarse. El índice de M4 compensa el costo en la lectura del historial.
 4. **MongoDB sigue el mismo criterio.** Todas las consultas filtran primero por `id_tenant`. En N03 (M5), el plan ganador es `IXSCAN` sobre el índice compuesto y examina un documento por cada documento devuelto, la proporción ideal.
+5. **El cursor tiene un costo propio, aunque se optimice.** En la Q07 (M6), el `INCLUDE` baja las lecturas de `participacion_trabajo` de 16 a 2 porque el índice ya contiene las horas y la función, y el total pasa de 60 a 46. Aun así, el cursor copia el resultado en una tabla de trabajo (`Worktable`) y lo recorre fila a fila, y por eso lee casi el doble que la misma consulta resuelta por conjuntos (24). Se mantiene el cursor porque el reporte pedido recorre a cada técnico y lo clasifica con `IF…ELSE`, y porque con siete participaciones las dos versiones tardan 0 ms de CPU. Con muchos más técnicos convendría la versión por conjuntos, que logra la misma clasificación con un `CASE`.
 
-Los planes reales, las capturas de SSMS y los scripts de medición están en `evidencias/` y se enlazan desde la consulta de cada caso: Q01 y el historial en la sección 4.4.1 y en "Historial de cotizaciones" de la 4.3.1, y N03 en la sección 4.4.2.
+Los planes reales, las capturas de SSMS y los scripts de medición están en `evidencias/` y se enlazan desde la consulta de cada caso: Q01, Q07 y el historial en la sección 4.4.1 y en "Historial de cotizaciones" de la 4.3.1, y N03 en la sección 4.4.2.
 
 # Conclusiones
 
