@@ -17,6 +17,7 @@ El informe completo del trabajo final (TF1) está en [`Informe TP1 - SW609 Siste
 | :--- | :--- |
 | `create_bd_keel.sql` | Creación de `BD_Keel`: tablas, restricciones, índices, triggers y RLS |
 | `carga_datos_bd_keel.sql` | Carga del escenario de prueba (dos reparaciones del inquilino 1 y una del inquilino 2) |
+| `carga_volumen_bd_keel.sql` | Opcional, prueba de volumen: crea el inquilino 3 con 333.000 filas (ids fijos 100001 en adelante) y mide el tiempo de carga |
 | `consultas_bd_keel.sql` | Verificación del escenario (C0–C12) y pruebas negativas de integridad |
 | `consultas_integrantes_bd_keel.sql` | Q01–Q20: consultas, procedimientos almacenados y funciones por integrante |
 | `create_bd_keel_nosql.js` | Creación de `BD_Keel_NoSQL`: colecciones, `$jsonSchema` e índices |
@@ -39,6 +40,8 @@ El informe completo del trabajo final (TF1) está en [`Informe TP1 - SW609 Siste
 ```bat
 sqlcmd -S .\SQLEXPRESS -E -b -i create_bd_keel.sql
 sqlcmd -S .\SQLEXPRESS -E -b -i carga_datos_bd_keel.sql
+REM Opcional, prueba de volumen (inquilino 3, 333.000 filas):
+sqlcmd -S .\SQLEXPRESS -E -b -i carga_volumen_bd_keel.sql
 sqlcmd -S .\SQLEXPRESS -E -W -s "|" -i consultas_bd_keel.sql
 sqlcmd -S .\SQLEXPRESS -E -W -s "|" -i consultas_integrantes_bd_keel.sql
 
