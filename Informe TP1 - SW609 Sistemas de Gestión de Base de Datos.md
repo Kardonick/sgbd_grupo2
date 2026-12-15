@@ -6,7 +6,6 @@
 **Período:** 2026-2  
 **Curso:** Sistema de Gestión de Base de Datos  
 **Código:** SW609  
-**NRC:** [completar]  
 **Docente:** Mg. Richard Leonardo Berrocal Navarro  
 **INFORME DE TRABAJO FINAL (TF1)**  
 **Nombre del startup:** DALERST  
