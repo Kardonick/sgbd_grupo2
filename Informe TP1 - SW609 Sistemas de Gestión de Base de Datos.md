@@ -3670,7 +3670,7 @@ ORDER BY saldo DESC;
 
 ##### Q19. Procedimiento almacenado `sp_cerrar_orden`
 
-**Propósito.** Cierra la orden solo si todos los trabajos están terminados, el informe tiene conformidad, no hay controles SSOMA abiertos y el saldo es cero; calcula el fin de la garantía. Devuelve en un solo mensaje todos los motivos que impiden el cierre.
+**Propósito.** Implementa la historia **HU25** (RN36 y RN37): cierra la orden solo si todos los trabajos están terminados, el último intento de cada prueba técnica (por trabajo, `tipo_prueba` y `parametro`) es conforme, el informe tiene conformidad del cliente, no hay controles SSOMA abiertos y el saldo es cero; calcula el fin de la garantía. Devuelve en un solo mensaje todos los motivos que impiden el cierre.
 
 ```sql
 CREATE OR ALTER PROCEDURE dbo.sp_cerrar_orden
@@ -3688,6 +3688,21 @@ BEGIN
         THROW 50501, 'La orden no existe para este inquilino.', 1;
     IF EXISTS (SELECT 1 FROM dbo.trabajo WHERE id_orden = @id_orden AND estado <> 'Terminado')
         SET @motivos += N' trabajos sin terminar;';
+    IF EXISTS (
+        SELECT 1
+        FROM (
+            SELECT p.resultado,
+                   ROW_NUMBER() OVER (
+                       PARTITION BY p.id_trabajo, p.tipo_prueba, p.parametro
+                       ORDER BY p.numero_intento DESC, p.id_prueba DESC
+                   ) AS rn
+            FROM dbo.prueba p
+            JOIN dbo.trabajo t ON t.id_trabajo = p.id_trabajo
+            WHERE t.id_orden = @id_orden
+        ) ult
+        WHERE ult.rn = 1 AND ult.resultado = 'No conforme'
+    )
+        SET @motivos += N' pruebas técnicas no conformes;';
     IF NOT EXISTS (SELECT 1 FROM dbo.informe_tecnico WHERE id_orden = @id_orden AND estado_conformidad = 'Conforme')
         SET @motivos += N' informe sin conformidad del cliente;';
     IF EXISTS (SELECT 1 FROM dbo.observacion_ssoma WHERE id_orden = @id_orden AND estado = 'Abierta')
@@ -3708,20 +3723,58 @@ BEGIN
 END;
 ```
 
-**Demostración.** Demostración de sp_cerrar_orden. **Esperado:** OS-2026-0021 se rechaza con todos sus motivos (trabajo sin terminar, sin informe conforme, SSOMA abierta y saldo 1333.40).
+**Demostración.** Demostración de `sp_cerrar_orden`. **Esperado:** `OS-2026-0021` se rechaza con sus cuatro motivos (trabajo sin terminar, sin informe conforme, SSOMA abierta y saldo `1333.40`); `OS-2026-0018` cierra al revertirla a `Pagada` porque el intento 2 conforme de temperatura prevalece sobre el intento 1 fallido; y al insertar un nuevo intento `'No conforme'` en su prueba de presión, se rechaza únicamente por `pruebas técnicas no conformes`. Todo ocurre dentro de transacciones revertidas con `ROLLBACK`.
 
 ```sql
 DECLARE @res TABLE (llamada VARCHAR(60), resultado VARCHAR(12), detalle NVARCHAR(400));
-DECLARE @os INT = (SELECT id_orden FROM dbo.orden_servicio WHERE numero = 'OS-2026-0021');
+DECLARE @os21 INT = (SELECT id_orden FROM dbo.orden_servicio WHERE numero = 'OS-2026-0021');
+DECLARE @os18 INT = (SELECT id_orden FROM dbo.orden_servicio WHERE numero = 'OS-2026-0018');
+DECLARE @tr18 INT = (
+    SELECT TOP 1 p.id_trabajo
+    FROM dbo.prueba p
+    JOIN dbo.trabajo t ON t.id_trabajo = p.id_trabajo
+    WHERE t.id_orden = @os18 AND p.tipo_prueba LIKE 'Prueba de presi%'
+);
+DECLARE @tec18 INT = (SELECT id_responsable FROM dbo.trabajo WHERE id_trabajo = @tr18);
+
 BEGIN TRANSACTION;
 BEGIN TRY
-    EXEC dbo.sp_cerrar_orden @os, '2026-11-28', 60, 'Garantía de 60 días.';
+    EXEC dbo.sp_cerrar_orden @os21, '2026-11-28', 60, 'Garantía de 60 días.';
     INSERT @res VALUES ('Cerrar OS-2026-0021', 'CERRADA', '');
 END TRY
 BEGIN CATCH
     INSERT @res VALUES ('Cerrar OS-2026-0021', 'RECHAZADA', ERROR_MESSAGE());
 END CATCH;
 IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+
+BEGIN TRANSACTION;
+UPDATE dbo.orden_servicio
+   SET estado = 'Pagada', fecha_cierre = NULL, condiciones_garantia = NULL, fecha_fin_garantia = NULL
+ WHERE id_orden = @os18;
+BEGIN TRY
+    EXEC dbo.sp_cerrar_orden @os18, '2026-11-16', 90, 'Garantía de 90 días sobre repuestos y mano de obra.';
+    INSERT @res VALUES ('Cerrar OS-2026-0018 (último intento conforme)', 'CERRADA', 'cierre permitido; el intento 2 conforme prevalece sobre el 1');
+END TRY
+BEGIN CATCH
+    INSERT @res VALUES ('Cerrar OS-2026-0018 (último intento conforme)', 'RECHAZADA', ERROR_MESSAGE());
+END CATCH;
+IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+
+BEGIN TRANSACTION;
+UPDATE dbo.orden_servicio
+   SET estado = 'Pagada', fecha_cierre = NULL, condiciones_garantia = NULL, fecha_fin_garantia = NULL
+ WHERE id_orden = @os18;
+INSERT INTO dbo.prueba (id_tenant, id_trabajo, id_empleado, tipo_prueba, parametro, valor_medido, unidad, valor_minimo, valor_maximo, resultado, numero_intento, fecha)
+VALUES (1, @tr18, @tec18, 'Prueba de presión', 'Presión de descarga', 12.5, 'bar', 14.0, 18.0, 'No conforme', 2, '2026-11-13');
+BEGIN TRY
+    EXEC dbo.sp_cerrar_orden @os18, '2026-11-16', 90, 'Garantía de 90 días sobre repuestos y mano de obra.';
+    INSERT @res VALUES ('Cerrar OS-2026-0018 (con intento 2 no conforme)', 'CERRADA', '');
+END TRY
+BEGIN CATCH
+    INSERT @res VALUES ('Cerrar OS-2026-0018 (con intento 2 no conforme)', 'RECHAZADA', ERROR_MESSAGE());
+END CATCH;
+IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+
 SELECT * FROM @res;
 ```
 
@@ -3730,6 +3783,8 @@ SELECT * FROM @res;
 | `llamada` | `resultado` | `detalle` |
 | :--- | :--- | :--- |
 | Cerrar OS-2026-0021 | RECHAZADA | No se puede cerrar la orden: trabajos sin terminar; informe sin conformidad del cliente; observaciones SSOMA abiertas; saldo pendiente de 1333.40; |
+| Cerrar OS-2026-0018 (último intento conforme) | CERRADA | cierre permitido; el intento 2 conforme prevalece sobre el 1 |
+| Cerrar OS-2026-0018 (con intento 2 no conforme) | RECHAZADA | No se puede cerrar la orden: pruebas técnicas no conformes; |
 
 ##### Q20. Función escalar `fn_saldo_orden`
 
