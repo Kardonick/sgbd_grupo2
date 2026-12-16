@@ -69,6 +69,7 @@ Lima, diciembre de 2026
 | 1.22 | 14/12/2026 | Dair David Ramos Jacay | Áreas de desarrollo y plan de crecimiento de Dair David Ramos Jacay en el Student Outcome 7.c2, y actualización de 7.c1 con la normalización del modelo relacional (1FN–3FN). |
 | 1.23 | 15/12/2026 | Franz Pool Nuñez Villazana | Diagrama `dgm_bd_keel` de la base en SQL Server Management Studio, con las 26 tablas ordenadas por módulo (4.2.1). |
 | 1.24 | 15/12/2026 | Lenin Giomar Castro Aguirre | Carga de MongoDB, resultados de V2 y V3, espacio y comparación con SQL Server (4.4.4). |
+| 1.25 | 15/12/2026 | Roy Farid Puris Ricaldi | Recomendación 4 actualizada tras la prueba de volumen y nueva presentación del TF1 con el reparto de láminas por expositor. |
 
 *Cada fila lleva un solo autor. Agregar una fila por cada versión relevante (secciones nuevas, correcciones por retroalimentación del docente, etc.).*
 
@@ -4487,7 +4488,7 @@ Consultar las [mediciones de SQL Server](evidencias/mediciones_volumen_sql.txt),
 1. **Llevar los procedimientos a la API de Keel.** Las pantallas de registro de solicitudes, avances, salidas de almacén y cierre deberían llamar a los procedimientos almacenados en lugar de escribir directamente en las tablas, para que las validaciones sean las mismas en web y móvil.
 2. **Desplegar MongoDB como réplica.** El servidor de desarrollo es *standalone* y no admite transacciones de varios documentos; en producción conviene un *replica set* para tener transacciones, alta disponibilidad y *change streams* que sincronicen ambas bases.
 3. **Automatizar la sincronización SQL → MongoDB.** Hoy los documentos se cargan por script. En producción, el cierre de un trabajo o la emisión de un informe deberían generar el documento correspondiente desde la aplicación o desde una cola de eventos.
-4. **Medir el rendimiento con volumen.** Antes del piloto, comparar rangos de fechas amplios y selectivos con datos representativos de cada inquilino. Medir también el costo de mantener el índice del historial durante actualizaciones por lotes.
+4. **Repetir la prueba de volumen en un servidor dedicado.** La prueba de la sección 4.4.4 (333.000 filas y 100.000 documentos) se hizo en equipos personales y mostró variaciones entre ejecuciones. Antes del piloto conviene repetirla en un servidor dedicado, con rangos de fechas amplios y selectivos por inquilino, y medir el costo de mantener los índices durante actualizaciones por lotes.
 5. **Respaldo y auditoría.** Definir copias programadas de ambas bases y registrar quién modifica pagos, cierres y movimientos de almacén, que son las operaciones con impacto económico.
 
 ## Video About-the-Team
