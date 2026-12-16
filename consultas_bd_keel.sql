@@ -30,7 +30,7 @@ GO
 
 -- ----------------------------------------------------------------------------
 -- C1. Objetos del esquema
--- Esperado: 26 tablas, 72 FK, 64 CHECK, 14 UNIQUE, 28 índices ix_*, 4 triggers
+-- Esperado: 26 tablas, 72 FK, 66 CHECK, 14 UNIQUE, 28 índices ix_*, 4 triggers
 -- y 1 política RLS.
 -- ----------------------------------------------------------------------------
 PRINT '== C1. Objetos del esquema';
@@ -372,6 +372,11 @@ SET @s = N'INSERT dbo.movimiento_almacen (id_tenant,id_articulo,id_trabajo,id_em
            VALUES (1,' + CAST(@mano AS NVARCHAR) + N',' + CAST(@trab AS NVARCHAR) + N',' + CAST(@alm AS NVARCHAR) + N',' + CAST(@tec AS NVARCHAR) + N',''Prestamo'',1)';
 EXEC #registrar 'N10', 'Préstamo sin fecha prevista de devolución', 'RECHAZADA', @s;
 
+-- N14 (RN31). Prueba con valor fuera de rango marcada como Conforme
+SET @s = N'INSERT dbo.prueba (id_tenant,id_trabajo,id_empleado,tipo_prueba,parametro,valor_medido,unidad,valor_minimo,valor_maximo,resultado,numero_intento,fecha)
+           VALUES (1,' + CAST(@trab AS NVARCHAR) + N',' + CAST(@tec AS NVARCHAR) + N',''Prueba de temperatura'',''Temperatura de bodega'',1.5,''°C'',-2.0,-0.5,''Conforme'',1,''2026-11-12'')';
+EXEC #registrar 'N14', 'Prueba con valor fuera de rango marcada como Conforme', 'RECHAZADA', @s;
+
 -- N17–N19 (RN13): rechazar una aprobación incompleta y que se borre un dato obligatorio.
 SET @s = N'UPDATE dbo.cotizacion
            SET estado = ''Aprobada'', fecha_aprobacion = NULL, id_representante_aprueba = NULL
@@ -418,6 +423,8 @@ ORDER BY LEN(codigo), codigo;
 -- trigger / predicado RLS cuando el error no es 547.
 SELECT codigo, LEFT(caso, 80) AS caso, esperado, obtenido,
        CASE WHEN esperado <> obtenido THEN 'FALLA'
+            WHEN codigo = 'N14'
+                 AND (error <> 547 OR mensaje NOT LIKE '%chk_prueba_resultado_rango%') THEN 'FALLA'
             WHEN codigo IN ('N17', 'N18', 'N19')
                  AND (error <> 547 OR mensaje NOT LIKE '%chk_cotizacion_aprobacion%') THEN 'FALLA'
             ELSE 'OK' END AS verificacion,
