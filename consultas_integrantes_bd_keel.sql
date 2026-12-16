@@ -431,9 +431,10 @@ GO
 
 -- ----------------------------------------------------------------------------
 -- Q19 (procedimiento). sp_cerrar_orden: cierra la orden solo si todos los
--- trabajos están terminados, el informe tiene conformidad, no hay controles
--- SSOMA abiertos y el saldo es cero; calcula el fin de la garantía. Devuelve
--- en un solo mensaje todos los motivos que impiden el cierre.
+-- trabajos están terminados, el último intento de cada prueba técnica es
+-- conforme, el informe tiene conformidad, no hay controles SSOMA abiertos y
+-- el saldo es cero; calcula el fin de la garantía. Devuelve en un solo
+-- mensaje todos los motivos que impiden el cierre.
 -- ----------------------------------------------------------------------------
 CREATE OR ALTER PROCEDURE dbo.sp_cerrar_orden
     @id_orden INT,
@@ -450,6 +451,21 @@ BEGIN
         THROW 50501, 'La orden no existe para este inquilino.', 1;
     IF EXISTS (SELECT 1 FROM dbo.trabajo WHERE id_orden = @id_orden AND estado <> 'Terminado')
         SET @motivos += N' trabajos sin terminar;';
+    IF EXISTS (
+        SELECT 1
+        FROM (
+            SELECT p.resultado,
+                   ROW_NUMBER() OVER (
+                       PARTITION BY p.id_trabajo, p.tipo_prueba, p.parametro
+                       ORDER BY p.numero_intento DESC, p.id_prueba DESC
+                   ) AS rn
+            FROM dbo.prueba p
+            JOIN dbo.trabajo t ON t.id_trabajo = p.id_trabajo
+            WHERE t.id_orden = @id_orden
+        ) ult
+        WHERE ult.rn = 1 AND ult.resultado = 'No conforme'
+    )
+        SET @motivos += N' pruebas técnicas no conformes;';
     IF NOT EXISTS (SELECT 1 FROM dbo.informe_tecnico WHERE id_orden = @id_orden AND estado_conformidad = 'Conforme')
         SET @motivos += N' informe sin conformidad del cliente;';
     IF EXISTS (SELECT 1 FROM dbo.observacion_ssoma WHERE id_orden = @id_orden AND estado = 'Abierta')
