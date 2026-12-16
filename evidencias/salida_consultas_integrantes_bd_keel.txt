@@ -116,6 +116,8 @@ OS-2026-0018|Pesquera Diamante S.A.|Cerrada|5770.20|.00|.00
 llamada|resultado|detalle
 -------|---------|-------
 Cerrar OS-2026-0021|RECHAZADA|No se puede cerrar la orden: trabajos sin terminar; informe sin conformidad del cliente; observaciones SSOMA abiertas; saldo pendiente de 1333.40;
+Cerrar OS-2026-0018 (último intento conforme)|CERRADA|cierre permitido; el intento 2 conforme prevalece sobre el 1
+Cerrar OS-2026-0018 (con intento 2 no conforme)|RECHAZADA|No se puede cerrar la orden: pruebas técnicas no conformes;
 == Q20. fn_saldo_orden (Ramos)
 momento|saldo
 -------|-----

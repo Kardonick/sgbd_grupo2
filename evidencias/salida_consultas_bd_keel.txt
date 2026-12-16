@@ -2,11 +2,11 @@ Changed database context to 'BD_Keel'.
 == C0. Equipo e instancia
 equipo|servidor_instancia|instancia|host_cliente|usuario|base_datos|edicion|version|fecha_hora_ejecucion
 ------|------------------|---------|------------|-------|----------|-------|-------|--------------------
-7b18ba4af917|7b18ba4af917|NULL|7b18ba4af917|sa|BD_Keel|Enterprise Developer Edition (64-bit)|17.0.5075.4|2026-12-16 17:30:40
+LAPTOP-G9UDP0V2|LAPTOP-G9UDP0V2|NULL|LAPTOP-G9UDP0V2|LAPTOP-G9UDP0V2\dair1|BD_Keel|Standard Developer Edition (64-bit)|17.0.1000.7|2026-12-16 12:52:53
 == C1. Objetos del esquema
 tablas|claves_foraneas|restricciones_check|restricciones_unique|indices_no_agrupados|triggers|politicas_rls
 ------|---------------|-------------------|--------------------|--------------------|--------|-------------
-26|72|64|14|28|4|1
+26|72|66|14|28|4|1
 == C2. Filas por tabla
 tabla|filas
 -----|-----
@@ -135,6 +135,7 @@ N10|The INSERT statement conflicted with the CHECK constraint "chk_mov_prestamo_
 N11|No se puede cerrar la orden: los pagos verificados no cubren el total aprobado.
 N12|The INSERT statement conflicted with the FOREIGN KEY constraint "fk_solicitud_cliente". The conflict occurred in database "BD_Keel", table "dbo.cliente".
 N13|The attempted operation failed because the target object 'BD_Keel.dbo.empleado' has a block predicate that conflicts with this operation. If the operation is performed on a view, the block predicate might be enforced on the underlying table. Modify the operation to target only the rows that are allowed by the block predicate.
+N14|The INSERT statement conflicted with the CHECK constraint "chk_prueba_resultado_rango". The conflict occurred in database "BD_Keel", table "dbo.prueba".
 N17|The UPDATE statement conflicted with the CHECK constraint "chk_cotizacion_aprobacion". The conflict occurred in database "BD_Keel", table "dbo.cotizacion".
 N18|The UPDATE statement conflicted with the CHECK constraint "chk_cotizacion_aprobacion". The conflict occurred in database "BD_Keel", table "dbo.cotizacion".
 N19|The UPDATE statement conflicted with the CHECK constraint "chk_cotizacion_aprobacion". The conflict occurred in database "BD_Keel", table "dbo.cotizacion".
@@ -156,6 +157,7 @@ N10|Préstamo sin fecha prevista de devolución|RECHAZADA|RECHAZADA|OK|547|chk_m
 N11|Cerrar una orden sin pagos verificados|RECHAZADA|RECHAZADA|OK|50000|trigger (RAISERROR)
 N12|Solicitud del inquilino 2 con cliente, representante y nave del inquilino 1|RECHAZADA|RECHAZADA|OK|547|fk_solicitud_cliente
 N13|Sesión del inquilino 2 insertando un empleado del inquilino 1|RECHAZADA|RECHAZADA|OK|33504|RLS: predicado BLOCK
+N14|Prueba con valor fuera de rango marcada como Conforme|RECHAZADA|RECHAZADA|OK|547|chk_prueba_resultado_rango
 N17|Aprobar cotización sin fecha ni representante|RECHAZADA|RECHAZADA|OK|547|chk_cotizacion_aprobacion
 N18|Eliminar la fecha de una cotización aprobada|RECHAZADA|RECHAZADA|OK|547|chk_cotizacion_aprobacion
 N19|Eliminar el representante de una cotización aprobada|RECHAZADA|RECHAZADA|OK|547|chk_cotizacion_aprobacion

@@ -701,7 +701,12 @@ CREATE TABLE dbo.prueba (
     CONSTRAINT fk_prueba_empleado FOREIGN KEY (id_empleado)
         REFERENCES dbo.empleado(id_empleado) ON DELETE NO ACTION ON UPDATE CASCADE,
     CONSTRAINT chk_prueba_resultado CHECK (resultado IN ('Conforme', 'No conforme')),
-    CONSTRAINT chk_prueba_intento CHECK (numero_intento >= 1)
+    CONSTRAINT chk_prueba_intento CHECK (numero_intento >= 1),
+    CONSTRAINT chk_prueba_rango CHECK (valor_minimo <= valor_maximo),
+    CONSTRAINT chk_prueba_resultado_rango CHECK (
+        (resultado = 'Conforme' AND valor_medido BETWEEN valor_minimo AND valor_maximo)
+        OR (resultado = 'No conforme' AND (valor_medido < valor_minimo OR valor_medido > valor_maximo))
+    )
 );
 GO
 
