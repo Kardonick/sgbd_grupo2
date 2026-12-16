@@ -273,7 +273,9 @@ CREATE TABLE dbo.cotizacion (
     CONSTRAINT chk_cotizacion_igv CHECK (igv >= 0),
     CONSTRAINT chk_cotizacion_total CHECK (total >= 0),
     CONSTRAINT chk_cotizacion_plazo CHECK (plazo_dias > 0),
-    CONSTRAINT chk_cotizacion_estado CHECK (estado IN ('Borrador', 'Enviada', 'Aprobada', 'Rechazada', 'Vencida', 'Archivada'))
+    CONSTRAINT chk_cotizacion_estado CHECK (estado IN ('Borrador', 'Enviada', 'Aprobada', 'Rechazada', 'Vencida', 'Archivada')),
+    CONSTRAINT chk_cotizacion_aprobacion CHECK (
+        estado <> 'Aprobada' OR (fecha_aprobacion IS NOT NULL AND id_representante_aprueba IS NOT NULL))
 );
 GO
 
