@@ -72,6 +72,7 @@ Lima, diciembre de 2026
 | 1.25 | 15/12/2026 | Roy Farid Puris Ricaldi | Recomendación 4 actualizada tras la prueba de volumen y nueva presentación del TF1 con el reparto de láminas por expositor. |
 | 1.26 | 16/12/2026 | Roy Farid Puris Ricaldi | Reglas de negocio y su implementación (2.2.1): 39 reglas con el mecanismo de la base que las hace cumplir y la prueba que lo demuestra. |
 | 1.27 | 16/12/2026 | Lenin Giomar Castro Aguirre | Validación de la aprobación de cotizaciones (RN13) y prueba de crecimiento ×100, ×1000 y estrés en SQL Server y MongoDB (4.4.4). |
+| 1.28 | 16/12/2026 | Lenin Giomar Castro Aguirre | Evidencias visuales y planes reales del escenario de estrés, análisis por bloque de carga y nueva ejecución de consultas sobre BD_Keel. |
 
 *Cada fila lleva un solo autor. Agregar una fila por cada versión relevante (secciones nuevas, correcciones por retroalimentación del docente, etc.).*
 
@@ -3928,7 +3929,7 @@ Compara `detalle_compra.cantidad_recibida` con la suma de los movimientos `Ingre
 
 #### Pruebas negativas de integridad
 
-Cada caso se ejecuta dentro de una transacción que siempre se revierte, de modo que el script no altera los datos. N1 y N3 son los dos casos que la evaluación parcial mostró como aceptados; ahora el motor los rechaza. P1–P3 son controles positivos para comprobar que las reglas no bloquean operaciones válidas.
+Cada caso se ejecuta dentro de una transacción que siempre se revierte, de modo que el script no altera los datos. N1 y N3 son los dos casos que la evaluación parcial mostró como aceptados; ahora el motor los rechaza. P1–P3 son controles positivos para comprobar que las reglas no bloquean operaciones válidas. La numeración deja N14–N16 disponibles para las pruebas de cierre de órdenes (#64) y de cotización aprobada antes de abrir una orden (#70).
 
 | `codigo` | `caso` | `esperado` | `obtenido` | `verificacion` | `error` | `regla que actuó` |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -4441,7 +4442,7 @@ Las cargas usan los mismos identificadores `100000 + n` para enlazar los documen
 
 - **V2. Historial de inspecciones de la embarcación 100001.** Ambos motores devuelven las mismas 30 inspecciones, con el ID, la fecha, la solicitud y las observaciones. En SQL Server se unen las tablas `solicitud` e `inspeccion`. MongoDB filtra sobre la embarcación embebida en `inspecciones_tecnicas`.
 - **V3. Avance de la orden 100001.** Ambos motores devuelven los mismos tres trabajos y sus seis avances, con el estado, el número de avances, el porcentaje máximo y la fecha del último reporte. SQL Server une `trabajo` y `avance_trabajo`. MongoDB agrupa los avances de las tres bitácoras de la orden.
-- **Cómo se midió.** Los motores se ejecutaron en Docker Desktop sobre Windows, en el mismo equipo con un AMD Ryzen 7 7435HS y 23,7 GiB de RAM. Usamos SQL Server 2025 (17.0.5075.4) y MongoDB 8.0.40. Se calentó la caché y se tomó la mediana de cinco ejecuciones. SQL Server reporta páginas lógicas de 8 KiB con `STATISTICS IO` y sus operadores con el plan real. MongoDB reporta documentos y claves examinados y el plan de `explain("executionStats")`. Forzamos el recorrido completo y el acceso por los índices existentes sin cambiar los datos ni eliminar los índices.
+- **Cómo se midió.** Los motores se ejecutaron en Docker Desktop sobre Windows, en el mismo equipo con un AMD Ryzen 7 7435HS y 23,7 GiB de RAM. Usamos SQL Server 2025 (17.0.5075.4) y MongoDB 8.0.40 para la prueba de crecimiento. Las demás pruebas de MongoDB del informe se documentaron con la versión 9.0.8. Se calentó la caché y se tomó la mediana de cinco ejecuciones. SQL Server reporta páginas lógicas de 8 KiB con `STATISTICS IO` y sus operadores con el plan real. MongoDB reporta documentos y claves examinados y el plan de `explain("executionStats")`. Forzamos el recorrido completo y el acceso por los índices existentes sin cambiar los datos ni eliminar los índices.
 - **Alcance de los tiempos.** Usamos el tiempo de la ejecución SQL y el tiempo reportado por `executionStats` en MongoDB. Un 0 ms representa una medición por debajo de la resolución observada. Las páginas, los documentos y las claves son unidades propias de cada motor.
 
 #### Resultados por nivel
@@ -4479,6 +4480,55 @@ Las flechas muestran el cambio de recorrido completo a acceso indexado. En SQL S
 
 
 SQL Server inserta por conjuntos y ejecuta una transacción con las claves, los triggers y RLS activos. MongoDB acumula el tiempo de insertar lotes de hasta 5.000 documentos con validación `strict/error`. El espacio se midió con `sp_spaceused` sobre 14 tablas y con `stats()` sobre tres colecciones, en ambos casos incluyendo la carga base. `storageSize` refleja la compresión de los datos MongoDB. Los cronómetros y las estructuras medidas tienen alcances distintos, por lo que sirven para estudiar cómo crece el costo de cada implementación.
+
+##### Carga por bloques en SQL Server (estrés)
+
+| Bloque | Filas insertadas | Tiempo (ms) | Filas por segundo |
+| --- | ---: | ---: | ---: |
+| cliente | 300 | 8 | 37.500 |
+| representante | 600 | 9 | 66.667 |
+| embarcacion | 1.000 | 20 | 50.000 |
+| empleado | 100 | 0 | — |
+| equipo | 1.000 | 8 | 125.000 |
+| solicitud | 30.000 | 622 | 48.232 |
+| inspeccion | 30.000 | 255 | 117.647 |
+| cotizacion + historial (trigger) | 20.000 | 768 | 26.042 |
+| detalle_cotizacion | 40.000 | 243 | 164.609 |
+| orden_servicio (trigger de cierre) | 20.000 | 519 | 38.536 |
+| trabajo | 50.000 | 680 | 73.529 |
+| avance_trabajo | 100.000 | 1.035 | 96.618 |
+| informe_tecnico | 20.000 | 210 | 95.238 |
+| **Total de la transacción** | **313.000 directas + 20.000 del trigger** | **4.381** | **71.445 directas/s** |
+
+La carga usa `INSERT … SELECT` con `GENERATE_SERIES` para procesar cada bloque por conjuntos. Las claves foráneas, las restricciones `CHECK`, RLS y los triggers siguen activos. El bloque de cotizaciones insertó 20.000 filas en 768 ms y el de detalle insertó 40.000 en 243 ms. Las cotizaciones actualizan sus índices, validan referencias y la aprobación, y disparan la escritura de 20.000 eventos en el historial. Las tasas describen el costo observado de cada bloque completo. Para aislar cuánto aporta cada restricción o el trigger haría falta una medición específica.
+
+El bloque de empleados quedó por debajo de la resolución del cronómetro, por lo que no se calculó su tasa. Los tiempos de la primera prueba de estrés variaron entre corridas y equipos. Los 4.381 ms de esta tabla corresponden a la corrida archivada con el esquema y la carga vigentes. Los tiempos de las primeras corridas se conservan como antecedentes.
+
+#### Evidencias visuales del nivel de estrés
+
+Las imágenes de SQL Server se generaron a partir de los planes reales y los mensajes de `STATISTICS IO`. Los archivos de plan se pueden abrir en SSMS. Las imágenes de MongoDB reproducen la salida de `explain("executionStats")` en `mongosh`.
+
+<p align="center"><img src="evidencias/captura_crecimiento_estres_sql_v2_sin_indice.png" alt="SQL Server V2 sin índice en estrés" width="100%"></p>
+
+*V2 en SQL Server, sin índice. [Plan real para SSMS](evidencias/plan_crecimiento_estres_v2_sin_indice.sqlplan).*
+
+<p align="center"><img src="evidencias/captura_crecimiento_estres_sql_v2_con_indice.png" alt="SQL Server V2 con índice en estrés" width="100%"></p>
+
+*V2 en SQL Server, con índice. [Plan real para SSMS](evidencias/plan_crecimiento_estres_v2_con_indice.sqlplan).*
+
+<p align="center"><img src="evidencias/captura_crecimiento_estres_nosql_v2.png" alt="MongoDB V2 sin índice y con índice en estrés" width="100%"></p>
+
+<p align="center"><img src="evidencias/captura_crecimiento_estres_sql_v3_sin_indice.png" alt="SQL Server V3 sin índice en estrés" width="100%"></p>
+
+*V3 en SQL Server, sin índice. [Plan real para SSMS](evidencias/plan_crecimiento_estres_v3_sin_indice.sqlplan).*
+
+<p align="center"><img src="evidencias/captura_crecimiento_estres_sql_v3_con_indice.png" alt="SQL Server V3 con índice en estrés" width="100%"></p>
+
+*V3 en SQL Server, con índice. [Plan real para SSMS](evidencias/plan_crecimiento_estres_v3_con_indice.sqlplan).*
+
+<p align="center"><img src="evidencias/captura_crecimiento_estres_nosql_v3.png" alt="MongoDB V3 sin índice y con índice en estrés" width="100%"></p>
+
+<p align="center"><img src="evidencias/captura_crecimiento_estres_carga.png" alt="Conteos de la carga de estrés por tabla y colección" width="100%"></p>
 
 #### Cómo responde Keel al crecimiento
 
