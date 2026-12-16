@@ -3831,7 +3831,7 @@ SELECT * FROM @res;
 
 <p align="center"><img src="evidencias/captura_09_consultas_sql_ramos.png" alt="Ejecución de las consultas Q16 a Q20" width="100%"></p>
 
-*Figura: ejecución de Q16 a Q20 en el equipo `Len`, dibujada a partir de la salida real de `sqlcmd`.*
+*Figura: ejecución de Q16 a Q20 en el equipo `LAPTOP-G9UDP0V2` mediante `sqlcmd`, incluyendo los tres casos de `sp_cerrar_orden`.*
 
 #### Objetos programables creados
 
@@ -4012,7 +4012,7 @@ Cada caso se ejecuta dentro de una transacción que siempre se revierte, de modo
 
 <p align="center"><img src="evidencias/captura_02_pruebas_integridad.png" alt="Resumen de pruebas de integridad" width="100%"></p>
 
-*Figura: salida de consola de las pruebas de integridad iniciales. Las pruebas N14 y N17–N19 se incluyen en la [salida actualizada](evidencias/salida_consultas_bd_keel.txt).*
+*Figura: salida real de consola en `LAPTOP-G9UDP0V2` con las 20 pruebas de integridad (`P1–P3`, `N1–N14` y `N17–N19`) en `OK`; el detalle completo está en la [salida actualizada](evidencias/salida_consultas_bd_keel.txt).*
 
 #### Inventario en tabla dinámica
 
