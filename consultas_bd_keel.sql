@@ -30,7 +30,7 @@ GO
 
 -- ----------------------------------------------------------------------------
 -- C1. Objetos del esquema
--- Esperado: 26 tablas, 72 FK, 63 CHECK, 14 UNIQUE, 28 índices ix_*, 4 triggers
+-- Esperado: 26 tablas, 72 FK, 64 CHECK, 14 UNIQUE, 28 índices ix_*, 4 triggers
 -- y 1 política RLS.
 -- ----------------------------------------------------------------------------
 PRINT '== C1. Objetos del esquema';
@@ -371,6 +371,24 @@ EXEC #registrar 'N9', 'Salida de 5 válvulas con stock de 1', 'RECHAZADA', @s;
 SET @s = N'INSERT dbo.movimiento_almacen (id_tenant,id_articulo,id_trabajo,id_empleado_entrega,id_empleado_recibe,tipo,cantidad)
            VALUES (1,' + CAST(@mano AS NVARCHAR) + N',' + CAST(@trab AS NVARCHAR) + N',' + CAST(@alm AS NVARCHAR) + N',' + CAST(@tec AS NVARCHAR) + N',''Prestamo'',1)';
 EXEC #registrar 'N10', 'Préstamo sin fecha prevista de devolución', 'RECHAZADA', @s;
+
+-- N17–N19 (RN13): rechazar una aprobación incompleta y que se borre un dato obligatorio.
+SET @s = N'UPDATE dbo.cotizacion
+           SET estado = ''Aprobada'', fecha_aprobacion = NULL, id_representante_aprueba = NULL
+           WHERE numero = ''COT-2026-0041'' AND version = 1;
+           IF @@ROWCOUNT <> 1 THROW 50610, N''Falta la cotización de prueba.'', 1;';
+EXEC #registrar 'N17', 'Aprobar cotización sin fecha ni representante', 'RECHAZADA', @s;
+
+SET @s = N'UPDATE dbo.cotizacion SET fecha_aprobacion = NULL
+           WHERE numero = ''COT-2026-0041'' AND version = 2 AND estado = ''Aprobada'';
+           IF @@ROWCOUNT <> 1 THROW 50610, N''Falta la cotización de prueba.'', 1;';
+EXEC #registrar 'N18', 'Eliminar la fecha de una cotización aprobada', 'RECHAZADA', @s;
+
+SET @s = N'UPDATE dbo.cotizacion SET id_representante_aprueba = NULL
+           WHERE numero = ''COT-2026-0041'' AND version = 2 AND estado = ''Aprobada'';
+           IF @@ROWCOUNT <> 1 THROW 50610, N''Falta la cotización de prueba.'', 1;';
+EXEC #registrar 'N19', 'Eliminar el representante de una cotización aprobada', 'RECHAZADA', @s;
+
 GO
 
 -- Pruebas como inquilino 2
@@ -399,7 +417,10 @@ ORDER BY LEN(codigo), codigo;
 -- Resumen: la regla que actuó es la restricción citada en el error, o el
 -- trigger / predicado RLS cuando el error no es 547.
 SELECT codigo, LEFT(caso, 80) AS caso, esperado, obtenido,
-       CASE WHEN esperado = obtenido THEN 'OK' ELSE 'FALLA' END AS verificacion,
+       CASE WHEN esperado <> obtenido THEN 'FALLA'
+            WHEN codigo IN ('N17', 'N18', 'N19')
+                 AND (error <> 547 OR mensaje NOT LIKE '%chk_cotizacion_aprobacion%') THEN 'FALLA'
+            ELSE 'OK' END AS verificacion,
        error,
        CASE WHEN error = 547 THEN SUBSTRING(mensaje, CHARINDEX('"', mensaje) + 1,
                                             CHARINDEX('"', mensaje, CHARINDEX('"', mensaje) + 1) - CHARINDEX('"', mensaje) - 1)
