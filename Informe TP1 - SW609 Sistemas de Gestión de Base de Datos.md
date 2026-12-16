@@ -4015,7 +4015,7 @@ Cada caso se ejecuta dentro de una transacción que siempre se revierte, de modo
 
 <p align="center"><img src="evidencias/captura_02_pruebas_integridad.png" alt="Resumen de pruebas de integridad" width="100%"></p>
 
-*Figura: salida real de consola en `LAPTOP-G9UDP0V2` con las 20 pruebas de integridad (`P1–P3`, `N1–N14` y `N17–N19`) en `OK`. N20 y N21 (RN14) se agregaron después; la [salida actualizada](evidencias/salida_consultas_bd_keel.txt) tiene las 22 pruebas en `OK`.*
+*Figura: salida real de consola en `Franz_lenovo` con las 22 pruebas de integridad (`P1–P3` y `N1–N19`) en `OK`; el detalle completo está en la [salida actualizada](evidencias/salida_consultas_bd_keel.txt).*
 
 #### Inventario en tabla dinámica
 
