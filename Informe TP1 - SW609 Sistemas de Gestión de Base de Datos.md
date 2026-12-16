@@ -73,6 +73,7 @@ Lima, diciembre de 2026
 | 1.26 | 16/12/2026 | Roy Farid Puris Ricaldi | Reglas de negocio y su implementación (2.2.1): 39 reglas con el mecanismo de la base que las hace cumplir y la prueba que lo demuestra. |
 | 1.27 | 16/12/2026 | Lenin Giomar Castro Aguirre | Validación de la aprobación de cotizaciones (RN13) y prueba de crecimiento ×100, ×1000 y estrés en SQL Server y MongoDB (4.4.4). |
 | 1.28 | 16/12/2026 | Lenin Giomar Castro Aguirre | Evidencias visuales y planes reales del escenario de estrés, análisis por bloque de carga y nueva ejecución de consultas sobre BD_Keel. |
+| 1.29 | 16/12/2026 | Dair David Ramos Jacay | Validación de pruebas técnicas en `sp_cerrar_orden` (RN37, HU25), restricciones de rango en `prueba` (RN31, HU20), prueba N14 y actualización de Q19 y la tabla 2.2.1. |
 
 *Cada fila lleva un solo autor. Agregar una fila por cada versión relevante (secciones nuevas, correcciones por retroalimentación del docente, etc.).*
 
