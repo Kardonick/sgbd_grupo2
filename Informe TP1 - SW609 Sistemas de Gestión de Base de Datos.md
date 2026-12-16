@@ -2624,7 +2624,7 @@ Los scripts de ambas bases están en la raíz del repositorio y se ejecutan en e
 
 | Orden | Script | Contenido |
 | :---: | :--- | :--- |
-| 1 | `create_bd_keel.sql` | DDL: base `BD_Keel`, 26 tablas, 72 claves foráneas, 64 restricciones `CHECK`, 14 `UNIQUE`, 28 índices no agrupados `ix_*`, 4 triggers y la política RLS. Recrea la base desde cero. |
+| 1 | `create_bd_keel.sql` | DDL: base `BD_Keel`, 26 tablas, 72 claves foráneas, 66 restricciones `CHECK`, 14 `UNIQUE`, 28 índices no agrupados `ix_*`, 4 triggers y la política RLS. Recrea la base desde cero. |
 | 2 | `carga_datos_bd_keel.sql` | DML: dos reparaciones del inquilino 1 (una cerrada y otra en curso) y una orden abierta del inquilino 2. Se ejecuta en una sola transacción; si algo falla no queda nada a medias. |
 | 3 | `consultas_bd_keel.sql` | Consultas de verificación del escenario (C0–C12) y pruebas negativas de integridad. No modifica datos. |
 | 4 | `consultas_integrantes_bd_keel.sql` | Las 20 consultas de la sección 4.4.1: 10 consultas, 6 procedimientos almacenados y 4 funciones, cinco elementos por integrante. Las demostraciones que modifican datos se revierten. |
@@ -2640,7 +2640,7 @@ sqlcmd -S .\SQLEXPRESS -E -W -s "|" -i consultas_integrantes_bd_keel.sql
 
 `tr_cotizacion_historial` registra el estado inicial y cada transición posterior. El historial guarda el usuario de SQL Server y la fecha del cambio. La clave foránea compuesta (`id_tenant`, `id_cotizacion`) vincula cada evento con una cotización de su propio inquilino. La misma política RLS filtra lecturas y bloquea escrituras de otros inquilinos.
 
-La carga produce ocho eventos en Frio Marino y uno en Costa Norte. La prueba P3 verifica las transiciones del escenario, modifica dos cotizaciones en una sola sentencia y comprueba que editar solo las condiciones no agrega eventos. Las 19 pruebas de integridad devuelven `OK` en la [salida de verificación](evidencias/salida_consultas_bd_keel.txt).
+La carga produce ocho eventos en Frio Marino y uno en Costa Norte. La prueba P3 verifica las transiciones del escenario, modifica dos cotizaciones en una sola sentencia y comprueba que editar solo las condiciones no agrega eventos. Las 20 pruebas de integridad devuelven `OK` en la [salida de verificación](evidencias/salida_consultas_bd_keel.txt).
 
 Se comparó el mismo `UPDATE` de una cotización con el trigger desactivado y activado antes de agregar el índice del historial. Cada actualización se revirtió. Para medir la consulta, se agregaron temporalmente 3.000 cotizaciones al escenario y se produjeron tres eventos por cada una. Sobre esos 9.009 eventos se buscó el historial de una cotización y se ordenó por fecha e identificador.
 
@@ -3984,7 +3984,7 @@ Compara `detalle_compra.cantidad_recibida` con la suma de los movimientos `Ingre
 
 #### Pruebas negativas de integridad
 
-Cada caso se ejecuta dentro de una transacción que siempre se revierte, de modo que el script no altera los datos. N1 y N3 son los dos casos que la evaluación parcial mostró como aceptados; ahora el motor los rechaza. P1–P3 son controles positivos para comprobar que las reglas no bloquean operaciones válidas. La numeración deja N14–N16 disponibles para las pruebas de cierre de órdenes (#64) y de cotización aprobada antes de abrir una orden (#70).
+Cada caso se ejecuta dentro de una transacción que siempre se revierte, de modo que el script no altera los datos. N1 y N3 son los dos casos que la evaluación parcial mostró como aceptados; ahora el motor los rechaza. P1–P3 son controles positivos para comprobar que las reglas no bloquean operaciones válidas. La numeración deja N15–N16 disponibles para la prueba de cotización aprobada antes de abrir una orden (#70).
 
 | `codigo` | `caso` | `esperado` | `obtenido` | `verificacion` | `error` | `regla que actuó` |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -4004,13 +4004,14 @@ Cada caso se ejecuta dentro de una transacción que siempre se revierte, de modo
 | N11 | Cerrar una orden sin pagos verificados | RECHAZADA | RECHAZADA | OK | 50000 | trigger (RAISERROR) |
 | N12 | Solicitud del inquilino 2 con cliente, representante y nave del inquilino 1 | RECHAZADA | RECHAZADA | OK | 547 | fk_solicitud_cliente |
 | N13 | Sesión del inquilino 2 insertando un empleado del inquilino 1 | RECHAZADA | RECHAZADA | OK | 33504 | RLS: predicado BLOCK |
+| N14 | Prueba con valor fuera de rango marcada como Conforme | RECHAZADA | RECHAZADA | OK | 547 | chk_prueba_resultado_rango |
 | N17 | Aprobar cotización sin fecha ni representante | RECHAZADA | RECHAZADA | OK | 547 | chk_cotizacion_aprobacion |
 | N18 | Eliminar la fecha de una cotización aprobada | RECHAZADA | RECHAZADA | OK | 547 | chk_cotizacion_aprobacion |
 | N19 | Eliminar el representante de una cotización aprobada | RECHAZADA | RECHAZADA | OK | 547 | chk_cotizacion_aprobacion |
 
 <p align="center"><img src="evidencias/captura_02_pruebas_integridad.png" alt="Resumen de pruebas de integridad" width="100%"></p>
 
-*Figura: salida de consola de las pruebas de integridad iniciales. Las pruebas N17–N19 de aprobación se incluyen en la [salida actualizada](evidencias/salida_consultas_bd_keel.txt).*
+*Figura: salida de consola de las pruebas de integridad iniciales. Las pruebas N14 y N17–N19 se incluyen en la [salida actualizada](evidencias/salida_consultas_bd_keel.txt).*
 
 #### Inventario en tabla dinámica
 
