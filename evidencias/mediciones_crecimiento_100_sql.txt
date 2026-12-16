@@ -1,0 +1,594 @@
+Changed database context to 'BD_Keel_Crec_9l6dp0w1_100'.
+== Nivel de volumen: 100
+== V1. Tiempo de carga por bloque
+bloque|filas|ms|filas_por_segundo
+------|-----|--|-----------------
+cliente|12|0|NULL
+representante|25|0|NULL
+embarcacion|41|0|NULL
+empleado|11|4|2750
+equipo|41|0|NULL
+solicitud|1234|29|42552
+inspeccion|1234|12|102833
+cotizacion + historial (trigger)|823|50|16460
+detalle_cotizacion|1646|16|102875
+orden_servicio (trigger de cierre)|823|125|6584
+trabajo|2057|33|62333
+avance_trabajo|4114|49|83959
+informe_tecnico|823|13|63308
+== Filas del inquilino 3 por tabla
+tabla|filas
+-----|-----
+cliente|12
+representante|25
+embarcacion|41
+empleado|11
+equipo|41
+solicitud|1234
+inspeccion|1234
+cotizacion|823
+cotizacion_historial|823
+detalle_cotizacion|1646
+orden_servicio|823
+trabajo|2057
+avance_trabajo|4114
+informe_tecnico|823
+TOTAL|13707
+ms_total|filas_por_segundo_total
+--------|-----------------------
+347|37130
+Carga de volumen completada.
+
+Changed database context to 'BD_Keel_Crec_9l6dp0w1_100'.
+== V2, recorrido completo (parametro 100001)
+id_inspeccion|fecha|id_solicitud|observaciones
+-------------|-----|------------|-------------
+100030|2026-08-05|100030|Inspeccion del sistema RSW por la solicitud 100030
+100029|2026-07-16|100029|Inspeccion del sistema RSW por la solicitud 100029
+100028|2026-06-26|100028|Inspeccion del sistema RSW por la solicitud 100028
+100027|2026-06-06|100027|Inspeccion del sistema RSW por la solicitud 100027
+100026|2026-05-17|100026|Inspeccion del sistema RSW por la solicitud 100026
+100025|2026-04-27|100025|Inspeccion del sistema RSW por la solicitud 100025
+100024|2026-04-07|100024|Inspeccion del sistema RSW por la solicitud 100024
+100023|2026-03-18|100023|Inspeccion del sistema RSW por la solicitud 100023
+100022|2026-02-26|100022|Inspeccion del sistema RSW por la solicitud 100022
+100021|2026-02-06|100021|Inspeccion del sistema RSW por la solicitud 100021
+100020|2026-01-17|100020|Inspeccion del sistema RSW por la solicitud 100020
+100019|2025-12-28|100019|Inspeccion del sistema RSW por la solicitud 100019
+100018|2025-12-08|100018|Inspeccion del sistema RSW por la solicitud 100018
+100017|2025-11-18|100017|Inspeccion del sistema RSW por la solicitud 100017
+100016|2025-10-29|100016|Inspeccion del sistema RSW por la solicitud 100016
+100015|2025-10-09|100015|Inspeccion del sistema RSW por la solicitud 100015
+100014|2025-09-19|100014|Inspeccion del sistema RSW por la solicitud 100014
+100013|2025-08-30|100013|Inspeccion del sistema RSW por la solicitud 100013
+100012|2025-08-10|100012|Inspeccion del sistema RSW por la solicitud 100012
+100011|2025-07-21|100011|Inspeccion del sistema RSW por la solicitud 100011
+100010|2025-07-01|100010|Inspeccion del sistema RSW por la solicitud 100010
+100009|2025-06-11|100009|Inspeccion del sistema RSW por la solicitud 100009
+100008|2025-05-22|100008|Inspeccion del sistema RSW por la solicitud 100008
+100007|2025-05-02|100007|Inspeccion del sistema RSW por la solicitud 100007
+100006|2025-04-12|100006|Inspeccion del sistema RSW por la solicitud 100006
+100005|2025-03-23|100005|Inspeccion del sistema RSW por la solicitud 100005
+100004|2025-03-03|100004|Inspeccion del sistema RSW por la solicitud 100004
+100003|2025-02-11|100003|Inspeccion del sistema RSW por la solicitud 100003
+100002|2025-01-22|100002|Inspeccion del sistema RSW por la solicitud 100002
+100001|2025-01-02|100001|Inspeccion del sistema RSW por la solicitud 100001
+id_inspeccion|fecha|id_solicitud|observaciones
+-------------|-----|------------|-------------
+100030|2026-08-05|100030|Inspeccion del sistema RSW por la solicitud 100030
+100029|2026-07-16|100029|Inspeccion del sistema RSW por la solicitud 100029
+100028|2026-06-26|100028|Inspeccion del sistema RSW por la solicitud 100028
+100027|2026-06-06|100027|Inspeccion del sistema RSW por la solicitud 100027
+100026|2026-05-17|100026|Inspeccion del sistema RSW por la solicitud 100026
+100025|2026-04-27|100025|Inspeccion del sistema RSW por la solicitud 100025
+100024|2026-04-07|100024|Inspeccion del sistema RSW por la solicitud 100024
+100023|2026-03-18|100023|Inspeccion del sistema RSW por la solicitud 100023
+100022|2026-02-26|100022|Inspeccion del sistema RSW por la solicitud 100022
+100021|2026-02-06|100021|Inspeccion del sistema RSW por la solicitud 100021
+100020|2026-01-17|100020|Inspeccion del sistema RSW por la solicitud 100020
+100019|2025-12-28|100019|Inspeccion del sistema RSW por la solicitud 100019
+100018|2025-12-08|100018|Inspeccion del sistema RSW por la solicitud 100018
+100017|2025-11-18|100017|Inspeccion del sistema RSW por la solicitud 100017
+100016|2025-10-29|100016|Inspeccion del sistema RSW por la solicitud 100016
+100015|2025-10-09|100015|Inspeccion del sistema RSW por la solicitud 100015
+100014|2025-09-19|100014|Inspeccion del sistema RSW por la solicitud 100014
+100013|2025-08-30|100013|Inspeccion del sistema RSW por la solicitud 100013
+100012|2025-08-10|100012|Inspeccion del sistema RSW por la solicitud 100012
+100011|2025-07-21|100011|Inspeccion del sistema RSW por la solicitud 100011
+100010|2025-07-01|100010|Inspeccion del sistema RSW por la solicitud 100010
+100009|2025-06-11|100009|Inspeccion del sistema RSW por la solicitud 100009
+100008|2025-05-22|100008|Inspeccion del sistema RSW por la solicitud 100008
+100007|2025-05-02|100007|Inspeccion del sistema RSW por la solicitud 100007
+100006|2025-04-12|100006|Inspeccion del sistema RSW por la solicitud 100006
+100005|2025-03-23|100005|Inspeccion del sistema RSW por la solicitud 100005
+100004|2025-03-03|100004|Inspeccion del sistema RSW por la solicitud 100004
+100003|2025-02-11|100003|Inspeccion del sistema RSW por la solicitud 100003
+100002|2025-01-22|100002|Inspeccion del sistema RSW por la solicitud 100002
+100001|2025-01-02|100001|Inspeccion del sistema RSW por la solicitud 100001
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Workfile'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'inspeccion'. Scan count 1, logical reads 33, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'solicitud'. Scan count 1, logical reads 22, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+id_inspeccion|fecha|id_solicitud|observaciones
+-------------|-----|------------|-------------
+100030|2026-08-05|100030|Inspeccion del sistema RSW por la solicitud 100030
+100029|2026-07-16|100029|Inspeccion del sistema RSW por la solicitud 100029
+100028|2026-06-26|100028|Inspeccion del sistema RSW por la solicitud 100028
+100027|2026-06-06|100027|Inspeccion del sistema RSW por la solicitud 100027
+100026|2026-05-17|100026|Inspeccion del sistema RSW por la solicitud 100026
+100025|2026-04-27|100025|Inspeccion del sistema RSW por la solicitud 100025
+100024|2026-04-07|100024|Inspeccion del sistema RSW por la solicitud 100024
+100023|2026-03-18|100023|Inspeccion del sistema RSW por la solicitud 100023
+100022|2026-02-26|100022|Inspeccion del sistema RSW por la solicitud 100022
+100021|2026-02-06|100021|Inspeccion del sistema RSW por la solicitud 100021
+100020|2026-01-17|100020|Inspeccion del sistema RSW por la solicitud 100020
+100019|2025-12-28|100019|Inspeccion del sistema RSW por la solicitud 100019
+100018|2025-12-08|100018|Inspeccion del sistema RSW por la solicitud 100018
+100017|2025-11-18|100017|Inspeccion del sistema RSW por la solicitud 100017
+100016|2025-10-29|100016|Inspeccion del sistema RSW por la solicitud 100016
+100015|2025-10-09|100015|Inspeccion del sistema RSW por la solicitud 100015
+100014|2025-09-19|100014|Inspeccion del sistema RSW por la solicitud 100014
+100013|2025-08-30|100013|Inspeccion del sistema RSW por la solicitud 100013
+100012|2025-08-10|100012|Inspeccion del sistema RSW por la solicitud 100012
+100011|2025-07-21|100011|Inspeccion del sistema RSW por la solicitud 100011
+100010|2025-07-01|100010|Inspeccion del sistema RSW por la solicitud 100010
+100009|2025-06-11|100009|Inspeccion del sistema RSW por la solicitud 100009
+100008|2025-05-22|100008|Inspeccion del sistema RSW por la solicitud 100008
+100007|2025-05-02|100007|Inspeccion del sistema RSW por la solicitud 100007
+100006|2025-04-12|100006|Inspeccion del sistema RSW por la solicitud 100006
+100005|2025-03-23|100005|Inspeccion del sistema RSW por la solicitud 100005
+100004|2025-03-03|100004|Inspeccion del sistema RSW por la solicitud 100004
+100003|2025-02-11|100003|Inspeccion del sistema RSW por la solicitud 100003
+100002|2025-01-22|100002|Inspeccion del sistema RSW por la solicitud 100002
+100001|2025-01-02|100001|Inspeccion del sistema RSW por la solicitud 100001
+id_inspeccion|fecha|id_solicitud|observaciones
+-------------|-----|------------|-------------
+100030|2026-08-05|100030|Inspeccion del sistema RSW por la solicitud 100030
+100029|2026-07-16|100029|Inspeccion del sistema RSW por la solicitud 100029
+100028|2026-06-26|100028|Inspeccion del sistema RSW por la solicitud 100028
+100027|2026-06-06|100027|Inspeccion del sistema RSW por la solicitud 100027
+100026|2026-05-17|100026|Inspeccion del sistema RSW por la solicitud 100026
+100025|2026-04-27|100025|Inspeccion del sistema RSW por la solicitud 100025
+100024|2026-04-07|100024|Inspeccion del sistema RSW por la solicitud 100024
+100023|2026-03-18|100023|Inspeccion del sistema RSW por la solicitud 100023
+100022|2026-02-26|100022|Inspeccion del sistema RSW por la solicitud 100022
+100021|2026-02-06|100021|Inspeccion del sistema RSW por la solicitud 100021
+100020|2026-01-17|100020|Inspeccion del sistema RSW por la solicitud 100020
+100019|2025-12-28|100019|Inspeccion del sistema RSW por la solicitud 100019
+100018|2025-12-08|100018|Inspeccion del sistema RSW por la solicitud 100018
+100017|2025-11-18|100017|Inspeccion del sistema RSW por la solicitud 100017
+100016|2025-10-29|100016|Inspeccion del sistema RSW por la solicitud 100016
+100015|2025-10-09|100015|Inspeccion del sistema RSW por la solicitud 100015
+100014|2025-09-19|100014|Inspeccion del sistema RSW por la solicitud 100014
+100013|2025-08-30|100013|Inspeccion del sistema RSW por la solicitud 100013
+100012|2025-08-10|100012|Inspeccion del sistema RSW por la solicitud 100012
+100011|2025-07-21|100011|Inspeccion del sistema RSW por la solicitud 100011
+100010|2025-07-01|100010|Inspeccion del sistema RSW por la solicitud 100010
+100009|2025-06-11|100009|Inspeccion del sistema RSW por la solicitud 100009
+100008|2025-05-22|100008|Inspeccion del sistema RSW por la solicitud 100008
+100007|2025-05-02|100007|Inspeccion del sistema RSW por la solicitud 100007
+100006|2025-04-12|100006|Inspeccion del sistema RSW por la solicitud 100006
+100005|2025-03-23|100005|Inspeccion del sistema RSW por la solicitud 100005
+100004|2025-03-03|100004|Inspeccion del sistema RSW por la solicitud 100004
+100003|2025-02-11|100003|Inspeccion del sistema RSW por la solicitud 100003
+100002|2025-01-22|100002|Inspeccion del sistema RSW por la solicitud 100002
+100001|2025-01-02|100001|Inspeccion del sistema RSW por la solicitud 100001
+id_inspeccion|fecha|id_solicitud|observaciones
+-------------|-----|------------|-------------
+100030|2026-08-05|100030|Inspeccion del sistema RSW por la solicitud 100030
+100029|2026-07-16|100029|Inspeccion del sistema RSW por la solicitud 100029
+100028|2026-06-26|100028|Inspeccion del sistema RSW por la solicitud 100028
+100027|2026-06-06|100027|Inspeccion del sistema RSW por la solicitud 100027
+100026|2026-05-17|100026|Inspeccion del sistema RSW por la solicitud 100026
+100025|2026-04-27|100025|Inspeccion del sistema RSW por la solicitud 100025
+100024|2026-04-07|100024|Inspeccion del sistema RSW por la solicitud 100024
+100023|2026-03-18|100023|Inspeccion del sistema RSW por la solicitud 100023
+100022|2026-02-26|100022|Inspeccion del sistema RSW por la solicitud 100022
+100021|2026-02-06|100021|Inspeccion del sistema RSW por la solicitud 100021
+100020|2026-01-17|100020|Inspeccion del sistema RSW por la solicitud 100020
+100019|2025-12-28|100019|Inspeccion del sistema RSW por la solicitud 100019
+100018|2025-12-08|100018|Inspeccion del sistema RSW por la solicitud 100018
+100017|2025-11-18|100017|Inspeccion del sistema RSW por la solicitud 100017
+100016|2025-10-29|100016|Inspeccion del sistema RSW por la solicitud 100016
+100015|2025-10-09|100015|Inspeccion del sistema RSW por la solicitud 100015
+100014|2025-09-19|100014|Inspeccion del sistema RSW por la solicitud 100014
+100013|2025-08-30|100013|Inspeccion del sistema RSW por la solicitud 100013
+100012|2025-08-10|100012|Inspeccion del sistema RSW por la solicitud 100012
+100011|2025-07-21|100011|Inspeccion del sistema RSW por la solicitud 100011
+100010|2025-07-01|100010|Inspeccion del sistema RSW por la solicitud 100010
+100009|2025-06-11|100009|Inspeccion del sistema RSW por la solicitud 100009
+100008|2025-05-22|100008|Inspeccion del sistema RSW por la solicitud 100008
+100007|2025-05-02|100007|Inspeccion del sistema RSW por la solicitud 100007
+100006|2025-04-12|100006|Inspeccion del sistema RSW por la solicitud 100006
+100005|2025-03-23|100005|Inspeccion del sistema RSW por la solicitud 100005
+100004|2025-03-03|100004|Inspeccion del sistema RSW por la solicitud 100004
+100003|2025-02-11|100003|Inspeccion del sistema RSW por la solicitud 100003
+100002|2025-01-22|100002|Inspeccion del sistema RSW por la solicitud 100002
+100001|2025-01-02|100001|Inspeccion del sistema RSW por la solicitud 100001
+id_inspeccion|fecha|id_solicitud|observaciones
+-------------|-----|------------|-------------
+100030|2026-08-05|100030|Inspeccion del sistema RSW por la solicitud 100030
+100029|2026-07-16|100029|Inspeccion del sistema RSW por la solicitud 100029
+100028|2026-06-26|100028|Inspeccion del sistema RSW por la solicitud 100028
+100027|2026-06-06|100027|Inspeccion del sistema RSW por la solicitud 100027
+100026|2026-05-17|100026|Inspeccion del sistema RSW por la solicitud 100026
+100025|2026-04-27|100025|Inspeccion del sistema RSW por la solicitud 100025
+100024|2026-04-07|100024|Inspeccion del sistema RSW por la solicitud 100024
+100023|2026-03-18|100023|Inspeccion del sistema RSW por la solicitud 100023
+100022|2026-02-26|100022|Inspeccion del sistema RSW por la solicitud 100022
+100021|2026-02-06|100021|Inspeccion del sistema RSW por la solicitud 100021
+100020|2026-01-17|100020|Inspeccion del sistema RSW por la solicitud 100020
+100019|2025-12-28|100019|Inspeccion del sistema RSW por la solicitud 100019
+100018|2025-12-08|100018|Inspeccion del sistema RSW por la solicitud 100018
+100017|2025-11-18|100017|Inspeccion del sistema RSW por la solicitud 100017
+100016|2025-10-29|100016|Inspeccion del sistema RSW por la solicitud 100016
+100015|2025-10-09|100015|Inspeccion del sistema RSW por la solicitud 100015
+100014|2025-09-19|100014|Inspeccion del sistema RSW por la solicitud 100014
+100013|2025-08-30|100013|Inspeccion del sistema RSW por la solicitud 100013
+100012|2025-08-10|100012|Inspeccion del sistema RSW por la solicitud 100012
+100011|2025-07-21|100011|Inspeccion del sistema RSW por la solicitud 100011
+100010|2025-07-01|100010|Inspeccion del sistema RSW por la solicitud 100010
+100009|2025-06-11|100009|Inspeccion del sistema RSW por la solicitud 100009
+100008|2025-05-22|100008|Inspeccion del sistema RSW por la solicitud 100008
+100007|2025-05-02|100007|Inspeccion del sistema RSW por la solicitud 100007
+100006|2025-04-12|100006|Inspeccion del sistema RSW por la solicitud 100006
+100005|2025-03-23|100005|Inspeccion del sistema RSW por la solicitud 100005
+100004|2025-03-03|100004|Inspeccion del sistema RSW por la solicitud 100004
+100003|2025-02-11|100003|Inspeccion del sistema RSW por la solicitud 100003
+100002|2025-01-22|100002|Inspeccion del sistema RSW por la solicitud 100002
+100001|2025-01-02|100001|Inspeccion del sistema RSW por la solicitud 100001
+== V2, con indice (parametro 100001)
+id_inspeccion|fecha|id_solicitud|observaciones
+-------------|-----|------------|-------------
+100030|2026-08-05|100030|Inspeccion del sistema RSW por la solicitud 100030
+100029|2026-07-16|100029|Inspeccion del sistema RSW por la solicitud 100029
+100028|2026-06-26|100028|Inspeccion del sistema RSW por la solicitud 100028
+100027|2026-06-06|100027|Inspeccion del sistema RSW por la solicitud 100027
+100026|2026-05-17|100026|Inspeccion del sistema RSW por la solicitud 100026
+100025|2026-04-27|100025|Inspeccion del sistema RSW por la solicitud 100025
+100024|2026-04-07|100024|Inspeccion del sistema RSW por la solicitud 100024
+100023|2026-03-18|100023|Inspeccion del sistema RSW por la solicitud 100023
+100022|2026-02-26|100022|Inspeccion del sistema RSW por la solicitud 100022
+100021|2026-02-06|100021|Inspeccion del sistema RSW por la solicitud 100021
+100020|2026-01-17|100020|Inspeccion del sistema RSW por la solicitud 100020
+100019|2025-12-28|100019|Inspeccion del sistema RSW por la solicitud 100019
+100018|2025-12-08|100018|Inspeccion del sistema RSW por la solicitud 100018
+100017|2025-11-18|100017|Inspeccion del sistema RSW por la solicitud 100017
+100016|2025-10-29|100016|Inspeccion del sistema RSW por la solicitud 100016
+100015|2025-10-09|100015|Inspeccion del sistema RSW por la solicitud 100015
+100014|2025-09-19|100014|Inspeccion del sistema RSW por la solicitud 100014
+100013|2025-08-30|100013|Inspeccion del sistema RSW por la solicitud 100013
+100012|2025-08-10|100012|Inspeccion del sistema RSW por la solicitud 100012
+100011|2025-07-21|100011|Inspeccion del sistema RSW por la solicitud 100011
+100010|2025-07-01|100010|Inspeccion del sistema RSW por la solicitud 100010
+100009|2025-06-11|100009|Inspeccion del sistema RSW por la solicitud 100009
+100008|2025-05-22|100008|Inspeccion del sistema RSW por la solicitud 100008
+100007|2025-05-02|100007|Inspeccion del sistema RSW por la solicitud 100007
+100006|2025-04-12|100006|Inspeccion del sistema RSW por la solicitud 100006
+100005|2025-03-23|100005|Inspeccion del sistema RSW por la solicitud 100005
+100004|2025-03-03|100004|Inspeccion del sistema RSW por la solicitud 100004
+100003|2025-02-11|100003|Inspeccion del sistema RSW por la solicitud 100003
+100002|2025-01-22|100002|Inspeccion del sistema RSW por la solicitud 100002
+100001|2025-01-02|100001|Inspeccion del sistema RSW por la solicitud 100001
+id_inspeccion|fecha|id_solicitud|observaciones
+-------------|-----|------------|-------------
+100030|2026-08-05|100030|Inspeccion del sistema RSW por la solicitud 100030
+100029|2026-07-16|100029|Inspeccion del sistema RSW por la solicitud 100029
+100028|2026-06-26|100028|Inspeccion del sistema RSW por la solicitud 100028
+100027|2026-06-06|100027|Inspeccion del sistema RSW por la solicitud 100027
+100026|2026-05-17|100026|Inspeccion del sistema RSW por la solicitud 100026
+100025|2026-04-27|100025|Inspeccion del sistema RSW por la solicitud 100025
+100024|2026-04-07|100024|Inspeccion del sistema RSW por la solicitud 100024
+100023|2026-03-18|100023|Inspeccion del sistema RSW por la solicitud 100023
+100022|2026-02-26|100022|Inspeccion del sistema RSW por la solicitud 100022
+100021|2026-02-06|100021|Inspeccion del sistema RSW por la solicitud 100021
+100020|2026-01-17|100020|Inspeccion del sistema RSW por la solicitud 100020
+100019|2025-12-28|100019|Inspeccion del sistema RSW por la solicitud 100019
+100018|2025-12-08|100018|Inspeccion del sistema RSW por la solicitud 100018
+100017|2025-11-18|100017|Inspeccion del sistema RSW por la solicitud 100017
+100016|2025-10-29|100016|Inspeccion del sistema RSW por la solicitud 100016
+100015|2025-10-09|100015|Inspeccion del sistema RSW por la solicitud 100015
+100014|2025-09-19|100014|Inspeccion del sistema RSW por la solicitud 100014
+100013|2025-08-30|100013|Inspeccion del sistema RSW por la solicitud 100013
+100012|2025-08-10|100012|Inspeccion del sistema RSW por la solicitud 100012
+100011|2025-07-21|100011|Inspeccion del sistema RSW por la solicitud 100011
+100010|2025-07-01|100010|Inspeccion del sistema RSW por la solicitud 100010
+100009|2025-06-11|100009|Inspeccion del sistema RSW por la solicitud 100009
+100008|2025-05-22|100008|Inspeccion del sistema RSW por la solicitud 100008
+100007|2025-05-02|100007|Inspeccion del sistema RSW por la solicitud 100007
+100006|2025-04-12|100006|Inspeccion del sistema RSW por la solicitud 100006
+100005|2025-03-23|100005|Inspeccion del sistema RSW por la solicitud 100005
+100004|2025-03-03|100004|Inspeccion del sistema RSW por la solicitud 100004
+100003|2025-02-11|100003|Inspeccion del sistema RSW por la solicitud 100003
+100002|2025-01-22|100002|Inspeccion del sistema RSW por la solicitud 100002
+100001|2025-01-02|100001|Inspeccion del sistema RSW por la solicitud 100001
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'inspeccion'. Scan count 30, logical reads 120, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'solicitud'. Scan count 1, logical reads 2, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+id_inspeccion|fecha|id_solicitud|observaciones
+-------------|-----|------------|-------------
+100030|2026-08-05|100030|Inspeccion del sistema RSW por la solicitud 100030
+100029|2026-07-16|100029|Inspeccion del sistema RSW por la solicitud 100029
+100028|2026-06-26|100028|Inspeccion del sistema RSW por la solicitud 100028
+100027|2026-06-06|100027|Inspeccion del sistema RSW por la solicitud 100027
+100026|2026-05-17|100026|Inspeccion del sistema RSW por la solicitud 100026
+100025|2026-04-27|100025|Inspeccion del sistema RSW por la solicitud 100025
+100024|2026-04-07|100024|Inspeccion del sistema RSW por la solicitud 100024
+100023|2026-03-18|100023|Inspeccion del sistema RSW por la solicitud 100023
+100022|2026-02-26|100022|Inspeccion del sistema RSW por la solicitud 100022
+100021|2026-02-06|100021|Inspeccion del sistema RSW por la solicitud 100021
+100020|2026-01-17|100020|Inspeccion del sistema RSW por la solicitud 100020
+100019|2025-12-28|100019|Inspeccion del sistema RSW por la solicitud 100019
+100018|2025-12-08|100018|Inspeccion del sistema RSW por la solicitud 100018
+100017|2025-11-18|100017|Inspeccion del sistema RSW por la solicitud 100017
+100016|2025-10-29|100016|Inspeccion del sistema RSW por la solicitud 100016
+100015|2025-10-09|100015|Inspeccion del sistema RSW por la solicitud 100015
+100014|2025-09-19|100014|Inspeccion del sistema RSW por la solicitud 100014
+100013|2025-08-30|100013|Inspeccion del sistema RSW por la solicitud 100013
+100012|2025-08-10|100012|Inspeccion del sistema RSW por la solicitud 100012
+100011|2025-07-21|100011|Inspeccion del sistema RSW por la solicitud 100011
+100010|2025-07-01|100010|Inspeccion del sistema RSW por la solicitud 100010
+100009|2025-06-11|100009|Inspeccion del sistema RSW por la solicitud 100009
+100008|2025-05-22|100008|Inspeccion del sistema RSW por la solicitud 100008
+100007|2025-05-02|100007|Inspeccion del sistema RSW por la solicitud 100007
+100006|2025-04-12|100006|Inspeccion del sistema RSW por la solicitud 100006
+100005|2025-03-23|100005|Inspeccion del sistema RSW por la solicitud 100005
+100004|2025-03-03|100004|Inspeccion del sistema RSW por la solicitud 100004
+100003|2025-02-11|100003|Inspeccion del sistema RSW por la solicitud 100003
+100002|2025-01-22|100002|Inspeccion del sistema RSW por la solicitud 100002
+100001|2025-01-02|100001|Inspeccion del sistema RSW por la solicitud 100001
+id_inspeccion|fecha|id_solicitud|observaciones
+-------------|-----|------------|-------------
+100030|2026-08-05|100030|Inspeccion del sistema RSW por la solicitud 100030
+100029|2026-07-16|100029|Inspeccion del sistema RSW por la solicitud 100029
+100028|2026-06-26|100028|Inspeccion del sistema RSW por la solicitud 100028
+100027|2026-06-06|100027|Inspeccion del sistema RSW por la solicitud 100027
+100026|2026-05-17|100026|Inspeccion del sistema RSW por la solicitud 100026
+100025|2026-04-27|100025|Inspeccion del sistema RSW por la solicitud 100025
+100024|2026-04-07|100024|Inspeccion del sistema RSW por la solicitud 100024
+100023|2026-03-18|100023|Inspeccion del sistema RSW por la solicitud 100023
+100022|2026-02-26|100022|Inspeccion del sistema RSW por la solicitud 100022
+100021|2026-02-06|100021|Inspeccion del sistema RSW por la solicitud 100021
+100020|2026-01-17|100020|Inspeccion del sistema RSW por la solicitud 100020
+100019|2025-12-28|100019|Inspeccion del sistema RSW por la solicitud 100019
+100018|2025-12-08|100018|Inspeccion del sistema RSW por la solicitud 100018
+100017|2025-11-18|100017|Inspeccion del sistema RSW por la solicitud 100017
+100016|2025-10-29|100016|Inspeccion del sistema RSW por la solicitud 100016
+100015|2025-10-09|100015|Inspeccion del sistema RSW por la solicitud 100015
+100014|2025-09-19|100014|Inspeccion del sistema RSW por la solicitud 100014
+100013|2025-08-30|100013|Inspeccion del sistema RSW por la solicitud 100013
+100012|2025-08-10|100012|Inspeccion del sistema RSW por la solicitud 100012
+100011|2025-07-21|100011|Inspeccion del sistema RSW por la solicitud 100011
+100010|2025-07-01|100010|Inspeccion del sistema RSW por la solicitud 100010
+100009|2025-06-11|100009|Inspeccion del sistema RSW por la solicitud 100009
+100008|2025-05-22|100008|Inspeccion del sistema RSW por la solicitud 100008
+100007|2025-05-02|100007|Inspeccion del sistema RSW por la solicitud 100007
+100006|2025-04-12|100006|Inspeccion del sistema RSW por la solicitud 100006
+100005|2025-03-23|100005|Inspeccion del sistema RSW por la solicitud 100005
+100004|2025-03-03|100004|Inspeccion del sistema RSW por la solicitud 100004
+100003|2025-02-11|100003|Inspeccion del sistema RSW por la solicitud 100003
+100002|2025-01-22|100002|Inspeccion del sistema RSW por la solicitud 100002
+100001|2025-01-02|100001|Inspeccion del sistema RSW por la solicitud 100001
+id_inspeccion|fecha|id_solicitud|observaciones
+-------------|-----|------------|-------------
+100030|2026-08-05|100030|Inspeccion del sistema RSW por la solicitud 100030
+100029|2026-07-16|100029|Inspeccion del sistema RSW por la solicitud 100029
+100028|2026-06-26|100028|Inspeccion del sistema RSW por la solicitud 100028
+100027|2026-06-06|100027|Inspeccion del sistema RSW por la solicitud 100027
+100026|2026-05-17|100026|Inspeccion del sistema RSW por la solicitud 100026
+100025|2026-04-27|100025|Inspeccion del sistema RSW por la solicitud 100025
+100024|2026-04-07|100024|Inspeccion del sistema RSW por la solicitud 100024
+100023|2026-03-18|100023|Inspeccion del sistema RSW por la solicitud 100023
+100022|2026-02-26|100022|Inspeccion del sistema RSW por la solicitud 100022
+100021|2026-02-06|100021|Inspeccion del sistema RSW por la solicitud 100021
+100020|2026-01-17|100020|Inspeccion del sistema RSW por la solicitud 100020
+100019|2025-12-28|100019|Inspeccion del sistema RSW por la solicitud 100019
+100018|2025-12-08|100018|Inspeccion del sistema RSW por la solicitud 100018
+100017|2025-11-18|100017|Inspeccion del sistema RSW por la solicitud 100017
+100016|2025-10-29|100016|Inspeccion del sistema RSW por la solicitud 100016
+100015|2025-10-09|100015|Inspeccion del sistema RSW por la solicitud 100015
+100014|2025-09-19|100014|Inspeccion del sistema RSW por la solicitud 100014
+100013|2025-08-30|100013|Inspeccion del sistema RSW por la solicitud 100013
+100012|2025-08-10|100012|Inspeccion del sistema RSW por la solicitud 100012
+100011|2025-07-21|100011|Inspeccion del sistema RSW por la solicitud 100011
+100010|2025-07-01|100010|Inspeccion del sistema RSW por la solicitud 100010
+100009|2025-06-11|100009|Inspeccion del sistema RSW por la solicitud 100009
+100008|2025-05-22|100008|Inspeccion del sistema RSW por la solicitud 100008
+100007|2025-05-02|100007|Inspeccion del sistema RSW por la solicitud 100007
+100006|2025-04-12|100006|Inspeccion del sistema RSW por la solicitud 100006
+100005|2025-03-23|100005|Inspeccion del sistema RSW por la solicitud 100005
+100004|2025-03-03|100004|Inspeccion del sistema RSW por la solicitud 100004
+100003|2025-02-11|100003|Inspeccion del sistema RSW por la solicitud 100003
+100002|2025-01-22|100002|Inspeccion del sistema RSW por la solicitud 100002
+100001|2025-01-02|100001|Inspeccion del sistema RSW por la solicitud 100001
+id_inspeccion|fecha|id_solicitud|observaciones
+-------------|-----|------------|-------------
+100030|2026-08-05|100030|Inspeccion del sistema RSW por la solicitud 100030
+100029|2026-07-16|100029|Inspeccion del sistema RSW por la solicitud 100029
+100028|2026-06-26|100028|Inspeccion del sistema RSW por la solicitud 100028
+100027|2026-06-06|100027|Inspeccion del sistema RSW por la solicitud 100027
+100026|2026-05-17|100026|Inspeccion del sistema RSW por la solicitud 100026
+100025|2026-04-27|100025|Inspeccion del sistema RSW por la solicitud 100025
+100024|2026-04-07|100024|Inspeccion del sistema RSW por la solicitud 100024
+100023|2026-03-18|100023|Inspeccion del sistema RSW por la solicitud 100023
+100022|2026-02-26|100022|Inspeccion del sistema RSW por la solicitud 100022
+100021|2026-02-06|100021|Inspeccion del sistema RSW por la solicitud 100021
+100020|2026-01-17|100020|Inspeccion del sistema RSW por la solicitud 100020
+100019|2025-12-28|100019|Inspeccion del sistema RSW por la solicitud 100019
+100018|2025-12-08|100018|Inspeccion del sistema RSW por la solicitud 100018
+100017|2025-11-18|100017|Inspeccion del sistema RSW por la solicitud 100017
+100016|2025-10-29|100016|Inspeccion del sistema RSW por la solicitud 100016
+100015|2025-10-09|100015|Inspeccion del sistema RSW por la solicitud 100015
+100014|2025-09-19|100014|Inspeccion del sistema RSW por la solicitud 100014
+100013|2025-08-30|100013|Inspeccion del sistema RSW por la solicitud 100013
+100012|2025-08-10|100012|Inspeccion del sistema RSW por la solicitud 100012
+100011|2025-07-21|100011|Inspeccion del sistema RSW por la solicitud 100011
+100010|2025-07-01|100010|Inspeccion del sistema RSW por la solicitud 100010
+100009|2025-06-11|100009|Inspeccion del sistema RSW por la solicitud 100009
+100008|2025-05-22|100008|Inspeccion del sistema RSW por la solicitud 100008
+100007|2025-05-02|100007|Inspeccion del sistema RSW por la solicitud 100007
+100006|2025-04-12|100006|Inspeccion del sistema RSW por la solicitud 100006
+100005|2025-03-23|100005|Inspeccion del sistema RSW por la solicitud 100005
+100004|2025-03-03|100004|Inspeccion del sistema RSW por la solicitud 100004
+100003|2025-02-11|100003|Inspeccion del sistema RSW por la solicitud 100003
+100002|2025-01-22|100002|Inspeccion del sistema RSW por la solicitud 100002
+100001|2025-01-02|100001|Inspeccion del sistema RSW por la solicitud 100001
+== V3, recorrido completo (parametro 100001)
+id_trabajo|estado|avances|ultimo_porcentaje|ultimo_reporte
+----------|------|-------|-----------------|--------------
+100001|Terminado|2|100.00|2025-01-07 17:00:00
+100002|Terminado|2|100.00|2025-01-07 17:00:00
+100003|Terminado|2|100.00|2025-01-07 17:00:00
+id_trabajo|estado|avances|ultimo_porcentaje|ultimo_reporte
+----------|------|-------|-----------------|--------------
+100001|Terminado|2|100.00|2025-01-07 17:00:00
+100002|Terminado|2|100.00|2025-01-07 17:00:00
+100003|Terminado|2|100.00|2025-01-07 17:00:00
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'avance_trabajo'. Scan count 1, logical reads 138, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'trabajo'. Scan count 1, logical reads 30, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+id_trabajo|estado|avances|ultimo_porcentaje|ultimo_reporte
+----------|------|-------|-----------------|--------------
+100001|Terminado|2|100.00|2025-01-07 17:00:00
+100002|Terminado|2|100.00|2025-01-07 17:00:00
+100003|Terminado|2|100.00|2025-01-07 17:00:00
+id_trabajo|estado|avances|ultimo_porcentaje|ultimo_reporte
+----------|------|-------|-----------------|--------------
+100001|Terminado|2|100.00|2025-01-07 17:00:00
+100002|Terminado|2|100.00|2025-01-07 17:00:00
+100003|Terminado|2|100.00|2025-01-07 17:00:00
+id_trabajo|estado|avances|ultimo_porcentaje|ultimo_reporte
+----------|------|-------|-----------------|--------------
+100001|Terminado|2|100.00|2025-01-07 17:00:00
+100002|Terminado|2|100.00|2025-01-07 17:00:00
+100003|Terminado|2|100.00|2025-01-07 17:00:00
+id_trabajo|estado|avances|ultimo_porcentaje|ultimo_reporte
+----------|------|-------|-----------------|--------------
+100001|Terminado|2|100.00|2025-01-07 17:00:00
+100002|Terminado|2|100.00|2025-01-07 17:00:00
+100003|Terminado|2|100.00|2025-01-07 17:00:00
+== V3, con indice (parametro 100001)
+id_trabajo|estado|avances|ultimo_porcentaje|ultimo_reporte
+----------|------|-------|-----------------|--------------
+100001|Terminado|2|100.00|2025-01-07 17:00:00
+100002|Terminado|2|100.00|2025-01-07 17:00:00
+100003|Terminado|2|100.00|2025-01-07 17:00:00
+id_trabajo|estado|avances|ultimo_porcentaje|ultimo_reporte
+----------|------|-------|-----------------|--------------
+100001|Terminado|2|100.00|2025-01-07 17:00:00
+100002|Terminado|2|100.00|2025-01-07 17:00:00
+100003|Terminado|2|100.00|2025-01-07 17:00:00
+Table 'avance_trabajo'. Scan count 3, logical reads 18, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'trabajo'. Scan count 1, logical reads 8, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+id_trabajo|estado|avances|ultimo_porcentaje|ultimo_reporte
+----------|------|-------|-----------------|--------------
+100001|Terminado|2|100.00|2025-01-07 17:00:00
+100002|Terminado|2|100.00|2025-01-07 17:00:00
+100003|Terminado|2|100.00|2025-01-07 17:00:00
+id_trabajo|estado|avances|ultimo_porcentaje|ultimo_reporte
+----------|------|-------|-----------------|--------------
+100001|Terminado|2|100.00|2025-01-07 17:00:00
+100002|Terminado|2|100.00|2025-01-07 17:00:00
+100003|Terminado|2|100.00|2025-01-07 17:00:00
+id_trabajo|estado|avances|ultimo_porcentaje|ultimo_reporte
+----------|------|-------|-----------------|--------------
+100001|Terminado|2|100.00|2025-01-07 17:00:00
+100002|Terminado|2|100.00|2025-01-07 17:00:00
+100003|Terminado|2|100.00|2025-01-07 17:00:00
+id_trabajo|estado|avances|ultimo_porcentaje|ultimo_reporte
+----------|------|-------|-----------------|--------------
+100001|Terminado|2|100.00|2025-01-07 17:00:00
+100002|Terminado|2|100.00|2025-01-07 17:00:00
+100003|Terminado|2|100.00|2025-01-07 17:00:00
+== Resumen de V2 y V3
+caso|variante|filas_devueltas|lecturas_logicas|mediana_ms|minimo_ms|maximo_ms
+----|--------|---------------|----------------|----------|---------|---------
+V2|recorrido completo|30|55|.000|.000|4.108
+V2|con indice|30|122|.000|.000|.000
+V3|recorrido completo|3|168|4.144|4.096|8.233
+V3|con indice|3|26|.000|.000|.000
+== Tiempos de las 5 ejecuciones (ms)
+caso|variante|ejecucion|ms
+----|--------|---------|--
+V2|recorrido completo|1|.000
+V2|recorrido completo|2|4.108
+V2|recorrido completo|3|.000
+V2|recorrido completo|4|.000
+V2|recorrido completo|5|4.100
+V2|con indice|1|.000
+V2|con indice|2|.000
+V2|con indice|3|.000
+V2|con indice|4|.000
+V2|con indice|5|.000
+V3|recorrido completo|1|4.118
+V3|recorrido completo|2|8.233
+V3|recorrido completo|3|4.096
+V3|recorrido completo|4|4.701
+V3|recorrido completo|5|4.144
+V3|con indice|1|.000
+V3|con indice|2|.000
+V3|con indice|3|.000
+V3|con indice|4|.000
+V3|con indice|5|.000
+== Espacio por tabla (sp_spaceused)
+tabla|filas|datos_mb|indices_mb|reservado_mb
+-----|-----|--------|----------|------------
+solicitud|1237|.16|.16|.41
+inspeccion|1236|.24|.05|.33
+cotizacion|828|.13|.16|.48
+cotizacion_historial|832|.04|.08|.14
+detalle_cotizacion|1661|.17|.06|.27
+orden_servicio|826|.09|.13|.34
+trabajo|2062|.22|.14|.40
+avance_trabajo|4120|.34|.11|.52
+informe_tecnico|824|.23|.05|.33
+cliente|15|.01|.04|.21
+representante|28|.01|.04|.21
+embarcacion|44|.01|.05|.28
+empleado|22|.01|.02|.14
+equipo|45|.01|.02|.14
+TOTAL|13780|1.65|1.11|4.19
+== Espacio de la base (sp_spaceused)
+database_name|database_size|unallocated space
+-------------|-------------|-----------------
+BD_Keel_Crec_9l6dp0w1_100|144.00 MB|60.97 MB
+reserved|data|index_size|unused
+--------|----|----------|------
+11296 KB|3344 KB|2984 KB|4968 KB
+== Equipo y version
+version_sql_server|cpus_logicas|ram_gb
+------------------|------------|------
+Microsoft SQL Server 2025 (RTM-CU11-GDR) (KB5133577) - 17.0.5075.4 (X64)
+	Dec  2 2026 22:35:02
+	Copyright (C) 2025 Microsoft Corporation
+	Enterprise Developer Edition (64-bit) on Linux (Ubuntu 24.04.5 LTS) <X64>|16|9.2
+
+== Operadores extraídos del plan real (STATISTICS XML)
+V2 | recorrido completo | Clustered Index Scan [solicitud] [pk_solicitud] / Clustered Index Scan [inspeccion] [pk_inspeccion]
+V2 | con indice | Index Seek [solicitud] [ix_solicitud_embarcacion] / Index Seek [inspeccion] [ix_inspeccion_solicitud] / Clustered Index Seek [inspeccion] [pk_inspeccion]
+V3 | recorrido completo | Clustered Index Scan [trabajo] [pk_trabajo] / Clustered Index Scan [avance_trabajo] [pk_avance_trabajo]
+V3 | con indice | Index Seek [trabajo] [ix_trabajo_orden] / Clustered Index Seek [trabajo] [pk_trabajo] / Index Seek [avance_trabajo] [ix_avance_trabajo] / Clustered Index Seek [avance_trabajo] [pk_avance_trabajo]
+
+== Pruebas de integridad
+P1|Solicitud coherente (cliente, representante y embarcación del mismo cliente)|ACEPTADA|ACEPTADA|OK|NULL|-
+P2|Evidencia ligada a una prueba|ACEPTADA|ACEPTADA|OK|NULL|-
+P3|Historial inicial, cambios en varias filas y edición sin cambio de estado|ACEPTADA|ACEPTADA|OK|NULL|-
+N1|Solicitud con representante de otro cliente (caso de la EP)|RECHAZADA|RECHAZADA|OK|547|fk_solicitud_representante
+N2|Solicitud con embarcación de otro cliente|RECHAZADA|RECHAZADA|OK|547|fk_solicitud_embarcacion
+N3|Evidencia sin inspección, avance, prueba ni observación (caso de la EP)|RECHAZADA|RECHAZADA|OK|547|chk_evid_origen
+N4|Salida con la misma persona entregando y recibiendo|RECHAZADA|RECHAZADA|OK|547|chk_mov_entrega_recibe
+N5|Salida sin persona que recibe|RECHAZADA|RECHAZADA|OK|547|chk_mov_entrega_recibe
+N6|Ingreso que haría la cantidad recibida mayor que la pedida|RECHAZADA|RECHAZADA|OK|547|chk_det_comp_cant_recibida
+N7|Cambiar a mano la cantidad recibida (4 en kardex, se intenta 3)|RECHAZADA|RECHAZADA|OK|50000|trigger (RAISERROR)
+N8|Ingreso de un artículo que no es el de la línea de compra|RECHAZADA|RECHAZADA|OK|547|fk_mov_det_compra
+N9|Salida de 5 válvulas con stock de 1|RECHAZADA|RECHAZADA|OK|547|chk_articulo_stock_actual
+N10|Préstamo sin fecha prevista de devolución|RECHAZADA|RECHAZADA|OK|547|chk_mov_prestamo_fecha
+N11|Cerrar una orden sin pagos verificados|RECHAZADA|RECHAZADA|OK|50000|trigger (RAISERROR)
+N12|Solicitud del inquilino 2 con cliente, representante y nave del inquilino 1|RECHAZADA|RECHAZADA|OK|547|fk_solicitud_cliente
+N13|Sesión del inquilino 2 insertando un empleado del inquilino 1|RECHAZADA|RECHAZADA|OK|33504|RLS: predicado BLOCK
+N17|Aprobar cotización sin fecha ni representante|RECHAZADA|RECHAZADA|OK|547|chk_cotizacion_aprobacion
+N18|Eliminar la fecha de una cotización aprobada|RECHAZADA|RECHAZADA|OK|547|chk_cotizacion_aprobacion
+N19|Eliminar el representante de una cotización aprobada|RECHAZADA|RECHAZADA|OK|547|chk_cotizacion_aprobacion
+
+Q01–Q20 y las 19 pruebas de integridad coinciden con la carga base.
+4114 filas comparadas campo por campo entre los motores. SHA-256 de cada salida ordenada: 9d1bd072802e3a312e74452b5ff62d18e56e9375fcebf4310b04058efa60af78.

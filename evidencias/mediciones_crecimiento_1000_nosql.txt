@@ -1,0 +1,70 @@
+Nivel de volumen: 1000
+V1 | colección | lote | documentos | ms
+V1 | inspecciones_tecnicas | 1 | 5000 | 306
+V1 | inspecciones_tecnicas | 2 | 5000 | 319
+V1 | inspecciones_tecnicas | 3 | 2342 | 126
+Subtotal | inspecciones_tecnicas | 12342 | 751 ms
+V1 | bitacoras_campo | 1 | 5000 | 231
+V1 | bitacoras_campo | 2 | 5000 | 184
+V1 | bitacoras_campo | 3 | 5000 | 274
+V1 | bitacoras_campo | 4 | 5000 | 228
+V1 | bitacoras_campo | 5 | 571 | 24
+Subtotal | bitacoras_campo | 20571 | 941 ms
+V1 | informes_tecnicos | 1 | 5000 | 216
+V1 | informes_tecnicos | 2 | 3228 | 140
+Subtotal | informes_tecnicos | 8228 | 356 ms
+TOTAL | 41141 documentos | 2048 ms en insertMany
+
+MongoDB 8.0.40 | inquilino 3 | embarcación y orden 100001
+Caso | variante | etapa | documentos | claves | filas | mediana ms | cinco tiempos ms
+V2 | sin índice | COLLSCAN | 12344 | 0 | 30 | 6 | 7, 6, 6, 6, 6
+V3 | sin índice | COLLSCAN | 20576 | 0 | 3 | 10 | 11, 10, 10, 9, 10
+V2 | con índice | IXSCAN | 30 | 30 | 30 | 0 | 0, 0, 0, 0, 0
+V3 | con índice | IXSCAN | 3 | 3 | 3 | 0 | 0, 0, 0, 0, 0
+
+== Resultados V2
+100030|2026-08-05|100030|Inspeccion del sistema RSW por la solicitud 100030
+100029|2026-07-16|100029|Inspeccion del sistema RSW por la solicitud 100029
+100028|2026-06-26|100028|Inspeccion del sistema RSW por la solicitud 100028
+100027|2026-06-06|100027|Inspeccion del sistema RSW por la solicitud 100027
+100026|2026-05-17|100026|Inspeccion del sistema RSW por la solicitud 100026
+100025|2026-04-27|100025|Inspeccion del sistema RSW por la solicitud 100025
+100024|2026-04-07|100024|Inspeccion del sistema RSW por la solicitud 100024
+100023|2026-03-18|100023|Inspeccion del sistema RSW por la solicitud 100023
+100022|2026-02-26|100022|Inspeccion del sistema RSW por la solicitud 100022
+100021|2026-02-06|100021|Inspeccion del sistema RSW por la solicitud 100021
+100020|2026-01-17|100020|Inspeccion del sistema RSW por la solicitud 100020
+100019|2025-12-28|100019|Inspeccion del sistema RSW por la solicitud 100019
+100018|2025-12-08|100018|Inspeccion del sistema RSW por la solicitud 100018
+100017|2025-11-18|100017|Inspeccion del sistema RSW por la solicitud 100017
+100016|2025-10-29|100016|Inspeccion del sistema RSW por la solicitud 100016
+100015|2025-10-09|100015|Inspeccion del sistema RSW por la solicitud 100015
+100014|2025-09-19|100014|Inspeccion del sistema RSW por la solicitud 100014
+100013|2025-08-30|100013|Inspeccion del sistema RSW por la solicitud 100013
+100012|2025-08-10|100012|Inspeccion del sistema RSW por la solicitud 100012
+100011|2025-07-21|100011|Inspeccion del sistema RSW por la solicitud 100011
+100010|2025-07-01|100010|Inspeccion del sistema RSW por la solicitud 100010
+100009|2025-06-11|100009|Inspeccion del sistema RSW por la solicitud 100009
+100008|2025-05-22|100008|Inspeccion del sistema RSW por la solicitud 100008
+100007|2025-05-02|100007|Inspeccion del sistema RSW por la solicitud 100007
+100006|2025-04-12|100006|Inspeccion del sistema RSW por la solicitud 100006
+100005|2025-03-23|100005|Inspeccion del sistema RSW por la solicitud 100005
+100004|2025-03-03|100004|Inspeccion del sistema RSW por la solicitud 100004
+100003|2025-02-11|100003|Inspeccion del sistema RSW por la solicitud 100003
+100002|2025-01-22|100002|Inspeccion del sistema RSW por la solicitud 100002
+100001|2025-01-02|100001|Inspeccion del sistema RSW por la solicitud 100001
+
+== Resultados V3
+100001|Terminado|2|100.00|2025-01-07 17:00:00
+100002|Terminado|2|100.00|2025-01-07 17:00:00
+100003|Terminado|2|100.00|2025-01-07 17:00:00
+V3: 3 trabajos, 6 avances
+
+Espacio | documentos | size (MiB) | storageSize (MiB) | totalIndexSize (MiB)
+inspecciones_tecnicas | 12344 | 12.943 | 1.816 | 0.551
+bitacoras_campo | 20576 | 14.837 | 1.652 | 0.852
+informes_tecnicos | 8229 | 7.900 | 0.910 | 0.371
+TOTAL | 41149 | 35.681 | 4.379 | 1.773
+
+N01–N12 coinciden con la carga base.
+41141 filas comparadas campo por campo entre los motores. SHA-256 de cada salida ordenada: 2f43d282c2d55bccf39c6894465a18b68bafebfac6ef39891c6f869022df2158.

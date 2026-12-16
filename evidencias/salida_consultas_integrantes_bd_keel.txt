@@ -1,4 +1,4 @@
-﻿Changed database context to 'BD_Keel'.
+Changed database context to 'BD_Keel_Crec_9l6dp0w1_base'.
 == Q01. Embudo comercial por cliente (Castro)
 cliente|solicitudes|con_cotizacion_aprobada|ordenes|conversion_pct|monto_aprobado
 -------|-----------|-----------------------|-------|--------------|--------------
