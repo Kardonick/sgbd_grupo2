@@ -70,6 +70,7 @@ Lima, diciembre de 2026
 | 1.23 | 15/12/2026 | Franz Pool Nuñez Villazana | Diagrama `dgm_bd_keel` de la base en SQL Server Management Studio, con las 26 tablas ordenadas por módulo (4.2.1). |
 | 1.24 | 15/12/2026 | Lenin Giomar Castro Aguirre | Carga de MongoDB, resultados de V2 y V3, espacio y comparación con SQL Server (4.4.4). |
 | 1.25 | 15/12/2026 | Roy Farid Puris Ricaldi | Recomendación 4 actualizada tras la prueba de volumen y nueva presentación del TF1 con el reparto de láminas por expositor. |
+| 1.26 | 16/12/2026 | Roy Farid Puris Ricaldi | Reglas de negocio y su implementación (2.2.1): 39 reglas con el mecanismo de la base que las hace cumplir y la prueba que lo demuestra. |
 
 *Cada fila lleva un solo autor. Agregar una fila por cada versión relevante (secciones nuevas, correcciones por retroalimentación del docente, etc.).*
 
@@ -91,6 +92,7 @@ Lima, diciembre de 2026
     - [2.1.2. Registro de entrevistas](#212-registro-de-entrevistas)
     - [2.1.3. Análisis de entrevistas](#213-análisis-de-entrevistas)
   - [2.2. Requisitos](#22-requisitos)
+    - [2.2.1. Reglas de negocio y su implementación](#221-reglas-de-negocio-y-su-implementación)
 - [Capítulo III: Diseño de base de datos](#capítulo-iii-diseño-de-base-de-datos)
   - [3.1. Entidades](#31-entidades)
   - [3.2. Atributos](#32-atributos)
@@ -470,6 +472,56 @@ Los requisitos funcionales se escriben como historias de usuario. Cada una indic
 | HU26 | Como administrador de una empresa reparadora suscrita (inquilino), quiero que los datos de mis clientes, embarcaciones, personal, almacén, órdenes y finanzas se mantengan aislados de otras empresas en la plataforma, y poder usar mis propios códigos y correlativos sin conflictos. | Modelo SaaS (1.1.1, 1.2.2) |
 
 Además, el entrevistado pidió que registrar la información sea rápido y no genere duplicados. Esto se considera un requisito no funcional de usabilidad e integridad de datos, complementado con el requisito no funcional de **aislamiento multi-inquilino (*multi-tenancy*)**, que exige que la unicidad de identificadores de negocio (como RUC, DNI, matrículas, SKU y correlativos) se evalúe por cada empresa suscrita y que ninguna consulta pueda exponer registros de otro inquilino.
+
+### 2.2.1. Reglas de negocio y su implementación
+
+Las historias de usuario contienen reglas que los datos deben cumplir siempre. La tabla siguiente las enumera y muestra, para cada una, qué mecanismo de la base de datos la hace cumplir y qué prueba lo demuestra. El objetivo es que ninguna regla dependa solo de que la aplicación la respete: si un programa o una persona intenta saltársela con una sentencia directa, la base la rechaza.
+
+Los mecanismos son de siete tipos: clave foránea (simple o compuesta), restricción `CHECK`, restricción `UNIQUE`, trigger, procedimiento almacenado con `THROW`, la política de seguridad a nivel de fila (RLS) y, en MongoDB, el validador `$jsonSchema` y los índices únicos. Las pruebas se identifican así: **N1–N13** y **P1–P3** son las 16 pruebas de integridad de [`consultas_bd_keel.sql`](consultas_bd_keel.sql) (sección [Pruebas negativas de integridad](#pruebas-negativas-de-integridad)); **C5–C12** son las verificaciones del mismo script; **Q04, Q09, Q14 y Q19** son las demostraciones de los procedimientos en [`consultas_integrantes_bd_keel.sql`](consultas_integrantes_bd_keel.sql), y **N06 y N09 de MongoDB** están en [`consultas_bd_keel_nosql.js`](consultas_bd_keel_nosql.js).
+
+| Código | Regla de negocio | HU | Mecanismo en la base | Prueba |
+| :--- | :--- | :--- | :--- | :--- |
+| RN01 | Cada empresa ve y modifica solo sus propias filas. | HU26 | RLS: `seguridad.politica_aislamiento_tenant`, con predicados `FILTER` y `BLOCK` sobre las tablas con `id_tenant` | N13, C12 |
+| RN02 | Los identificadores de negocio (RUC del cliente, matrícula, DNI, código de artículo, número de orden, número y versión de cotización) no se repiten dentro de una empresa, pero dos empresas pueden usar los mismos. | HU26, HU02, HU15 | `UNIQUE` que incluyen `id_tenant`: `uq_cliente_tenant_ruc`, `uq_embarcacion_tenant_matricula`, `uq_empleado_tenant_dni`, `uq_articulo_tenant_codigo`, `uq_orden_tenant_numero`, `uq_cotizacion_tenant_num_ver` | C12 |
+| RN03 | Una fila no puede apuntar a un cliente de otra empresa. | HU26 | FK compuestas `(id_tenant, id_cliente)` en `representante`, `embarcacion` y `solicitud` | N12 |
+| RN04 | El RUC tiene 11 dígitos y el DNI tiene 8. | HU01, HU26 | `CHECK` `chk_tenant_ruc`, `chk_cliente_ruc`, `chk_proveedor_ruc`, `chk_empleado_dni`; `pattern` del RUC en `$jsonSchema` | N09 de MongoDB |
+| RN05 | La vigencia de un representante termina después de empezar, y solo un representante vigente puede registrar una solicitud. | HU01 | `CHECK` `chk_representante_fechas`; `sp_registrar_solicitud` (`THROW 50102`) | Q04 |
+| RN06 | El representante y la embarcación de una solicitud pertenecen al cliente de la solicitud. | HU04 | FK compuestas `fk_solicitud_representante (id_cliente, id_representante)` y `fk_solicitud_embarcacion (id_cliente, id_embarcacion)`; `sp_registrar_solicitud` (`THROW 50103`) | N1, N2, P1, Q04 |
+| RN07 | La solicitud se registra en la empresa de la sesión, no en la que indique un parámetro. | HU26 | `sp_registrar_solicitud` lee el inquilino con `SESSION_CONTEXT` (`THROW 50101`) | Q04 |
+| RN08 | El canal, la urgencia y el estado de una solicitud toman solo valores permitidos. | HU04 | `CHECK` `chk_solicitud_canal`, `chk_solicitud_urgencia`, `chk_solicitud_estado` | — |
+| RN09 | Toda evidencia proviene de una inspección, un avance, una prueba o una observación SSOMA. | HU05, HU19, HU20 | `CHECK` `chk_evid_origen` | N3, P2, C10 |
+| RN10 | Los montos, cantidades y plazos de una cotización son válidos: moneda PEN o USD, importes no negativos, cantidades y plazo mayores que cero. | HU06 | `CHECK` `chk_cotizacion_*` y `chk_det_cot_*` | — |
+| RN11 | Cada cotización tiene un número y una versión, y la combinación no se repite. | HU07 | `UNIQUE` `uq_cotizacion_tenant_num_ver`; `CHECK` `chk_cotizacion_version` | — |
+| RN12 | Cada cambio de estado de una cotización queda registrado en su historial. | HU07 | Trigger `tr_cotizacion_historial` | P3 |
+| RN13 | Una cotización aprobada registra la fecha, el representante que aprueba y la evidencia. | HU08 | **No implementada.** Las columnas existen, pero ninguna restricción exige llenarlas al aprobar. | — |
+| RN14 | Una orden de servicio se abre solo a partir de una cotización aprobada. | HU10 | **No implementada.** `fk_orden_cotizacion` exige que la cotización exista, no que esté aprobada. | — |
+| RN15 | Las fechas de un trabajo son coherentes, y cada participante es responsable o apoyo, con horas no negativas. | HU11 | `CHECK` `chk_trabajo_fechas_previstas`, `chk_trabajo_fechas_reales`, `chk_part_trab_funcion`, `chk_part_trab_horas` | — |
+| RN16 | Un trabajo solo toma los estados pendiente, en ejecución, en espera, en pruebas o terminado. | HU12 | `CHECK` `chk_trabajo_estado`; `enum` de `estado_actual` en `$jsonSchema` | N09 de MongoDB |
+| RN17 | El porcentaje de avance va de 0 a 100. | HU12 | `CHECK` `chk_avance_porcentaje`; `minimum` y `maximum` en `$jsonSchema` | N06 de MongoDB |
+| RN18 | Solo un técnico asignado al trabajo registra avances, el avance no retrocede, un trabajo terminado no admite más avances y al llegar a 100 % queda terminado; el avance y el estado se guardan juntos. | HU12 | `sp_registrar_avance` (`THROW 50202`–`50204`) con transacción explícita | Q09 |
+| RN19 | Cada trabajo tiene una sola bitácora de campo. | HU12 | Índice único `uq_bitacora_tenant_orden_trabajo` en MongoDB | N09 de MongoDB |
+| RN20 | Un adicional se aprueba antes de ejecutarse. | HU14 | **No implementada.** La cotización adicional existe (`tipo = 'Adicional'`), pero la base no impide ejecutar el trabajo antes de su aprobación. | — |
+| RN21 | El stock, el stock mínimo y el precio de un artículo nunca son negativos. | HU15 | `CHECK` `chk_articulo_stock_actual`, `chk_articulo_stock_minimo`, `chk_articulo_precio` | N9 |
+| RN22 | Toda salida indica el trabajo que consume el material, y quien entrega y quien recibe son personas distintas. | HU16 | `CHECK` `chk_mov_salida_trabajo` y `chk_mov_entrega_recibe` | N4, N5, C6 |
+| RN23 | Una salida va solo a un trabajo abierto, la entrega personal de almacén activo, la recibe alguien que participa en el trabajo y no supera el stock. | HU16 | `sp_registrar_salida` (`THROW 50302`–`50305`) | Q14 |
+| RN24 | El stock de cada artículo se calcula a partir de los movimientos del almacén, no se escribe a mano. | HU16, HU18 | Trigger `tr_movimiento_almacen_aplicar` | C7 |
+| RN25 | Todo préstamo de herramienta fija la fecha prevista de devolución. | HU17 | `CHECK` `chk_mov_prestamo_fecha` | N10 |
+| RN26 | Lo recibido de una compra nunca supera lo pedido. | HU18 | `CHECK` `chk_det_comp_cant_recibida` | N6 |
+| RN27 | La cantidad recibida de una línea de compra es siempre la suma de sus ingresos al almacén. | HU18 | Trigger `tr_detalle_compra_recibida` | N7, C5 |
+| RN28 | Todo ingreso al almacén se vincula a una línea de compra del mismo artículo. | HU18 | FK compuesta `fk_mov_det_compra (id_detalle_compra, id_articulo)`; `CHECK` `chk_mov_ingreso_compra` | N8 |
+| RN29 | Los controles SSOMA registran el momento (antes, durante, después), el tipo y el estado con valores permitidos. | HU19 | `CHECK` `chk_ssoma_momento`, `chk_ssoma_tipo`, `chk_ssoma_estado`; `enum` en `$jsonSchema` | — |
+| RN30 | Una prueba es conforme o no conforme, y cada repetición aumenta el número de intento. | HU20 | `CHECK` `chk_prueba_resultado` y `chk_prueba_intento`; `enum` en `$jsonSchema` | C9 |
+| RN31 | El resultado de una prueba coincide con su rango: es conforme solo si el valor medido está entre el mínimo y el máximo. | HU20 | **No implementada.** Se guardan el valor y el rango, pero ninguna restricción los compara con el resultado. | — |
+| RN32 | La conformidad del informe y las observaciones del cliente toman solo valores permitidos. | HU21, HU23 | `CHECK` `chk_informe_conformidad` y `chk_obs_cliente_estado`; `enum` en `$jsonSchema` | — |
+| RN33 | Un pago tiene monto positivo, medio y comprobante permitidos, y si está verificado tiene fecha de verificación. | HU24 | `CHECK` `chk_pago_monto`, `chk_pago_medio`, `chk_pago_comprobante`, `chk_pago_verificacion` | — |
+| RN34 | Una orden no se cierra si los pagos verificados no cubren el total aprobado. | HU24, HU25 | Trigger `tr_orden_servicio_cierre` | N11, C11 |
+| RN35 | Una orden cerrada tiene fecha de cierre, y esa fecha no es anterior a la apertura. | HU25 | `CHECK` `chk_orden_cierre` y `chk_orden_fechas` | — |
+| RN36 | Una orden se cierra solo con todos los trabajos terminados, el informe con conformidad del cliente, sin controles SSOMA abiertos y sin saldo; al cerrar se registra la garantía. | HU25 | `sp_cerrar_orden` (`THROW 50502` con todos los motivos) | Q19 |
+| RN37 | Una orden se cierra solo si el último intento de cada prueba es conforme. | HU25 | **Pendiente** (issue #64): validación en `sp_cerrar_orden`. | — |
+| RN38 | Cada documento de MongoDB pertenece a una empresa y se enlaza con una sola fila de SQL Server. | HU03, HU26 | `required` de `id_tenant` y de los campos `*_sql` en `$jsonSchema`; índices únicos `uq_insp_tenant_sql`, `uq_bitacora_tenant_orden_trabajo` y `uq_informe_tenant_sql` | N09 de MongoDB |
+| RN39 | Un documento no admite campos no definidos, y una inspección registra al menos un equipo. | HU05 | `additionalProperties: false` y `minItems: 1` en `$jsonSchema`, con `validationLevel: "strict"` | N09 de MongoDB |
+
+**Cobertura.** De las 39 reglas, 34 están implementadas en la base de datos (87 %) y 26 de ellas tienen una prueba, verificación o demostración que la ejercita. Las cinco restantes no están implementadas: la RN37 está en curso (issue #64), y las RN13, RN14, RN20 y RN31 quedan como trabajo pendiente. Ninguna de las reglas implementadas depende de la aplicación: todas actúan aunque los datos se escriban directamente con SQL o con `mongosh`.
 
 # Capítulo III: Diseño de base de datos
 
