@@ -2398,9 +2398,9 @@ Registra las pruebas de validación técnica de funcionamiento a bordo (presión
 | `parametro` | `VARCHAR(100)` | No | | | Parámetro medido (presión alta/baja, temperatura). |
 | `valor_medido` | `DECIMAL(10,2)` | No | | | Magnitud cuantitativa obtenida en los instrumentos. |
 | `unidad` | `VARCHAR(30)` | No | | | Unidad de medida (PSI, bar, °C, RPM). |
-| `valor_minimo` | `DECIMAL(10,2)` | No | | | Límite inferior admisible por el fabricante. |
-| `valor_maximo` | `DECIMAL(10,2)` | No | | | Límite superior admisible por el fabricante. |
-| `resultado` | `VARCHAR(20)` | No | | `CHECK (resultado IN ('Conforme','No conforme'))` | Evaluación técnica del parámetro medido. |
+| `valor_minimo` | `DECIMAL(10,2)` | No | | `CHECK (valor_minimo <= valor_maximo)` | Límite inferior admisible por el fabricante. |
+| `valor_maximo` | `DECIMAL(10,2)` | No | | `CHECK (valor_minimo <= valor_maximo)` | Límite superior admisible por el fabricante. |
+| `resultado` | `VARCHAR(20)` | No | | `CHECK (resultado IN ('Conforme','No conforme'))`, `chk_prueba_resultado_rango` | Evaluación técnica del parámetro medido; es `Conforme` solo si `valor_medido` está dentro del rango. |
 | `numero_intento` | `INT` | No | | `DEFAULT 1`, `CHECK (numero_intento >= 1)` | Correlativo del ensayo en caso de reintentos por falla. |
 | `fecha` | `DATE` | No | | | Fecha de realización del protocolo de pruebas. |
 
