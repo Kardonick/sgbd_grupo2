@@ -30,7 +30,7 @@ GO
 
 -- ----------------------------------------------------------------------------
 -- C1. Objetos del esquema
--- Esperado: 26 tablas, 72 FK, 66 CHECK, 14 UNIQUE, 28 índices ix_*, 4 triggers
+-- Esperado: 26 tablas, 72 FK, 66 CHECK, 14 UNIQUE, 28 índices ix_*, 5 triggers
 -- y 1 política RLS.
 -- ----------------------------------------------------------------------------
 PRINT '== C1. Objetos del esquema';
@@ -393,6 +393,19 @@ SET @s = N'UPDATE dbo.cotizacion SET id_representante_aprueba = NULL
            WHERE numero = ''COT-2026-0041'' AND version = 2 AND estado = ''Aprobada'';
            IF @@ROWCOUNT <> 1 THROW 50610, N''Falta la cotización de prueba.'', 1;';
 EXEC #registrar 'N19', 'Eliminar el representante de una cotización aprobada', 'RECHAZADA', @s;
+
+-- N20–N21 (RN14): una orden de servicio solo se abre desde una cotización aprobada.
+DECLARE @cot_rechazada INT = (SELECT id_cotizacion FROM dbo.cotizacion
+                              WHERE numero = 'COT-2026-0041' AND version = 1 AND estado = 'Rechazada');
+DECLARE @jefe INT = (SELECT TOP (1) id_empleado FROM dbo.empleado WHERE rol = 'Jefe Tecnico' ORDER BY id_empleado);
+SET @s = N'INSERT dbo.orden_servicio (id_tenant,id_cotizacion,id_embarcacion,id_jefe_tecnico,numero,fecha_apertura)
+           VALUES (1,' + CAST(@cot_rechazada AS NVARCHAR) + N',' + CAST(@emb_polar AS NVARCHAR) + N',' + CAST(@jefe AS NVARCHAR) + N',''OS-2026-9999'',''2026-11-07'')';
+EXEC #registrar 'N20', 'Abrir una orden desde una cotización rechazada', 'RECHAZADA', @s;
+
+SET @s = N'UPDATE dbo.orden_servicio SET id_cotizacion = ' + CAST(@cot_rechazada AS NVARCHAR) + N'
+           WHERE numero = ''OS-2026-0018'';
+           IF @@ROWCOUNT <> 1 THROW 50610, N''Falta la orden de prueba.'', 1;';
+EXEC #registrar 'N21', 'Cambiar la cotización de una orden por una rechazada', 'RECHAZADA', @s;
 
 GO
 

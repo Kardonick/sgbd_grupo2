@@ -1,0 +1,19 @@
+MEDICIÓN DEL COSTO DE RN14 (tr_orden_servicio_cotizacion_aprobada) EN LA CARGA DE VOLUMEN
+Equipo: Franz_lenovo, SQL Server 2025 Standard Developer 17.0.1000.7. Fecha: 2026-12-16.
+Cada corrida: create_bd_keel.sql + carga_datos_bd_keel.sql + carga_volumen_bd_keel.sql (nivel estrés).
+En el caso "sin RN14" se elimina el trigger justo después de create_bd_keel.sql.
+Bloque medido: INSERT de 20.000 filas en orden_servicio (con tr_orden_servicio_cierre en ambos casos).
+
+caso|corrida|filas|ms|filas_por_segundo|carga_total_ms
+sin RN14|1|20000|1585|12618|21852
+sin RN14|2|20000|1499|13342|17580
+sin RN14|3|20000|1573|12715|23149
+sin RN14|mediana|20000|1573|12715|21852
+con RN14|1|20000|1412|14164|13451
+con RN14|2|20000|1517|13184|13621
+con RN14|3|20000|1764|11338|16055
+con RN14|mediana|20000|1517|13184|13621
+
+Conclusión: los rangos de ambos casos se superponen (de 11.338 a 14.164 filas/s), así que el costo
+del trigger queda dentro de la variación normal de la carga en este equipo y no se puede medir aquí.
+El trigger busca una sola fila de cotizacion por orden, por su clave primaria.
