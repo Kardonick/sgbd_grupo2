@@ -2,53 +2,25 @@
 -- PRUEBA DE VOLUMEN (V1, carga masiva): BD_Keel
 -- Startup: DALERST | Producto: Keel
 -- Requisito previo: create_bd_keel.sql y carga_datos_bd_keel.sql.
--- Opcional: el escenario (inquilinos 1 y 2) no cambia, así que Q01-Q20, C0-C12
--- y las 16 pruebas de integridad dan los mismos resultados con o sin volumen.
+-- Cada nivel parte de una carga base limpia. Seleccionar el nivel en la misma
+-- conexión antes de ejecutar el archivo:
+-- EXEC sys.sp_set_session_context @key = N'keel_nivel_volumen', @value = '100';
+-- Valores: '100', '1000' o 'estres' (predeterminado, 333.000 filas).
 --
--- Crea el inquilino 3 (Astillero Volumen S.A.C.) e inserta 333.000 filas con
--- INSERT ... SELECT sobre GENERATE_SERIES (por conjuntos, sin bucles). No se
--- desactiva ninguna FK, CHECK, trigger ni la política RLS: su costo es parte de
--- lo que se mide. Todo va en una transacción: si algo falla, no queda nada.
--- Imprime el tiempo de cada bloque (SYSDATETIME) y el conteo por tabla.
---
--- ----------------------------------------------------------------------------
--- CONTRATO CON MONGODB (carga_volumen_bd_keel_nosql.js)
--- ----------------------------------------------------------------------------
--- Ids fijos: en todas las tablas, la fila n del inquilino 3 tiene id 100000 + n
--- (IDENTITY_INSERT), así que no dependen de lo que haya cargado antes.
--- B = 100000. % es el resto y / la división entera. D(n) = 2025-01-01 + (n-1)/50 días.
---
---   Tabla            n          Id      Se relaciona con
---   cliente          1..300     B+n
---   representante    1..600     B+n     cliente B + ((n-1) % 300) + 1
---   embarcacion      1..1000    B+n     cliente B + ((n-1) % 300) + 1
---   empleado         1..100     B+n     1..10 Jefe Tecnico, 11..100 Tecnico
---   equipo           1..1000    B+n     embarcacion B+n (un equipo por nave)
---   solicitud        1..30000   B+n     e = ((n-1) % 1000) + 1, c = ((e-1) % 300) + 1:
---                                       embarcacion B+e, cliente B+c, representante B+c
---   inspeccion       1..30000   B+n     solicitud B+n, inspector B + 10 + ((n-1) % 90) + 1,
---                                       fecha D(n) + 1
---   cotizacion       1..20000   B+n     solicitud B+n, aprobada
---   detalle_cotiz.   1..40000   B+n     2 líneas por cotización: cotizacion B + (n+1)/2
---   orden_servicio   1..20000   B+n     cotizacion B+n, embarcacion de la solicitud B+n,
---                                       jefe B + ((n-1) % 10) + 1, apertura D(n) + 4
---   trabajo          1..50000   B+n     orden B+o con o = ((n-1) % 20000) + 1: las órdenes
---                                       1..10000 tienen 3 trabajos y las 10001..20000, 2;
---                                       responsable B + 10 + ((n-1) % 90) + 1, Terminado
---   avance_trabajo   1..100000  B+n     2 por trabajo: trabajo B + (n+1)/2, k = 2 - n % 2
---                                       k=1: D(o)+5 17:00, 'En ejecucion', 50
---                                       k=2: D(o)+6 17:00, 'Terminado', 100
---   informe_tecnico  1..20000   B+n     orden B+n, jefe de la orden, emisión D(n) + 8
---   cotizacion_historial               1 fila por cotización (la inserta el trigger;
---                                       su id no sigue la regla B+n)
--- No hay participacion_trabajo, pruebas, SSOMA, compras ni pagos en el volumen:
--- en MongoDB, pruebas_tecnicas y controles_ssoma van vacíos ([]).
--- Los textos exactos de cada columna están en los INSERT de abajo; se escriben
--- sin tildes para que no dependan de la codificación del archivo.
---
--- Parámetros de las mediciones (medir_volumen_sql.sql):
---   V2: embarcacion 100001 -> 30 inspecciones.
---   V3: orden 100001 -> 3 trabajos y 6 avances.
+-- Contrato con carga_volumen_bd_keel_nosql.js:
+-- * Escalas sobre 333.000: 13.700 / 333.000, 137.000 / 333.000 y 1.
+--   Se redondea cada entidad y se conservan 10 jefes y al menos un técnico.
+-- * Los ids de la fila n son 100000 + n. El inquilino es 3 y el historial
+--   usa su propio IDENTITY. Hay una inspección por solicitud, dos líneas por
+--   cotización, una orden por cotización y un informe por orden.
+-- * V2: las primeras 30 solicitudes pertenecen a la nave 100001. Las demás
+--   se distribuyen entre las otras naves. V3: los primeros tres trabajos
+--   pertenecen a la orden 100001. Los demás se reparten entre las otras
+--   órdenes. Cada trabajo tiene dos avances, de 50 % y 100 %.
+-- * Las fechas de las primeras 30 solicitudes se separan 20 días para que
+--   V2 conserve exactamente los mismos registros y orden en los tres niveles.
+-- * Se mantienen todas las FK, CHECK, triggers y RLS en una sola transacción.
+--   El volumen agrega solo datos del inquilino 3.
 -- ============================================================================
 USE BD_Keel;
 GO
@@ -57,18 +29,30 @@ SET XACT_ABORT ON;
 GO
 
 IF NOT EXISTS (SELECT 1 FROM dbo.tenant WHERE id_tenant IN (1, 2) HAVING COUNT(*) = 2)
-BEGIN
-    RAISERROR('Ejecute primero create_bd_keel.sql y carga_datos_bd_keel.sql.', 16, 1);
-    SET NOEXEC ON;
-END
-ELSE IF EXISTS (SELECT 1 FROM dbo.tenant WHERE id_tenant = 3)
-BEGIN
-    RAISERROR('El inquilino 3 ya existe. Recree la base con create_bd_keel.sql y carga_datos_bd_keel.sql.', 16, 1);
-    SET NOEXEC ON;
-END
-GO
+    THROW 50601, 'Ejecute primero create_bd_keel.sql y carga_datos_bd_keel.sql.', 1;
 
+IF EXISTS (SELECT 1 FROM dbo.tenant WHERE id_tenant = 3)
+    THROW 50602, 'El inquilino 3 ya existe. Use una base de prueba con solo la carga base.', 1;
+
+DECLARE @nivel NVARCHAR(20) = COALESCE(CONVERT(NVARCHAR(20), SESSION_CONTEXT(N'keel_nivel_volumen')), N'estres');
+DECLARE @escala DECIMAL(12,9) = CASE @nivel
+    WHEN N'100' THEN 13700.0 / 333000
+    WHEN N'1000' THEN 137000.0 / 333000
+    WHEN N'estres' THEN 1
+END;
+IF @escala IS NULL
+    THROW 50603, 'Nivel de volumen invalido: use 100, 1000 o estres.', 1;
+
+DECLARE @clientes INT = ROUND(300 * @escala, 0),
+        @representantes INT = ROUND(600 * @escala, 0),
+        @embarcaciones INT = ROUND(1000 * @escala, 0),
+        @empleados INT = GREATEST(11, ROUND(100 * @escala, 0)),
+        @solicitudes INT = ROUND(30000 * @escala, 0),
+        @ordenes INT = ROUND(20000 * @escala, 0),
+        @trabajos INT = ROUND(50000 * @escala, 0);
 DECLARE @B INT = 100000;
+PRINT CONCAT('== Nivel de volumen: ', @nivel);
+
 DECLARE @inicio DATETIME2(7) = SYSDATETIME(), @t DATETIME2(7);
 DECLARE @tiempos TABLE (orden INT IDENTITY(1,1), bloque VARCHAR(40), filas INT, ms INT);
 
@@ -92,29 +76,29 @@ SELECT @B + g.value, 3,
        CONCAT('Muelle ', g.value, ', Callao'),
        CONCAT('01-', 4000000 + g.value),
        CONCAT('cliente', g.value, '@volumen.pe')
-FROM GENERATE_SERIES(1, 300) AS g;
+FROM GENERATE_SERIES(1, @clientes) AS g;
 INSERT @tiempos VALUES ('cliente', @@ROWCOUNT, DATEDIFF(MILLISECOND, @t, SYSDATETIME()));
 SET IDENTITY_INSERT dbo.cliente OFF;
 
 SET @t = SYSDATETIME();
 SET IDENTITY_INSERT dbo.representante ON;
 INSERT dbo.representante (id_representante, id_tenant, id_cliente, nombres, apellidos, cargo, telefono, correo, fecha_inicio)
-SELECT @B + g.value, 3, @B + ((g.value - 1) % 300) + 1,
+SELECT @B + g.value, 3, @B + ((g.value - 1) % @clientes) + 1,
        'Representante', CONCAT('Volumen ', RIGHT(CONCAT('000', g.value), 3)),
        'Jefe de Flota', CONCAT('9', 10000000 + g.value), CONCAT('rep', g.value, '@volumen.pe'), '2025-01-01'
-FROM GENERATE_SERIES(1, 600) AS g;
+FROM GENERATE_SERIES(1, @representantes) AS g;
 INSERT @tiempos VALUES ('representante', @@ROWCOUNT, DATEDIFF(MILLISECOND, @t, SYSDATETIME()));
 SET IDENTITY_INSERT dbo.representante OFF;
 
 SET @t = SYSDATETIME();
 SET IDENTITY_INSERT dbo.embarcacion ON;
 INSERT dbo.embarcacion (id_embarcacion, id_tenant, id_cliente, nombre, matricula, tipo, puerto_base)
-SELECT @B + g.value, 3, @B + ((g.value - 1) % 300) + 1,
+SELECT @B + g.value, 3, @B + ((g.value - 1) % @clientes) + 1,
        CONCAT('E/P Volumen ', RIGHT(CONCAT('0000', g.value), 4)),
        CONCAT('VO-', RIGHT(CONCAT('00000', g.value), 5), '-PM'),
        'Pesquera de cerco',
        CHOOSE(((g.value - 1) % 3) + 1, 'Callao', 'Chimbote', 'Paita')
-FROM GENERATE_SERIES(1, 1000) AS g;
+FROM GENERATE_SERIES(1, @embarcaciones) AS g;
 INSERT @tiempos VALUES ('embarcacion', @@ROWCOUNT, DATEDIFF(MILLISECOND, @t, SYSDATETIME()));
 SET IDENTITY_INSERT dbo.embarcacion OFF;
 
@@ -125,7 +109,7 @@ SELECT @B + g.value, 3,
        IIF(g.value <= 10, 'Jefe', 'Tecnico'), CONCAT('Volumen ', RIGHT(CONCAT('000', g.value), 3)),
        CONCAT('7', RIGHT(CONCAT('0000000', g.value), 7)),
        IIF(g.value <= 10, 'Jefe Tecnico', 'Tecnico'), 'Refrigeracion', CONCAT('9', 20000000 + g.value)
-FROM GENERATE_SERIES(1, 100) AS g;
+FROM GENERATE_SERIES(1, @empleados) AS g;
 INSERT @tiempos VALUES ('empleado', @@ROWCOUNT, DATEDIFF(MILLISECOND, @t, SYSDATETIME()));
 SET IDENTITY_INSERT dbo.empleado OFF;
 
@@ -135,7 +119,7 @@ INSERT dbo.equipo (id_equipo, id_tenant, id_embarcacion, tipo_equipo, marca, mod
 SELECT @B + g.value, 3, @B + g.value, 'Sistema RSW', 'Bitzer',
        CONCAT('RSW-', RIGHT(CONCAT('0000', g.value), 4)), CONCAT('SN-V-', RIGHT(CONCAT('00000', g.value), 5)),
        'Sala de maquinas', 'R-404A'
-FROM GENERATE_SERIES(1, 1000) AS g;
+FROM GENERATE_SERIES(1, @embarcaciones) AS g;
 INSERT @tiempos VALUES ('equipo', @@ROWCOUNT, DATEDIFF(MILLISECOND, @t, SYSDATETIME()));
 SET IDENTITY_INSERT dbo.equipo OFF;
 
@@ -143,26 +127,29 @@ SET IDENTITY_INSERT dbo.equipo OFF;
 SET @t = SYSDATETIME();
 SET IDENTITY_INSERT dbo.solicitud ON;
 INSERT dbo.solicitud (id_solicitud, id_tenant, id_cliente, id_representante, id_embarcacion, fecha_recepcion, canal, problema_reportado, urgencia, estado)
-SELECT @B + g.value, 3, @B + c.c, @B + c.c, @B + c.e,
-       DATEADD(MINUTE, ((g.value - 1) % 50) * 10, DATEADD(DAY, (g.value - 1) / 50, CAST('2025-01-01T08:00:00' AS DATETIME2(0)))),
+SELECT @B + g.value, 3, @B + c.c, @B + c.c, @B + e.nave,
+       DATEADD(MINUTE, ((g.value - 1) % 50) * 10, DATEADD(DAY, d.dias, CAST('2025-01-01T08:00:00' AS DATETIME2(0)))),
        CHOOSE(((g.value - 1) % 5) + 1, 'Correo', 'Telefono', 'Presencial', 'WhatsApp', 'Plataforma Web'),
        CONCAT('Falla de refrigeracion reportada en la solicitud ', @B + g.value),
        CHOOSE(((g.value - 1) % 4) + 1, 'Baja', 'Media', 'Alta', 'Critica'),
-       IIF(g.value <= 20000, 'Aprobada', 'Inspeccionada')
-FROM GENERATE_SERIES(1, 30000) AS g
-CROSS APPLY (SELECT ((g.value - 1) % 1000) + 1 AS e, ((((g.value - 1) % 1000)) % 300) + 1 AS c) AS c;
+       IIF(g.value <= @ordenes, 'Aprobada', 'Inspeccionada')
+FROM GENERATE_SERIES(1, @solicitudes) AS g
+CROSS APPLY (VALUES (CASE WHEN g.value <= 30 THEN 1 ELSE (g.value - 31) % (@embarcaciones - 1) + 2 END)) AS e(nave)
+CROSS APPLY (VALUES ((e.nave - 1) % @clientes + 1)) AS c(c)
+CROSS APPLY (VALUES (CASE WHEN g.value <= 30 THEN (g.value - 1) * 20 ELSE (g.value - 1) / 50 END)) AS d(dias);
 INSERT @tiempos VALUES ('solicitud', @@ROWCOUNT, DATEDIFF(MILLISECOND, @t, SYSDATETIME()));
 SET IDENTITY_INSERT dbo.solicitud OFF;
 
 SET @t = SYSDATETIME();
 SET IDENTITY_INSERT dbo.inspeccion ON;
 INSERT dbo.inspeccion (id_inspeccion, id_tenant, id_solicitud, id_empleado, fecha, observaciones, mediciones, alcance_inicial, costo)
-SELECT @B + g.value, 3, @B + g.value, @B + 10 + ((g.value - 1) % 90) + 1,
-       DATEADD(DAY, (g.value - 1) / 50 + 1, CAST('2025-01-01' AS DATE)),
+SELECT @B + g.value, 3, @B + g.value, @B + 11 + (g.value - 1) % (@empleados - 10),
+       DATEADD(DAY, d.dias + 1, CAST('2025-01-01' AS DATE)),
        CONCAT('Inspeccion del sistema RSW por la solicitud ', @B + g.value),
        'Temperatura de bodega: 2 C; presion de succion: 3.1 bar',
        'Revision y reparacion del sistema de refrigeracion', 150.00
-FROM GENERATE_SERIES(1, 30000) AS g;
+FROM GENERATE_SERIES(1, @solicitudes) AS g
+CROSS APPLY (VALUES (CASE WHEN g.value <= 30 THEN (g.value - 1) * 20 ELSE (g.value - 1) / 50 END)) AS d(dias);
 INSERT @tiempos VALUES ('inspeccion', @@ROWCOUNT, DATEDIFF(MILLISECOND, @t, SYSDATETIME()));
 SET IDENTITY_INSERT dbo.inspeccion OFF;
 
@@ -172,12 +159,14 @@ SET IDENTITY_INSERT dbo.cotizacion ON;
 INSERT dbo.cotizacion (id_cotizacion, id_tenant, id_solicitud, numero, version, tipo, fecha_emision, moneda, subtotal, igv, total, plazo_dias, fecha_vigencia, condiciones, estado, id_representante_aprueba, fecha_aprobacion)
 SELECT @B + g.value, 3, @B + g.value,
        CONCAT('COT-V-', RIGHT(CONCAT('00000', g.value), 5)), 1, 'Principal',
-       DATEADD(DAY, (g.value - 1) / 50 + 2, CAST('2025-01-01' AS DATE)), 'PEN',
+       DATEADD(DAY, d.dias + 2, CAST('2025-01-01' AS DATE)), 'PEN',
        m.sub, ROUND(m.sub * 0.18, 2), m.sub + ROUND(m.sub * 0.18, 2), 5,
-       DATEADD(DAY, (g.value - 1) / 50 + 17, CAST('2025-01-01' AS DATE)),
-       'Pago a 15 dias.', 'Aprobada', @B + ((((g.value - 1) % 1000)) % 300) + 1,
-       DATEADD(DAY, (g.value - 1) / 50 + 3, CAST('2025-01-01' AS DATE))
-FROM GENERATE_SERIES(1, 20000) AS g
+       DATEADD(DAY, d.dias + 17, CAST('2025-01-01' AS DATE)),
+       'Pago a 15 dias.', 'Aprobada', s.id_representante,
+       DATEADD(DAY, d.dias + 3, CAST('2025-01-01' AS DATE))
+FROM GENERATE_SERIES(1, @ordenes) AS g
+JOIN dbo.solicitud s ON s.id_tenant = 3 AND s.id_solicitud = @B + g.value
+CROSS APPLY (VALUES (CASE WHEN g.value <= 30 THEN (g.value - 1) * 20 ELSE (g.value - 1) / 50 END)) AS d(dias)
 CROSS APPLY (SELECT CAST(1000 + ((g.value - 1) % 50) * 10 + 170 AS DECIMAL(12,2)) AS sub) AS m;
 INSERT @tiempos VALUES ('cotizacion + historial (trigger)', @@ROWCOUNT, DATEDIFF(MILLISECOND, @t, SYSDATETIME()));
 SET IDENTITY_INSERT dbo.cotizacion OFF;
@@ -192,7 +181,7 @@ SELECT @B + g.value, 3, @B + (g.value + 1) / 2, NULL,
        IIF(g.value % 2 = 1, 'servicio', 'unidad'),
        IIF(g.value % 2 = 1, CAST(1000 + (((g.value + 1) / 2 - 1) % 50) * 10 AS DECIMAL(10,2)), 85.00),
        IIF(g.value % 2 = 1, CAST(1000 + (((g.value + 1) / 2 - 1) % 50) * 10 AS DECIMAL(12,2)), 170.00)
-FROM GENERATE_SERIES(1, 40000) AS g;
+FROM GENERATE_SERIES(1, 2 * @ordenes) AS g;
 INSERT @tiempos VALUES ('detalle_cotizacion', @@ROWCOUNT, DATEDIFF(MILLISECOND, @t, SYSDATETIME()));
 SET IDENTITY_INSERT dbo.detalle_cotizacion OFF;
 
@@ -200,37 +189,42 @@ SET IDENTITY_INSERT dbo.detalle_cotizacion OFF;
 SET @t = SYSDATETIME();
 SET IDENTITY_INSERT dbo.orden_servicio ON;
 INSERT dbo.orden_servicio (id_orden, id_tenant, id_cotizacion, id_embarcacion, id_jefe_tecnico, numero, fecha_apertura, estado, condiciones_garantia)
-SELECT @B + g.value, 3, @B + g.value, @B + ((g.value - 1) % 1000) + 1, @B + ((g.value - 1) % 10) + 1,
-       CONCAT('OS-V-', RIGHT(CONCAT('00000', g.value), 5)),
-       DATEADD(DAY, (g.value - 1) / 50 + 4, CAST('2025-01-01' AS DATE)), 'Entregada', 'Garantia de 90 dias.'
-FROM GENERATE_SERIES(1, 20000) AS g;
+SELECT @B + g.value, 3, @B + g.value, s.id_embarcacion, @B + ((g.value - 1) % 10) + 1,
+       CONCAT('OS-2025-', RIGHT(CONCAT('00000', g.value), 5)),
+       DATEADD(DAY, d.dias + 4, CAST('2025-01-01' AS DATE)), 'Entregada', 'Garantia de 90 dias.'
+FROM GENERATE_SERIES(1, @ordenes) AS g
+JOIN dbo.solicitud s ON s.id_tenant = 3 AND s.id_solicitud = @B + g.value
+CROSS APPLY (VALUES (CASE WHEN g.value <= 30 THEN (g.value - 1) * 20 ELSE (g.value - 1) / 50 END)) AS d(dias);
 INSERT @tiempos VALUES ('orden_servicio (trigger de cierre)', @@ROWCOUNT, DATEDIFF(MILLISECOND, @t, SYSDATETIME()));
 SET IDENTITY_INSERT dbo.orden_servicio OFF;
 
 SET @t = SYSDATETIME();
 SET IDENTITY_INSERT dbo.trabajo ON;
 INSERT dbo.trabajo (id_trabajo, id_tenant, id_orden, id_responsable, descripcion, especialidad, fecha_inicio_prevista, fecha_fin_prevista, fecha_inicio_real, fecha_fin_real, estado)
-SELECT @B + g.value, 3, @B + o.o, @B + 10 + ((g.value - 1) % 90) + 1,
-       CONCAT('Trabajo ', (g.value - 1) / 20000 + 1, ' de la orden OS-V-', RIGHT(CONCAT('00000', o.o), 5)),
+SELECT @B + g.value, 3, @B + o.o, @B + 11 + (g.value - 1) % (@empleados - 10),
+       CONCAT('Trabajo ', CASE WHEN g.value <= 3 THEN g.value ELSE (g.value - 4) / (@ordenes - 1) + 1 END,
+              ' de la orden OS-2025-', RIGHT(CONCAT('00000', o.o), 5)),
        'Refrigeracion',
-       DATEADD(DAY, (o.o - 1) / 50 + 4, CAST('2025-01-01' AS DATE)), DATEADD(DAY, (o.o - 1) / 50 + 6, CAST('2025-01-01' AS DATE)),
-       DATEADD(DAY, (o.o - 1) / 50 + 4, CAST('2025-01-01' AS DATE)), DATEADD(DAY, (o.o - 1) / 50 + 6, CAST('2025-01-01' AS DATE)),
+       DATEADD(DAY, d.dias + 4, CAST('2025-01-01' AS DATE)), DATEADD(DAY, d.dias + 6, CAST('2025-01-01' AS DATE)),
+       DATEADD(DAY, d.dias + 4, CAST('2025-01-01' AS DATE)), DATEADD(DAY, d.dias + 6, CAST('2025-01-01' AS DATE)),
        'Terminado'
-FROM GENERATE_SERIES(1, 50000) AS g
-CROSS APPLY (SELECT ((g.value - 1) % 20000) + 1 AS o) AS o;
+FROM GENERATE_SERIES(1, @trabajos) AS g
+CROSS APPLY (VALUES (CASE WHEN g.value <= 3 THEN 1 ELSE (g.value - 4) % (@ordenes - 1) + 2 END)) AS o(o)
+CROSS APPLY (VALUES (CASE WHEN o.o <= 30 THEN (o.o - 1) * 20 ELSE (o.o - 1) / 50 END)) AS d(dias);
 INSERT @tiempos VALUES ('trabajo', @@ROWCOUNT, DATEDIFF(MILLISECOND, @t, SYSDATETIME()));
 SET IDENTITY_INSERT dbo.trabajo OFF;
 
 SET @t = SYSDATETIME();
 SET IDENTITY_INSERT dbo.avance_trabajo ON;
 INSERT dbo.avance_trabajo (id_avance, id_tenant, id_trabajo, id_empleado, fecha_hora, descripcion, estado_reportado, porcentaje_avance)
-SELECT @B + g.value, 3, @B + x.tr, @B + 10 + ((x.tr - 1) % 90) + 1,
-       DATEADD(HOUR, 17, CAST(DATEADD(DAY, (x.o - 1) / 50 + 4 + x.k, CAST('2025-01-01' AS DATE)) AS DATETIME2(0))),
+SELECT @B + g.value, 3, t.id_trabajo, t.id_responsable,
+       DATEADD(HOUR, 17, CAST(DATEADD(DAY, x.k, t.fecha_inicio_real) AS DATETIME2(0))),
        IIF(x.k = 1, CONCAT('Avance parcial del trabajo ', @B + x.tr), CONCAT('Trabajo ', @B + x.tr, ' terminado y probado')),
        IIF(x.k = 1, 'En ejecucion', 'Terminado'),
        IIF(x.k = 1, 50, 100)
-FROM GENERATE_SERIES(1, 100000) AS g
-CROSS APPLY (SELECT (g.value + 1) / 2 AS tr, 2 - g.value % 2 AS k, (((g.value + 1) / 2 - 1) % 20000) + 1 AS o) AS x;
+FROM GENERATE_SERIES(1, 2 * @trabajos) AS g
+CROSS APPLY (VALUES ((g.value + 1) / 2, 2 - g.value % 2)) AS x(tr, k)
+JOIN dbo.trabajo t ON t.id_tenant = 3 AND t.id_trabajo = @B + x.tr;
 INSERT @tiempos VALUES ('avance_trabajo', @@ROWCOUNT, DATEDIFF(MILLISECOND, @t, SYSDATETIME()));
 SET IDENTITY_INSERT dbo.avance_trabajo OFF;
 
@@ -239,13 +233,14 @@ SET @t = SYSDATETIME();
 SET IDENTITY_INSERT dbo.informe_tecnico ON;
 INSERT dbo.informe_tecnico (id_informe, id_tenant, id_orden, id_jefe_tecnico, fecha_emision, problema_inicial, diagnostico, trabajos_realizados, resultado_pruebas, estado_conformidad, fecha_conformidad, medio_conformidad)
 SELECT @B + g.value, 3, @B + g.value, @B + ((g.value - 1) % 10) + 1,
-       DATEADD(DAY, (g.value - 1) / 50 + 8, CAST('2025-01-01' AS DATE)),
+       DATEADD(DAY, d.dias + 8, CAST('2025-01-01' AS DATE)),
        CONCAT('Falla de refrigeracion reportada en la solicitud ', @B + g.value),
        'Valvula de expansion y filtro secador defectuosos.',
        'Cambio de valvula de expansion y filtro secador; recarga de refrigerante.',
        'Temperatura de bodega estable en -1 C.',
-       'Conforme', DATEADD(DAY, (g.value - 1) / 50 + 9, CAST('2025-01-01' AS DATE)), 'Correo'
-FROM GENERATE_SERIES(1, 20000) AS g;
+       'Conforme', DATEADD(DAY, d.dias + 9, CAST('2025-01-01' AS DATE)), 'Correo'
+FROM GENERATE_SERIES(1, @ordenes) AS g
+CROSS APPLY (VALUES (CASE WHEN g.value <= 30 THEN (g.value - 1) * 20 ELSE (g.value - 1) / 50 END)) AS d(dias);
 INSERT @tiempos VALUES ('informe_tecnico', @@ROWCOUNT, DATEDIFF(MILLISECOND, @t, SYSDATETIME()));
 SET IDENTITY_INSERT dbo.informe_tecnico OFF;
 
@@ -281,8 +276,6 @@ SELECT 'TOTAL', SUM(filas) FROM conteo;
 SELECT @total_ms AS ms_total, CAST((SELECT SUM(filas) FROM @tiempos) * 1000.0 / NULLIF(@total_ms, 0) AS DECIMAL(12,0)) AS filas_por_segundo_total;
 
 EXEC sys.sp_set_session_context @key = N'id_tenant', @value = NULL;
-GO
-SET NOEXEC OFF;
 GO
 PRINT 'Carga de volumen completada.';
 GO
