@@ -5,6 +5,9 @@ const parametro = NumberInt(100001);
 const inspecciones = keelDb.inspecciones_tecnicas;
 const bitacoras = keelDb.bitacoras_campo;
 const historial = { id_tenant: tenant, "embarcacion_resumen.id_embarcacion_sql": parametro };
+const proyeccionHistorial = {
+  _id: 0, id_inspeccion_sql: 1, fecha_inspeccion: 1, id_solicitud_sql: 1, observaciones_generales: 1
+};
 const avanceOrden = [
   { $match: { id_tenant: tenant, id_orden_sql: parametro } },
   { $unwind: "$registros_avance" },
@@ -66,12 +69,26 @@ async function medir(caso, variante, esperado, filas, consultar) {
     ["con índice", "IXSCAN", "ix_insp_tenant_embarcacion_fecha", "uq_bitacora_tenant_orden_trabajo"]
   ]) {
     await medir("V2", variante, etapaEsperada, 30,
-      async () => inspecciones.find(historial).sort({ fecha_inspeccion: -1 }).hint(v2).explain("executionStats"));
+      async () => inspecciones.find(historial, proyeccionHistorial).sort({ fecha_inspeccion: -1 }).hint(v2).explain("executionStats"));
     await medir("V3", variante, etapaEsperada, 3,
       async () => bitacoras.explain("executionStats").aggregate(avanceOrden, { hint: v3 }));
   }
 
+  print("\n== Resultados V2");
+  const resultadoV2 = inspecciones.find(historial, proyeccionHistorial).sort({ fecha_inspeccion: -1 }).toArray();
+  for (const d of resultadoV2) {
+    const fecha = d.fecha_inspeccion.toISOString().slice(0, 10);
+    print([d.id_inspeccion_sql, fecha, d.id_solicitud_sql, d.observaciones_generales].join("|"));
+  }
+
   const resultadoV3 = bitacoras.aggregate(avanceOrden).toArray();
+  print("\n== Resultados V3");
+  for (const d of resultadoV3) {
+    // Los avances de la prueba fueron generados en hora de Lima (UTC-05:00).
+    const horaLima = new Date(d.ultimo_reporte.getTime() - 5 * 3600000);
+    const fecha = horaLima.toISOString().slice(0, 19).replace("T", " ");
+    print([d._id, d.estado, d.avances, Number(d.ultimo_porcentaje).toFixed(2), fecha].join("|"));
+  }
   const avancesV3 = resultadoV3.reduce((total, trabajo) => total + Number(trabajo.avances), 0);
   if (avancesV3 !== 6) throw new Error("V3 debe devolver 6 avances en total.");
   print("V3: " + resultadoV3.length + " trabajos, " + avancesV3 + " avances");

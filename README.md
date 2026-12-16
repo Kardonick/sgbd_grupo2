@@ -17,7 +17,8 @@ El informe completo del trabajo final (TF1) está en [`Informe TP1 - SW609 Siste
 | :--- | :--- |
 | `create_bd_keel.sql` | Creación de `BD_Keel`: tablas, restricciones, índices, triggers y RLS |
 | `carga_datos_bd_keel.sql` | Carga del escenario de prueba (dos reparaciones del inquilino 1 y una del inquilino 2) |
-| `carga_volumen_bd_keel.sql` | Opcional, prueba de volumen: crea el inquilino 3 con 333.000 filas (ids fijos 100001 en adelante) y mide el tiempo de carga |
+| `carga_volumen_bd_keel.sql` | Carga de crecimiento del inquilino 3 en ×100, ×1000 o estrés y medición de su duración |
+| `carga_volumen_bd_keel_nosql.js` | Genera las inspecciones, bitácoras e informes correspondientes a cada carga SQL Server |
 | `consultas_bd_keel.sql` | Verificación del escenario (C0–C12) y pruebas negativas de integridad |
 | `consultas_integrantes_bd_keel.sql` | Q01–Q20: consultas, procedimientos almacenados y funciones por integrante |
 | `create_bd_keel_nosql.js` | Creación de `BD_Keel_NoSQL`: colecciones, `$jsonSchema` e índices |
@@ -70,20 +71,29 @@ Cada optimización siguió el ciclo **medir → analizar el plan real → optimi
 | N03 MongoDB, historial de inspecciones de una nave | — | 1 / 1 | — | `IXSCAN` sobre `ix_insp_tenant_embarcacion_fecha`: un documento examinado por cada documento devuelto. |
 | Q07 `sp_reporte_carga_tecnicos` (cursor), índice original frente a `INCLUDE` | 60 | 46 | **−23 %** | El `INCLUDE` quita el *Key Lookup* sobre `participacion_trabajo`. La misma consulta por conjuntos lee 24, porque no copia el resultado a una tabla de trabajo. |
 
-El análisis completo está en la sección 4.4.3 del informe. Las mediciones están en [`evidencias/mediciones_sql.txt`](evidencias/mediciones_sql.txt), y los planes (`.sqlplan`), capturas y scripts de medición (`medir_*.sql`), en [`evidencias/`](evidencias/). Los datos de volumen se agregan en una transacción que se revierte, así que la carga del escenario no cambia.
+El análisis completo está en la sección 4.4.3 del informe. Las mediciones están en [`evidencias/mediciones_sql.txt`](evidencias/mediciones_sql.txt), y los planes (`.sqlplan`), capturas y scripts de medición (`medir_*.sql`), en [`evidencias/`](evidencias/). Las cargas temporales de la sección 4.4.3 se revierten. La prueba de crecimiento usa el inquilino 3 en una base de prueba.
 
-### Prueba de volumen: SQL Server frente a MongoDB
+### Prueba de crecimiento en SQL Server y MongoDB
 
-Los scripts opcionales `carga_volumen_bd_keel.sql` y `carga_volumen_bd_keel_nosql.js` cargan el inquilino 3 con **333.000 filas** en SQL Server y **100.000 documentos** en MongoDB. Las dos bases se midieron en el mismo equipo, con los mismos datos y la mediana de cinco ejecuciones:
+Cada nivel parte de una base de prueba recién creada con solo la carga base. Las dos cargas agregan el inquilino 3. Los niveles ×100 y ×1000 toman como referencia las 137 filas relacionales iniciales. Estrés conserva 333.000 filas y 100.000 documentos. La embarcación y la orden 100001 devuelven los mismos resultados en todos los niveles.
 
-| Caso | Motor | Sin índice | Con índice | Operador |
-| --- | --- | ---: | ---: | --- |
-| V2 · historial de la embarcación 100001 | SQL Server | 1.224 lecturas | 212 lecturas | Clustered Index Scan → Index Seek |
-| | MongoDB | 30.002 documentos | 30 documentos | COLLSCAN → IXSCAN |
-| V3 · avance de la orden 100001 | SQL Server | 1.723 lecturas | 35 lecturas | Clustered Index Scan → Index Seek |
-| | MongoDB | 50.005 documentos | 3 documentos | COLLSCAN → IXSCAN |
+En SQL Server, el valor predeterminado es `estres`. Para elegir otro nivel, ejecutar esta sentencia y el script `carga_volumen_bd_keel.sql` en la misma sesión. Use `100`, `1000` o `estres`.
 
-La carga tardó 5,0 s en SQL Server y 6,7 s en MongoDB. En espacio, SQL Server reservó 54,5 MiB y MongoDB ocupó 10,3 MiB en disco gracias a la compresión. El análisis está en la sección 4.4.4 del informe; las mediciones, en [`evidencias/mediciones_volumen_sql.txt`](evidencias/mediciones_volumen_sql.txt) y [`evidencias/mediciones_volumen_nosql.txt`](evidencias/mediciones_volumen_nosql.txt).
+```sql
+EXEC sys.sp_set_session_context @key = N'keel_nivel_volumen', @value = '100';
+```
+
+En PowerShell, elegir el mismo valor para MongoDB y luego medir las dos bases.
+
+```powershell
+$env:KEEL_NIVEL_VOLUMEN = '100'
+mongosh --quiet carga_volumen_bd_keel_nosql.js
+Remove-Item Env:KEEL_NIVEL_VOLUMEN
+sqlcmd -S .\SQLEXPRESS -E -b -W -s "|" -i evidencias\medir_volumen_sql.sql
+mongosh --quiet evidencias/medir_volumen_nosql.js
+```
+
+Para emitir los planes reales de SQL Server como XML, establecer `keel_plan_volumen` en `1` mediante `sp_set_session_context` antes de medir en la misma sesión. La sección 4.4.4 del informe contiene los [resultados de crecimiento](Informe%20TP1%20-%20SW609%20Sistemas%20de%20Gesti%C3%B3n%20de%20Base%20de%20Datos.md#444-prueba-de-volumen-sql-server-frente-a-mongodb).
 
 ## Equipo
 
