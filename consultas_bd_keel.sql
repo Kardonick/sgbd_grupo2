@@ -30,7 +30,7 @@ GO
 
 -- ----------------------------------------------------------------------------
 -- C1. Objetos del esquema
--- Esperado: 26 tablas, 72 FK, 63 CHECK, 14 UNIQUE, 28 índices ix_*, 4 triggers
+-- Esperado: 26 tablas, 72 FK, 66 CHECK, 14 UNIQUE, 28 índices ix_*, 5 triggers
 -- y 1 política RLS.
 -- ----------------------------------------------------------------------------
 PRINT '== C1. Objetos del esquema';
@@ -371,6 +371,43 @@ EXEC #registrar 'N9', 'Salida de 5 válvulas con stock de 1', 'RECHAZADA', @s;
 SET @s = N'INSERT dbo.movimiento_almacen (id_tenant,id_articulo,id_trabajo,id_empleado_entrega,id_empleado_recibe,tipo,cantidad)
            VALUES (1,' + CAST(@mano AS NVARCHAR) + N',' + CAST(@trab AS NVARCHAR) + N',' + CAST(@alm AS NVARCHAR) + N',' + CAST(@tec AS NVARCHAR) + N',''Prestamo'',1)';
 EXEC #registrar 'N10', 'Préstamo sin fecha prevista de devolución', 'RECHAZADA', @s;
+
+-- N14 (RN31). Prueba con valor fuera de rango marcada como Conforme
+SET @s = N'INSERT dbo.prueba (id_tenant,id_trabajo,id_empleado,tipo_prueba,parametro,valor_medido,unidad,valor_minimo,valor_maximo,resultado,numero_intento,fecha)
+           VALUES (1,' + CAST(@trab AS NVARCHAR) + N',' + CAST(@tec AS NVARCHAR) + N',''Prueba de temperatura'',''Temperatura de bodega'',1.5,''°C'',-2.0,-0.5,''Conforme'',1,''2026-11-12'')';
+EXEC #registrar 'N14', 'Prueba con valor fuera de rango marcada como Conforme', 'RECHAZADA', @s;
+
+-- N15–N16 (RN14): una orden de servicio solo se abre desde una cotización aprobada.
+DECLARE @cot_rechazada INT = (SELECT id_cotizacion FROM dbo.cotizacion
+                              WHERE numero = 'COT-2026-0041' AND version = 1 AND estado = 'Rechazada');
+DECLARE @jefe INT = (SELECT TOP (1) id_empleado FROM dbo.empleado WHERE rol = 'Jefe Tecnico' ORDER BY id_empleado);
+SET @s = N'INSERT dbo.orden_servicio (id_tenant,id_cotizacion,id_embarcacion,id_jefe_tecnico,numero,fecha_apertura)
+           VALUES (1,' + CAST(@cot_rechazada AS NVARCHAR) + N',' + CAST(@emb_polar AS NVARCHAR) + N',' + CAST(@jefe AS NVARCHAR) + N',''OS-2026-9999'',''2026-11-07'')';
+EXEC #registrar 'N15', 'Abrir una orden desde una cotización rechazada', 'RECHAZADA', @s;
+
+SET @s = N'UPDATE dbo.orden_servicio SET id_cotizacion = ' + CAST(@cot_rechazada AS NVARCHAR) + N'
+           WHERE numero = ''OS-2026-0018'';
+           IF @@ROWCOUNT <> 1 THROW 50610, N''Falta la orden de prueba.'', 1;';
+EXEC #registrar 'N16', 'Cambiar la cotización de una orden por una rechazada', 'RECHAZADA', @s;
+
+-- N17–N19 (RN13): rechazar una aprobación incompleta y que se borre un dato obligatorio.
+SET @s = N'UPDATE dbo.cotizacion
+           SET estado = ''Aprobada'', fecha_aprobacion = NULL, id_representante_aprueba = NULL
+           WHERE numero = ''COT-2026-0041'' AND version = 1;
+           IF @@ROWCOUNT <> 1 THROW 50610, N''Falta la cotización de prueba.'', 1;';
+EXEC #registrar 'N17', 'Aprobar cotización sin fecha ni representante', 'RECHAZADA', @s;
+
+SET @s = N'UPDATE dbo.cotizacion SET fecha_aprobacion = NULL
+           WHERE numero = ''COT-2026-0041'' AND version = 2 AND estado = ''Aprobada'';
+           IF @@ROWCOUNT <> 1 THROW 50610, N''Falta la cotización de prueba.'', 1;';
+EXEC #registrar 'N18', 'Eliminar la fecha de una cotización aprobada', 'RECHAZADA', @s;
+
+SET @s = N'UPDATE dbo.cotizacion SET id_representante_aprueba = NULL
+           WHERE numero = ''COT-2026-0041'' AND version = 2 AND estado = ''Aprobada'';
+           IF @@ROWCOUNT <> 1 THROW 50610, N''Falta la cotización de prueba.'', 1;';
+EXEC #registrar 'N19', 'Eliminar el representante de una cotización aprobada', 'RECHAZADA', @s;
+
+
 GO
 
 -- Pruebas como inquilino 2
@@ -399,7 +436,14 @@ ORDER BY LEN(codigo), codigo;
 -- Resumen: la regla que actuó es la restricción citada en el error, o el
 -- trigger / predicado RLS cuando el error no es 547.
 SELECT codigo, LEFT(caso, 80) AS caso, esperado, obtenido,
-       CASE WHEN esperado = obtenido THEN 'OK' ELSE 'FALLA' END AS verificacion,
+       CASE WHEN esperado <> obtenido THEN 'FALLA'
+            WHEN codigo = 'N14'
+                 AND (error <> 547 OR mensaje NOT LIKE '%chk_prueba_resultado_rango%') THEN 'FALLA'
+            WHEN codigo IN ('N15', 'N16')
+                 AND (error <> 50000 OR mensaje NOT LIKE '%cotizacion no esta aprobada%') THEN 'FALLA'
+            WHEN codigo IN ('N17', 'N18', 'N19')
+                 AND (error <> 547 OR mensaje NOT LIKE '%chk_cotizacion_aprobacion%') THEN 'FALLA'
+            ELSE 'OK' END AS verificacion,
        error,
        CASE WHEN error = 547 THEN SUBSTRING(mensaje, CHARINDEX('"', mensaje) + 1,
                                             CHARINDEX('"', mensaje, CHARINDEX('"', mensaje) + 1) - CHARINDEX('"', mensaje) - 1)

@@ -70,6 +70,12 @@ Lima, diciembre de 2026
 | 1.23 | 15/12/2026 | Franz Pool Nuñez Villazana | Diagrama `dgm_bd_keel` de la base en SQL Server Management Studio, con las 26 tablas ordenadas por módulo (4.2.1). |
 | 1.24 | 15/12/2026 | Lenin Giomar Castro Aguirre | Carga de MongoDB, resultados de V2 y V3, espacio y comparación con SQL Server (4.4.4). |
 | 1.25 | 15/12/2026 | Roy Farid Puris Ricaldi | Recomendación 4 actualizada tras la prueba de volumen y nueva presentación del TF1 con el reparto de láminas por expositor. |
+| 1.26 | 16/12/2026 | Roy Farid Puris Ricaldi | Reglas de negocio y su implementación (2.2.1): 39 reglas con el mecanismo de la base que las hace cumplir y la prueba que lo demuestra. |
+| 1.27 | 16/12/2026 | Lenin Giomar Castro Aguirre | Validación de la aprobación de cotizaciones (RN13) y prueba de crecimiento ×100, ×1000 y estrés en SQL Server y MongoDB (4.4.4). |
+| 1.28 | 16/12/2026 | Lenin Giomar Castro Aguirre | Evidencias visuales y planes reales del escenario de estrés, análisis por bloque de carga y nueva ejecución de consultas sobre BD_Keel. |
+| 1.29 | 16/12/2026 | Dair David Ramos Jacay | Validación de pruebas técnicas en `sp_cerrar_orden` (RN37, HU25), restricciones de rango en `prueba` (RN31, HU20), prueba N14 y actualización de Q19 y la tabla 2.2.1. |
+| 1.30 | 16/12/2026 | Franz Pool Nuñez Villazana | Regla RN14 (HU10) con el trigger `tr_orden_servicio_cotizacion_aprobada`, pruebas N15 y N16, medición de su costo en la carga de volumen y actualización de la tabla 2.2.1. |
+| 1.31 | 16/12/2026 | Roy Farid Puris Ricaldi | RN20 controlada por la aplicación en la tabla 2.2.1 y leyendas de las evidencias de MongoDB y de la carga de estrés (4.4.4). |
 
 *Cada fila lleva un solo autor. Agregar una fila por cada versión relevante (secciones nuevas, correcciones por retroalimentación del docente, etc.).*
 
@@ -91,6 +97,7 @@ Lima, diciembre de 2026
     - [2.1.2. Registro de entrevistas](#212-registro-de-entrevistas)
     - [2.1.3. Análisis de entrevistas](#213-análisis-de-entrevistas)
   - [2.2. Requisitos](#22-requisitos)
+    - [2.2.1. Reglas de negocio y su implementación](#221-reglas-de-negocio-y-su-implementación)
 - [Capítulo III: Diseño de base de datos](#capítulo-iii-diseño-de-base-de-datos)
   - [3.1. Entidades](#31-entidades)
   - [3.2. Atributos](#32-atributos)
@@ -470,6 +477,56 @@ Los requisitos funcionales se escriben como historias de usuario. Cada una indic
 | HU26 | Como administrador de una empresa reparadora suscrita (inquilino), quiero que los datos de mis clientes, embarcaciones, personal, almacén, órdenes y finanzas se mantengan aislados de otras empresas en la plataforma, y poder usar mis propios códigos y correlativos sin conflictos. | Modelo SaaS (1.1.1, 1.2.2) |
 
 Además, el entrevistado pidió que registrar la información sea rápido y no genere duplicados. Esto se considera un requisito no funcional de usabilidad e integridad de datos, complementado con el requisito no funcional de **aislamiento multi-inquilino (*multi-tenancy*)**, que exige que la unicidad de identificadores de negocio (como RUC, DNI, matrículas, SKU y correlativos) se evalúe por cada empresa suscrita y que ninguna consulta pueda exponer registros de otro inquilino.
+
+### 2.2.1. Reglas de negocio y su implementación
+
+Las historias de usuario contienen reglas que los datos deben cumplir siempre. La tabla siguiente las enumera y muestra, para cada una, qué mecanismo de la base de datos la hace cumplir y qué prueba lo demuestra. El objetivo es que ninguna regla dependa solo de que la aplicación la respete: si un programa o una persona intenta saltársela con una sentencia directa, la base la rechaza.
+
+Los mecanismos son de siete tipos: clave foránea (simple o compuesta), restricción `CHECK`, restricción `UNIQUE`, trigger, procedimiento almacenado con `THROW`, la política de seguridad a nivel de fila (RLS) y, en MongoDB, el validador `$jsonSchema` y los índices únicos. Las pruebas se identifican así: **N1–N19** y **P1–P3** son las 22 pruebas de integridad de [`consultas_bd_keel.sql`](consultas_bd_keel.sql) (sección [Pruebas negativas de integridad](#pruebas-negativas-de-integridad)); **C5–C12** son las verificaciones del mismo script; **Q04, Q09, Q14 y Q19** son las demostraciones de los procedimientos en [`consultas_integrantes_bd_keel.sql`](consultas_integrantes_bd_keel.sql), y **N06 y N09 de MongoDB** están en [`consultas_bd_keel_nosql.js`](consultas_bd_keel_nosql.js).
+
+| Código | Regla de negocio | HU | Mecanismo en la base | Prueba |
+| :--- | :--- | :--- | :--- | :--- |
+| RN01 | Cada empresa ve y modifica solo sus propias filas. | HU26 | RLS: `seguridad.politica_aislamiento_tenant`, con predicados `FILTER` y `BLOCK` sobre las tablas con `id_tenant` | N13, C12 |
+| RN02 | Los identificadores de negocio (RUC del cliente, matrícula, DNI, código de artículo, número de orden, número y versión de cotización) no se repiten dentro de una empresa, pero dos empresas pueden usar los mismos. | HU26, HU02, HU15 | `UNIQUE` que incluyen `id_tenant`: `uq_cliente_tenant_ruc`, `uq_embarcacion_tenant_matricula`, `uq_empleado_tenant_dni`, `uq_articulo_tenant_codigo`, `uq_orden_tenant_numero`, `uq_cotizacion_tenant_num_ver` | C12 |
+| RN03 | Una fila no puede apuntar a un cliente de otra empresa. | HU26 | FK compuestas `(id_tenant, id_cliente)` en `representante`, `embarcacion` y `solicitud` | N12 |
+| RN04 | El RUC tiene 11 dígitos y el DNI tiene 8. | HU01, HU26 | `CHECK` `chk_tenant_ruc`, `chk_cliente_ruc`, `chk_proveedor_ruc`, `chk_empleado_dni`; `pattern` del RUC en `$jsonSchema` | N09 de MongoDB |
+| RN05 | La vigencia de un representante termina después de empezar, y solo un representante vigente puede registrar una solicitud. | HU01 | `CHECK` `chk_representante_fechas`; `sp_registrar_solicitud` (`THROW 50102`) | Q04 |
+| RN06 | El representante y la embarcación de una solicitud pertenecen al cliente de la solicitud. | HU04 | FK compuestas `fk_solicitud_representante (id_cliente, id_representante)` y `fk_solicitud_embarcacion (id_cliente, id_embarcacion)`; `sp_registrar_solicitud` (`THROW 50103`) | N1, N2, P1, Q04 |
+| RN07 | La solicitud se registra en la empresa de la sesión, no en la que indique un parámetro. | HU26 | `sp_registrar_solicitud` lee el inquilino con `SESSION_CONTEXT` (`THROW 50101`) | Q04 |
+| RN08 | El canal, la urgencia y el estado de una solicitud toman solo valores permitidos. | HU04 | `CHECK` `chk_solicitud_canal`, `chk_solicitud_urgencia`, `chk_solicitud_estado` | — |
+| RN09 | Toda evidencia proviene de una inspección, un avance, una prueba o una observación SSOMA. | HU05, HU19, HU20 | `CHECK` `chk_evid_origen` | N3, P2, C10 |
+| RN10 | Los montos, cantidades y plazos de una cotización son válidos: moneda PEN o USD, importes no negativos, cantidades y plazo mayores que cero. | HU06 | `CHECK` `chk_cotizacion_*` y `chk_det_cot_*` | — |
+| RN11 | Cada cotización tiene un número y una versión, y la combinación no se repite. | HU07 | `UNIQUE` `uq_cotizacion_tenant_num_ver`; `CHECK` `chk_cotizacion_version` | — |
+| RN12 | Cada cambio de estado de una cotización queda registrado en su historial. | HU07 | Trigger `tr_cotizacion_historial` | P3 |
+| RN13 | Una cotización aprobada registra la fecha, el representante que aprueba y la evidencia. | HU08 | `chk_cotizacion_aprobacion` obliga a registrar la fecha y el representante al aprobar. El campo `evidencia_aprobacion` sigue siendo opcional. | N17–N19 |
+| RN14 | Una orden de servicio se abre solo a partir de una cotización aprobada. | HU10 | Trigger `tr_orden_servicio_cotizacion_aprobada`: al insertar la orden o cambiar su cotización exige que esta sea del mismo inquilino y esté `Aprobada` (`fk_orden_cotizacion` solo exige que exista) | N15, N16 |
+| RN15 | Las fechas de un trabajo son coherentes, y cada participante es responsable o apoyo, con horas no negativas. | HU11 | `CHECK` `chk_trabajo_fechas_previstas`, `chk_trabajo_fechas_reales`, `chk_part_trab_funcion`, `chk_part_trab_horas` | — |
+| RN16 | Un trabajo solo toma los estados pendiente, en ejecución, en espera, en pruebas o terminado. | HU12 | `CHECK` `chk_trabajo_estado`; `enum` de `estado_actual` en `$jsonSchema` | N09 de MongoDB |
+| RN17 | El porcentaje de avance va de 0 a 100. | HU12 | `CHECK` `chk_avance_porcentaje`; `minimum` y `maximum` en `$jsonSchema` | N06 de MongoDB |
+| RN18 | Solo un técnico asignado al trabajo registra avances, el avance no retrocede, un trabajo terminado no admite más avances y al llegar a 100 % queda terminado; el avance y el estado se guardan juntos. | HU12 | `sp_registrar_avance` (`THROW 50202`–`50204`) con transacción explícita | Q09 |
+| RN19 | Cada trabajo tiene una sola bitácora de campo. | HU12 | Índice único `uq_bitacora_tenant_orden_trabajo` en MongoDB | N09 de MongoDB |
+| RN20 | Un adicional se aprueba antes de ejecutarse. | HU14 | **En la aplicación.** La base registra la cotización adicional (`tipo = 'Adicional'`) y su aprobación (RN13); la aplicación no deja iniciar el trabajo adicional hasta que esa cotización esté `Aprobada`. | — |
+| RN21 | El stock, el stock mínimo y el precio de un artículo nunca son negativos. | HU15 | `CHECK` `chk_articulo_stock_actual`, `chk_articulo_stock_minimo`, `chk_articulo_precio` | N9 |
+| RN22 | Toda salida indica el trabajo que consume el material, y quien entrega y quien recibe son personas distintas. | HU16 | `CHECK` `chk_mov_salida_trabajo` y `chk_mov_entrega_recibe` | N4, N5, C6 |
+| RN23 | Una salida va solo a un trabajo abierto, la entrega personal de almacén activo, la recibe alguien que participa en el trabajo y no supera el stock. | HU16 | `sp_registrar_salida` (`THROW 50302`–`50305`) | Q14 |
+| RN24 | El stock de cada artículo se calcula a partir de los movimientos del almacén, no se escribe a mano. | HU16, HU18 | Trigger `tr_movimiento_almacen_aplicar` | C7 |
+| RN25 | Todo préstamo de herramienta fija la fecha prevista de devolución. | HU17 | `CHECK` `chk_mov_prestamo_fecha` | N10 |
+| RN26 | Lo recibido de una compra nunca supera lo pedido. | HU18 | `CHECK` `chk_det_comp_cant_recibida` | N6 |
+| RN27 | La cantidad recibida de una línea de compra es siempre la suma de sus ingresos al almacén. | HU18 | Trigger `tr_detalle_compra_recibida` | N7, C5 |
+| RN28 | Todo ingreso al almacén se vincula a una línea de compra del mismo artículo. | HU18 | FK compuesta `fk_mov_det_compra (id_detalle_compra, id_articulo)`; `CHECK` `chk_mov_ingreso_compra` | N8 |
+| RN29 | Los controles SSOMA registran el momento (antes, durante, después), el tipo y el estado con valores permitidos. | HU19 | `CHECK` `chk_ssoma_momento`, `chk_ssoma_tipo`, `chk_ssoma_estado`; `enum` en `$jsonSchema` | — |
+| RN30 | Una prueba es conforme o no conforme, y cada repetición aumenta el número de intento. | HU20 | `CHECK` `chk_prueba_resultado` y `chk_prueba_intento`; `enum` en `$jsonSchema` | C9 |
+| RN31 | El resultado de una prueba coincide con su rango: es conforme solo si el valor medido está entre el mínimo y el máximo. | HU20 | `CHECK` `chk_prueba_rango` y `chk_prueba_resultado_rango` | N14 |
+| RN32 | La conformidad del informe y las observaciones del cliente toman solo valores permitidos. | HU21, HU23 | `CHECK` `chk_informe_conformidad` y `chk_obs_cliente_estado`; `enum` en `$jsonSchema` | — |
+| RN33 | Un pago tiene monto positivo, medio y comprobante permitidos, y si está verificado tiene fecha de verificación. | HU24 | `CHECK` `chk_pago_monto`, `chk_pago_medio`, `chk_pago_comprobante`, `chk_pago_verificacion` | — |
+| RN34 | Una orden no se cierra si los pagos verificados no cubren el total aprobado. | HU24, HU25 | Trigger `tr_orden_servicio_cierre` | N11, C11 |
+| RN35 | Una orden cerrada tiene fecha de cierre, y esa fecha no es anterior a la apertura. | HU25 | `CHECK` `chk_orden_cierre` y `chk_orden_fechas` | — |
+| RN36 | Una orden se cierra solo con todos los trabajos terminados, el informe con conformidad del cliente, sin controles SSOMA abiertos y sin saldo; al cerrar se registra la garantía. | HU25 | `sp_cerrar_orden` (`THROW 50502` con todos los motivos) | Q19 |
+| RN37 | Una orden se cierra solo si el último intento de cada prueba es conforme. | HU25 | `sp_cerrar_orden` (`THROW 50502`: pruebas técnicas no conformes) | Q19 |
+| RN38 | Cada documento de MongoDB pertenece a una empresa y se enlaza con una sola fila de SQL Server. | HU03, HU26 | `required` de `id_tenant` y de los campos `*_sql` en `$jsonSchema`; índices únicos `uq_insp_tenant_sql`, `uq_bitacora_tenant_orden_trabajo` y `uq_informe_tenant_sql` | N09 de MongoDB |
+| RN39 | Un documento no admite campos no definidos, y una inspección registra al menos un equipo. | HU05 | `additionalProperties: false` y `minItems: 1` en `$jsonSchema`, con `validationLevel: "strict"` | N09 de MongoDB |
+
+**Cobertura.** De las 39 reglas, 37 tienen cobertura completa en la base (95 %) y la RN13 tiene cobertura parcial, con 38 reglas que cuentan con un mecanismo. Hay 30 reglas con una prueba, verificación o demostración. La RN20 la controla la aplicación: la base no vincula cada trabajo con la cotización adicional que lo origina, por lo que no puede saber si un trabajo es adicional. Las otras 38 reglas no dependen de la aplicación: actúan aunque los datos se escriban directamente con SQL o con `mongosh`.
 
 # Capítulo III: Diseño de base de datos
 
@@ -1857,7 +1914,7 @@ SELECT (SELECT COUNT(*) FROM sys.tables WHERE is_ms_shipped = 0)    AS tablas,
 
 *Figura: salida de consola de la ejecución en el equipo `Len` (`hostname`, `whoami`, creación, carga e identificación de la instancia). La imagen se generó a partir de la salida real de `sqlcmd`; el texto completo está en `evidencias/salida_*.txt`.*
 
-Los resultados confirman las **26 tablas físicas** (`tenant` más las 25 tablas operativas), las **72 restricciones de clave foránea** (47 relaciones del dominio naval y 25 vínculos hacia `tenant`), los **4 triggers** de consistencia y auditoría, y la política **`seguridad.politica_aislamiento_tenant`** de seguridad a nivel de filas.
+Los resultados confirman las **26 tablas físicas** (`tenant` más las 25 tablas operativas), las **72 restricciones de clave foránea** (47 relaciones del dominio naval y 25 vínculos hacia `tenant`), los **5 triggers** de consistencia y auditoría, y la política **`seguridad.politica_aislamiento_tenant`** de seguridad a nivel de filas.
 
 ### 4.1.2. Evaluación y elección del sistema de gestión de base de datos no relacional
 
@@ -2344,9 +2401,9 @@ Registra las pruebas de validación técnica de funcionamiento a bordo (presión
 | `parametro` | `VARCHAR(100)` | No | | | Parámetro medido (presión alta/baja, temperatura). |
 | `valor_medido` | `DECIMAL(10,2)` | No | | | Magnitud cuantitativa obtenida en los instrumentos. |
 | `unidad` | `VARCHAR(30)` | No | | | Unidad de medida (PSI, bar, °C, RPM). |
-| `valor_minimo` | `DECIMAL(10,2)` | No | | | Límite inferior admisible por el fabricante. |
-| `valor_maximo` | `DECIMAL(10,2)` | No | | | Límite superior admisible por el fabricante. |
-| `resultado` | `VARCHAR(20)` | No | | `CHECK (resultado IN ('Conforme','No conforme'))` | Evaluación técnica del parámetro medido. |
+| `valor_minimo` | `DECIMAL(10,2)` | No | | `CHECK (valor_minimo <= valor_maximo)` | Límite inferior admisible por el fabricante. |
+| `valor_maximo` | `DECIMAL(10,2)` | No | | `CHECK (valor_minimo <= valor_maximo)` | Límite superior admisible por el fabricante. |
+| `resultado` | `VARCHAR(20)` | No | | `CHECK (resultado IN ('Conforme','No conforme'))`, `chk_prueba_resultado_rango` | Evaluación técnica del parámetro medido; es `Conforme` solo si `valor_medido` está dentro del rango. |
 | `numero_intento` | `INT` | No | | `DEFAULT 1`, `CHECK (numero_intento >= 1)` | Correlativo del ensayo en caso de reintentos por falla. |
 | `fecha` | `DATE` | No | | | Fecha de realización del protocolo de pruebas. |
 
@@ -2450,7 +2507,7 @@ Para solventar esta restricción arquitectónica y asegurar una estabilidad tran
 2. **Acción restrictiva (`ON DELETE NO ACTION`) en el núcleo multi-tenant y en entidades maestras/transaccionales:** Las **24 claves foráneas `fk_*_tenant`** que conectan cada tabla operativa con `tenant` se configuraron estrictamente con `ON DELETE NO ACTION ON UPDATE NO ACTION`, bloqueando la creación de rutas de cascada paralelas en SQL Server (error 1785) e impidiendo que la eliminación accidental de un inquilino destruya su historial operativo y tributario. De igual manera, las relaciones maestras (`cliente`, `embarcacion`, `solicitud`, `orden_servicio`, `empleado`, `articulo`, `proveedor` y `pago`) mantienen `ON DELETE NO ACTION`.
 3. **Resolución de la referencia circular entre `cotizacion` y `orden_servicio`:** Una cotización aprobada origina una orden de servicio (`fk_orden_cotizacion`), pero a su vez, los trabajos adicionales no contemplados inicialmente y surgidos durante la reparación generan nuevas cotizaciones vinculadas a dicha orden (`fk_cotizacion_orden`). Esta relación bidireccional fue resuelta en SQL Server mediante un desacoplamiento temporal durante la creación del esquema: la tabla `cotizacion` se crea con la columna `id_orden` como foránea diferida, y una vez compilada la tabla `orden_servicio`, se aplica la restricción mediante una sentencia `ALTER TABLE` configurada con `ON DELETE NO ACTION ON UPDATE NO ACTION`, impidiendo la creación de ciclos de cascada en tiempo de ejecución.
 4. **Foráneas compuestas sin cascada:** Las foráneas compuestas de la directriz 6 de los criterios de diseño (`solicitud`, `representante`, `embarcacion` y `movimiento_almacen`) se definieron con `ON DELETE NO ACTION ON UPDATE NO ACTION`: sus claves son `IDENTITY` y no cambian, y una cascada abriría caminos múltiples hacia `solicitud`.
-5. **Reglas que una restricción declarativa no puede expresar:** Tres triggers completan la integridad: `tr_movimiento_almacen_aplicar` (recepciones, estado de la compra y stock derivados del kardex), `tr_detalle_compra_recibida` (bloquea la edición manual de lo recibido) y `tr_orden_servicio_cierre` (no se cierra una orden sin pagos verificados que cubran lo aprobado).
+5. **Reglas que una restricción declarativa no puede expresar:** Cuatro triggers completan la integridad: `tr_movimiento_almacen_aplicar` (recepciones, estado de la compra y stock derivados del kardex), `tr_detalle_compra_recibida` (bloquea la edición manual de lo recibido), `tr_orden_servicio_cierre` (no se cierra una orden sin pagos verificados que cubran lo aprobado) y `tr_orden_servicio_cotizacion_aprobada` (una orden se abre solo desde una cotización aprobada).
 
 #### Estrategia de indexación física para optimización de consultas
 
@@ -2570,7 +2627,7 @@ Los scripts de ambas bases están en la raíz del repositorio y se ejecutan en e
 
 | Orden | Script | Contenido |
 | :---: | :--- | :--- |
-| 1 | `create_bd_keel.sql` | DDL: base `BD_Keel`, 26 tablas, 72 claves foráneas, 63 restricciones `CHECK`, 14 `UNIQUE`, 28 índices no agrupados `ix_*`, 4 triggers y la política RLS. Recrea la base desde cero. |
+| 1 | `create_bd_keel.sql` | DDL: base `BD_Keel`, 26 tablas, 72 claves foráneas, 66 restricciones `CHECK`, 14 `UNIQUE`, 28 índices no agrupados `ix_*`, 5 triggers y la política RLS. Recrea la base desde cero. |
 | 2 | `carga_datos_bd_keel.sql` | DML: dos reparaciones del inquilino 1 (una cerrada y otra en curso) y una orden abierta del inquilino 2. Se ejecuta en una sola transacción; si algo falla no queda nada a medias. |
 | 3 | `consultas_bd_keel.sql` | Consultas de verificación del escenario (C0–C12) y pruebas negativas de integridad. No modifica datos. |
 | 4 | `consultas_integrantes_bd_keel.sql` | Las 20 consultas de la sección 4.4.1: 10 consultas, 6 procedimientos almacenados y 4 funciones, cinco elementos por integrante. Las demostraciones que modifican datos se revierten. |
@@ -2586,7 +2643,7 @@ sqlcmd -S .\SQLEXPRESS -E -W -s "|" -i consultas_integrantes_bd_keel.sql
 
 `tr_cotizacion_historial` registra el estado inicial y cada transición posterior. El historial guarda el usuario de SQL Server y la fecha del cambio. La clave foránea compuesta (`id_tenant`, `id_cotizacion`) vincula cada evento con una cotización de su propio inquilino. La misma política RLS filtra lecturas y bloquea escrituras de otros inquilinos.
 
-La carga produce ocho eventos en Frio Marino y uno en Costa Norte. La prueba P3 verifica las transiciones del escenario, modifica dos cotizaciones en una sola sentencia y comprueba que editar solo las condiciones no agrega eventos. Las 16 pruebas de integridad devuelven `OK` en la [salida de verificación](evidencias/salida_consultas_bd_keel.txt).
+La carga produce ocho eventos en Frio Marino y uno en Costa Norte. La prueba P3 verifica las transiciones del escenario, modifica dos cotizaciones en una sola sentencia y comprueba que editar solo las condiciones no agrega eventos. Las 22 pruebas de integridad devuelven `OK` en la [salida de verificación](evidencias/salida_consultas_bd_keel.txt).
 
 Se comparó el mismo `UPDATE` de una cotización con el trigger desactivado y activado antes de agregar el índice del historial. Cada actualización se revirtió. Para medir la consulta, se agregaron temporalmente 3.000 cotizaciones al escenario y se produjeron tres eventos por cada una. Sobre esos 9.009 eventos se buscó el historial de una cotización y se ordenó por fecha e identificador.
 
@@ -3616,7 +3673,7 @@ ORDER BY saldo DESC;
 
 ##### Q19. Procedimiento almacenado `sp_cerrar_orden`
 
-**Propósito.** Cierra la orden solo si todos los trabajos están terminados, el informe tiene conformidad, no hay controles SSOMA abiertos y el saldo es cero; calcula el fin de la garantía. Devuelve en un solo mensaje todos los motivos que impiden el cierre.
+**Propósito.** Implementa la historia **HU25** (RN36 y RN37): cierra la orden solo si todos los trabajos están terminados, el último intento de cada prueba técnica (por trabajo, `tipo_prueba` y `parametro`) es conforme, el informe tiene conformidad del cliente, no hay controles SSOMA abiertos y el saldo es cero; calcula el fin de la garantía. Devuelve en un solo mensaje todos los motivos que impiden el cierre.
 
 ```sql
 CREATE OR ALTER PROCEDURE dbo.sp_cerrar_orden
@@ -3634,6 +3691,21 @@ BEGIN
         THROW 50501, 'La orden no existe para este inquilino.', 1;
     IF EXISTS (SELECT 1 FROM dbo.trabajo WHERE id_orden = @id_orden AND estado <> 'Terminado')
         SET @motivos += N' trabajos sin terminar;';
+    IF EXISTS (
+        SELECT 1
+        FROM (
+            SELECT p.resultado,
+                   ROW_NUMBER() OVER (
+                       PARTITION BY p.id_trabajo, p.tipo_prueba, p.parametro
+                       ORDER BY p.numero_intento DESC, p.id_prueba DESC
+                   ) AS rn
+            FROM dbo.prueba p
+            JOIN dbo.trabajo t ON t.id_trabajo = p.id_trabajo
+            WHERE t.id_orden = @id_orden
+        ) ult
+        WHERE ult.rn = 1 AND ult.resultado = 'No conforme'
+    )
+        SET @motivos += N' pruebas técnicas no conformes;';
     IF NOT EXISTS (SELECT 1 FROM dbo.informe_tecnico WHERE id_orden = @id_orden AND estado_conformidad = 'Conforme')
         SET @motivos += N' informe sin conformidad del cliente;';
     IF EXISTS (SELECT 1 FROM dbo.observacion_ssoma WHERE id_orden = @id_orden AND estado = 'Abierta')
@@ -3654,20 +3726,58 @@ BEGIN
 END;
 ```
 
-**Demostración.** Demostración de sp_cerrar_orden. **Esperado:** OS-2026-0021 se rechaza con todos sus motivos (trabajo sin terminar, sin informe conforme, SSOMA abierta y saldo 1333.40).
+**Demostración.** Demostración de `sp_cerrar_orden`. **Esperado:** `OS-2026-0021` se rechaza con sus cuatro motivos (trabajo sin terminar, sin informe conforme, SSOMA abierta y saldo `1333.40`); `OS-2026-0018` cierra al revertirla a `Pagada` porque el intento 2 conforme de temperatura prevalece sobre el intento 1 fallido; y al insertar un nuevo intento `'No conforme'` en su prueba de presión, se rechaza únicamente por `pruebas técnicas no conformes`. Todo ocurre dentro de transacciones revertidas con `ROLLBACK`.
 
 ```sql
 DECLARE @res TABLE (llamada VARCHAR(60), resultado VARCHAR(12), detalle NVARCHAR(400));
-DECLARE @os INT = (SELECT id_orden FROM dbo.orden_servicio WHERE numero = 'OS-2026-0021');
+DECLARE @os21 INT = (SELECT id_orden FROM dbo.orden_servicio WHERE numero = 'OS-2026-0021');
+DECLARE @os18 INT = (SELECT id_orden FROM dbo.orden_servicio WHERE numero = 'OS-2026-0018');
+DECLARE @tr18 INT = (
+    SELECT TOP 1 p.id_trabajo
+    FROM dbo.prueba p
+    JOIN dbo.trabajo t ON t.id_trabajo = p.id_trabajo
+    WHERE t.id_orden = @os18 AND p.tipo_prueba LIKE 'Prueba de presi%'
+);
+DECLARE @tec18 INT = (SELECT id_responsable FROM dbo.trabajo WHERE id_trabajo = @tr18);
+
 BEGIN TRANSACTION;
 BEGIN TRY
-    EXEC dbo.sp_cerrar_orden @os, '2026-11-28', 60, 'Garantía de 60 días.';
+    EXEC dbo.sp_cerrar_orden @os21, '2026-11-28', 60, 'Garantía de 60 días.';
     INSERT @res VALUES ('Cerrar OS-2026-0021', 'CERRADA', '');
 END TRY
 BEGIN CATCH
     INSERT @res VALUES ('Cerrar OS-2026-0021', 'RECHAZADA', ERROR_MESSAGE());
 END CATCH;
 IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+
+BEGIN TRANSACTION;
+UPDATE dbo.orden_servicio
+   SET estado = 'Pagada', fecha_cierre = NULL, condiciones_garantia = NULL, fecha_fin_garantia = NULL
+ WHERE id_orden = @os18;
+BEGIN TRY
+    EXEC dbo.sp_cerrar_orden @os18, '2026-11-16', 90, 'Garantía de 90 días sobre repuestos y mano de obra.';
+    INSERT @res VALUES ('Cerrar OS-2026-0018 (último intento conforme)', 'CERRADA', 'cierre permitido; el intento 2 conforme prevalece sobre el 1');
+END TRY
+BEGIN CATCH
+    INSERT @res VALUES ('Cerrar OS-2026-0018 (último intento conforme)', 'RECHAZADA', ERROR_MESSAGE());
+END CATCH;
+IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+
+BEGIN TRANSACTION;
+UPDATE dbo.orden_servicio
+   SET estado = 'Pagada', fecha_cierre = NULL, condiciones_garantia = NULL, fecha_fin_garantia = NULL
+ WHERE id_orden = @os18;
+INSERT INTO dbo.prueba (id_tenant, id_trabajo, id_empleado, tipo_prueba, parametro, valor_medido, unidad, valor_minimo, valor_maximo, resultado, numero_intento, fecha)
+VALUES (1, @tr18, @tec18, 'Prueba de presión', 'Presión de descarga', 12.5, 'bar', 14.0, 18.0, 'No conforme', 2, '2026-11-13');
+BEGIN TRY
+    EXEC dbo.sp_cerrar_orden @os18, '2026-11-16', 90, 'Garantía de 90 días sobre repuestos y mano de obra.';
+    INSERT @res VALUES ('Cerrar OS-2026-0018 (con intento 2 no conforme)', 'CERRADA', '');
+END TRY
+BEGIN CATCH
+    INSERT @res VALUES ('Cerrar OS-2026-0018 (con intento 2 no conforme)', 'RECHAZADA', ERROR_MESSAGE());
+END CATCH;
+IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+
 SELECT * FROM @res;
 ```
 
@@ -3676,6 +3786,8 @@ SELECT * FROM @res;
 | `llamada` | `resultado` | `detalle` |
 | :--- | :--- | :--- |
 | Cerrar OS-2026-0021 | RECHAZADA | No se puede cerrar la orden: trabajos sin terminar; informe sin conformidad del cliente; observaciones SSOMA abiertas; saldo pendiente de 1333.40; |
+| Cerrar OS-2026-0018 (último intento conforme) | CERRADA | cierre permitido; el intento 2 conforme prevalece sobre el 1 |
+| Cerrar OS-2026-0018 (con intento 2 no conforme) | RECHAZADA | No se puede cerrar la orden: pruebas técnicas no conformes; |
 
 ##### Q20. Función escalar `fn_saldo_orden`
 
@@ -3721,7 +3833,7 @@ SELECT * FROM @res;
 
 <p align="center"><img src="evidencias/captura_09_consultas_sql_ramos.png" alt="Ejecución de las consultas Q16 a Q20" width="100%"></p>
 
-*Figura: ejecución de Q16 a Q20 en el equipo `Len`, dibujada a partir de la salida real de `sqlcmd`.*
+*Figura: ejecución de Q16 a Q20 en el equipo `LAPTOP-G9UDP0V2` mediante `sqlcmd`, incluyendo los tres casos de `sp_cerrar_orden`.*
 
 #### Objetos programables creados
 
@@ -3875,12 +3987,13 @@ Compara `detalle_compra.cantidad_recibida` con la suma de los movimientos `Ingre
 
 #### Pruebas negativas de integridad
 
-Cada caso se ejecuta dentro de una transacción que siempre se revierte, de modo que el script no altera los datos. N1 y N3 son los dos casos que la evaluación parcial mostró como aceptados; ahora el motor los rechaza. P1 y P2 son controles positivos para comprobar que las reglas no bloquean operaciones válidas.
+Cada caso se ejecuta dentro de una transacción que siempre se revierte, de modo que el script no altera los datos. N1 y N3 son los dos casos que la evaluación parcial mostró como aceptados; ahora el motor los rechaza. P1–P3 son controles positivos para comprobar que las reglas no bloquean operaciones válidas. N15 y N16 comprueban que una orden de servicio se abre solo desde una cotización aprobada (RN14).
 
 | `codigo` | `caso` | `esperado` | `obtenido` | `verificacion` | `error` | `regla que actuó` |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | P1 | Solicitud coherente (cliente, representante y embarcación del mismo cliente) | ACEPTADA | ACEPTADA | OK | NULL | - |
 | P2 | Evidencia ligada a una prueba | ACEPTADA | ACEPTADA | OK | NULL | - |
+| P3 | Historial inicial, cambios en varias filas y edición sin cambio de estado | ACEPTADA | ACEPTADA | OK | NULL | - |
 | N1 | Solicitud con representante de otro cliente (caso de la EP) | RECHAZADA | RECHAZADA | OK | 547 | fk_solicitud_representante |
 | N2 | Solicitud con embarcación de otro cliente | RECHAZADA | RECHAZADA | OK | 547 | fk_solicitud_embarcacion |
 | N3 | Evidencia sin inspección, avance, prueba ni observación (caso de la EP) | RECHAZADA | RECHAZADA | OK | 547 | chk_evid_origen |
@@ -3894,10 +4007,16 @@ Cada caso se ejecuta dentro de una transacción que siempre se revierte, de modo
 | N11 | Cerrar una orden sin pagos verificados | RECHAZADA | RECHAZADA | OK | 50000 | trigger (RAISERROR) |
 | N12 | Solicitud del inquilino 2 con cliente, representante y nave del inquilino 1 | RECHAZADA | RECHAZADA | OK | 547 | fk_solicitud_cliente |
 | N13 | Sesión del inquilino 2 insertando un empleado del inquilino 1 | RECHAZADA | RECHAZADA | OK | 33504 | RLS: predicado BLOCK |
+| N14 | Prueba con valor fuera de rango marcada como Conforme | RECHAZADA | RECHAZADA | OK | 547 | chk_prueba_resultado_rango |
+| N15 | Abrir una orden desde una cotización rechazada | RECHAZADA | RECHAZADA | OK | 50000 | trigger (RAISERROR) |
+| N16 | Cambiar la cotización de una orden por una rechazada | RECHAZADA | RECHAZADA | OK | 50000 | trigger (RAISERROR) |
+| N17 | Aprobar cotización sin fecha ni representante | RECHAZADA | RECHAZADA | OK | 547 | chk_cotizacion_aprobacion |
+| N18 | Eliminar la fecha de una cotización aprobada | RECHAZADA | RECHAZADA | OK | 547 | chk_cotizacion_aprobacion |
+| N19 | Eliminar el representante de una cotización aprobada | RECHAZADA | RECHAZADA | OK | 547 | chk_cotizacion_aprobacion |
 
 <p align="center"><img src="evidencias/captura_02_pruebas_integridad.png" alt="Resumen de pruebas de integridad" width="100%"></p>
 
-*Figura: salida de consola del resumen de pruebas de integridad, generada a partir de la salida real de `sqlcmd`.*
+*Figura: salida real de consola en `Franz_lenovo` con las 22 pruebas de integridad (`P1–P3` y `N1–N19`) en `OK`; el detalle completo está en la [salida actualizada](evidencias/salida_consultas_bd_keel.txt).*
 
 #### Inventario en tabla dinámica
 
@@ -4351,124 +4470,150 @@ Los planes reales, las capturas de SSMS y los scripts de medición están en `ev
 
 ### 4.4.4. Prueba de volumen: SQL Server frente a MongoDB
 
-#### Objetivo y datos cargados
+#### Cómo se simuló el crecimiento
 
-El escenario de prueba tiene 137 filas en `BD_Keel`, muy pocas para que un índice cambie el plan de ejecución (sección 4.4.3, M1). Esta prueba carga **al menos 100.000 registros en cada base** y mide, con los mismos casos y los mismos instrumentos, qué cambia al usar el modelo relacional o el de documentos: la carga, el espacio, el trabajo de lectura y el efecto de los índices.
+La prueba parte de 137 filas de los inquilinos 1 y 2 en SQL Server. En una copia limpia por nivel, el inquilino 3 agrega un volumen equivalente a **×100** y **×1000**, con el redondeo necesario para mantener las relaciones entre tablas. El tercer escenario conserva la carga de **estrés de 333.000 filas y 100.000 documentos**. Los factores se calculan sobre la referencia relacional. MongoDB recibe las inspecciones, trabajos e informes correspondientes a cada nivel. Cada bitácora guarda dos avances en un arreglo y cada informe incluye el resumen de sus trabajos. Así, una unidad de negocio puede ocupar varias filas en SQL Server y un documento en MongoDB.
 
-El volumen va en un inquilino nuevo, el 3 (*Astillero Volumen S.A.C.*). La política RLS y el filtro por `id_tenant` lo separan del escenario: con el volumen cargado, Q01–Q20 y las 16 pruebas de integridad devuelven exactamente lo mismo que sin él, y solo cambian los conteos de C2. Para que las dos bases cuenten la misma historia, la fila *n* de cada tabla del inquilino 3 tiene el identificador **100000 + n** (`IDENTITY_INSERT`), y los campos `*_sql` de los documentos de MongoDB apuntan a esas mismas filas. Las fórmulas de cada relación están en el encabezado de [`carga_volumen_bd_keel.sql`](carga_volumen_bd_keel.sql).
+| Filas o documentos del inquilino 3 | ×100 | ×1000 | Estrés |
+| --- | ---: | ---: | ---: |
+| Clientes | 12 | 123 | 300 |
+| Representantes | 25 | 247 | 600 |
+| Embarcaciones | 41 | 411 | 1.000 |
+| Empleados | 11 | 41 | 100 |
+| Equipos | 41 | 411 | 1.000 |
+| Solicitudes | 1.234 | 12.342 | 30.000 |
+| Inspecciones | 1.234 | 12.342 | 30.000 |
+| Cotizaciones | 823 | 8.228 | 20.000 |
+| Eventos de historial | 823 | 8.228 | 20.000 |
+| Líneas de cotización | 1.646 | 16.456 | 40.000 |
+| Órdenes | 823 | 8.228 | 20.000 |
+| Trabajos | 2.057 | 20.571 | 50.000 |
+| Avances | 4.114 | 41.142 | 100.000 |
+| Informes técnicos | 823 | 8.228 | 20.000 |
+| **Total SQL Server** | 13.707 | 136.998 | 333.000 |
+| Inspecciones técnicas en MongoDB | 1.234 | 12.342 | 30.000 |
+| Bitácoras en MongoDB | 2.057 | 20.571 | 50.000 |
+| Informes técnicos en MongoDB | 823 | 8.228 | 20.000 |
+| **Total MongoDB** | 4.114 | 41.141 | 100.000 |
 
-| Tabla de SQL Server | Filas del inquilino 3 | Tabla de SQL Server | Filas del inquilino 3 |
-| :--- | ---: | :--- | ---: |
-| `cliente` | 300 | `cotizacion` | 20.000 |
-| `representante` | 600 | `cotizacion_historial` (trigger) | 20.000 |
-| `embarcacion` | 1.000 | `detalle_cotizacion` | 40.000 |
-| `empleado` | 100 | `orden_servicio` | 20.000 |
-| `equipo` | 1.000 | `trabajo` | 50.000 |
-| `solicitud` | 30.000 | `avance_trabajo` (2 por trabajo) | 100.000 |
-| `inspeccion` | 30.000 | `informe_tecnico` | 20.000 |
-| | | **Total** | **333.000** |
 
-Los **100.000 documentos** del inquilino 3 se distribuyeron en 30.000 inspecciones, 50.000 bitácoras y 20.000 informes técnicos. N01–N12 conservaron los mismos resultados después de la carga.
+Las cargas usan los mismos identificadores `100000 + n` para enlazar los documentos con SQL Server. Comparamos campo por campo, en cada nivel, la identidad y las relaciones principales de las inspecciones, bitácoras e informes. Las evidencias incluyen el hash de las dos salidas ordenadas, que coincidió para cada nivel. También comprobamos que **Q01–Q20, N01–N12 y las 22 pruebas de integridad** mantuvieron el mismo resultado funcional tras agregar el volumen.
 
-#### Métricas, medidas e instrumentos
+#### Casos e instrumentos
 
-| Métrica | Medida (unidad) | Instrumento en SQL Server | Instrumento en MongoDB |
-| :--- | :--- | :--- | :--- |
-| Tiempo de carga | segundos totales y registros por segundo | `SYSDATETIME()` antes y después de cada bloque de `INSERT` | `Date.now()` en `mongosh` antes y después de cada `insertMany` |
-| Espacio ocupado | MB de datos y MB de índices | `sp_spaceused` por tabla | `db.<coleccion>.stats()`: `size`, `storageSize` y `totalIndexSize` |
-| Trabajo de lectura | lecturas lógicas (páginas de 8 KB) / documentos y claves examinados | `SET STATISTICS IO ON` | `explain("executionStats")`: `totalDocsExamined` y `totalKeysExamined` |
-| Tiempo de consulta | ms, mediana de 5 ejecuciones con caché caliente | `SET STATISTICS TIME ON` y `SYSDATETIME()` | `executionStats.executionTimeMillis` |
-| Plan de acceso | operador principal | Plan de ejecución real de SSMS (`Index Seek` / `Clustered Index Scan`) | `winningPlan` (`IXSCAN` / `COLLSCAN`) y *Explain Plan* de MongoDB Compass |
+- **V2. Historial de inspecciones de la embarcación 100001.** Ambos motores devuelven las mismas 30 inspecciones, con el ID, la fecha, la solicitud y las observaciones. En SQL Server se unen las tablas `solicitud` e `inspeccion`. MongoDB filtra sobre la embarcación embebida en `inspecciones_tecnicas`.
+- **V3. Avance de la orden 100001.** Ambos motores devuelven los mismos tres trabajos y sus seis avances, con el estado, el número de avances, el porcentaje máximo y la fecha del último reporte. SQL Server une `trabajo` y `avance_trabajo`. MongoDB agrupa los avances de las tres bitácoras de la orden.
+- **Cómo se midió.** Los motores se ejecutaron en Docker Desktop sobre Windows, en el mismo equipo con un AMD Ryzen 7 7435HS y 23,7 GiB de RAM. Usamos SQL Server 2025 (17.0.5075.4) y MongoDB 8.0.40 para la prueba de crecimiento. Las demás pruebas de MongoDB del informe se documentaron con la versión 9.0.8. Se calentó la caché y se tomó la mediana de cinco ejecuciones. SQL Server reporta páginas lógicas de 8 KiB con `STATISTICS IO` y sus operadores con el plan real. MongoDB reporta documentos y claves examinados y el plan de `explain("executionStats")`. Forzamos el recorrido completo y el acceso por los índices existentes sin cambiar los datos ni eliminar los índices.
+- **Alcance de los tiempos.** Usamos el tiempo de la ejecución SQL y el tiempo reportado por `executionStats` en MongoDB. Un 0 ms representa una medición por debajo de la resolución observada. Las páginas, los documentos y las claves son unidades propias de cada motor.
 
-Casos medidos en las dos bases, con los mismos parámetros: **V1**, carga masiva; **V2**, historial de inspecciones de la embarcación 100001 (30 inspecciones); y **V3**, avance de la orden 100001 (3 trabajos con 6 avances). V2 y V3 se miden dos veces: forzando el recorrido completo (`WITH (INDEX(0))` en SQL Server y `.hint({ $natural: 1 })` en MongoDB) y con su índice, sin borrar ninguno. En SQL Server los mide [`medir_volumen_sql.sql`](evidencias/medir_volumen_sql.sql).
+#### Resultados por nivel
 
-#### Carga (V1) en SQL Server
+Las flechas muestran el cambio de recorrido completo a acceso indexado. En SQL Server, los planes pasaron de `Clustered Index Scan` a `Index Seek`, con accesos adicionales a los índices agrupados para recuperar columnas. En MongoDB, ambos casos pasaron de `COLLSCAN` a `IXSCAN` en los tres niveles.
 
-`carga_volumen_bd_keel.sql` inserta cada tabla con un solo `INSERT … SELECT` sobre `GENERATE_SERIES`, sin bucles, en una única transacción: si un bloque falla no queda nada a medias. No desactiva ninguna clave foránea, `CHECK`, trigger ni la política RLS, porque su costo es parte de lo que se mide. Se midió en el equipo de Franz (SQL Server 2025 Standard Developer 17.0.1000.7, 28 CPU lógicas y 15,7 GB de RAM), en la ejecución de la captura:
+##### ×100
 
-| Bloque | Filas | Tiempo (ms) | Filas por segundo |
-| :--- | ---: | ---: | ---: |
-| `cliente` / `representante` / `embarcacion` | 300 / 600 / 1.000 | 23 / 33 / 70 | 13.043 / 18.182 / 14.286 |
-| `empleado` / `equipo` | 100 / 1.000 | 10 / 168 | 10.000 / 5.952 |
-| `solicitud` | 30.000 | 12.711 | 2.360 |
-| `inspeccion` | 30.000 | 1.390 | 21.583 |
-| `cotizacion` (más 20.000 filas de historial por el trigger) | 20.000 | 2.911 | 6.870 |
-| `detalle_cotizacion` | 40.000 | 1.488 | 26.882 |
-| `orden_servicio` | 20.000 | 1.748 | 11.442 |
-| `trabajo` | 50.000 | 3.470 | 14.409 |
-| `avance_trabajo` | 100.000 | 5.110 | 19.569 |
-| `informe_tecnico` | 20.000 | 2.307 | 8.669 |
-| **Total** | **313.000 + 20.000 del trigger** | **31.452** | **9.952** |
+| Caso | Páginas SQL Server | Mediana SQL (ms) | Documentos MongoDB | Claves MongoDB | Mediana MongoDB (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| V2 | 55 → 122 | 0,000 → 0,000 | 1.236 → 30 | 0 → 30 | 0 → 0 |
+| V3 | 168 → 26 | 4,144 → 0,000 | 2.062 → 3 | 0 → 3 | 1 → 0 |
 
-<p align="center"><img src="evidencias/captura_volumen_sql_carga.png" alt="Fin de carga_volumen_bd_keel.sql en SSMS" width="100%"></p>
+##### ×1000
 
-*Figura: final de `carga_volumen_bd_keel.sql` en SSMS, con el tiempo por bloque, las filas por tabla (TOTAL 333.000) y el tiempo total. Salida en [`salida_carga_volumen_bd_keel.txt`](evidencias/salida_carga_volumen_bd_keel.txt).*
+| Caso | Páginas SQL Server | Mediana SQL (ms) | Documentos MongoDB | Claves MongoDB | Mediana MongoDB (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| V2 | 505 → 122 | 4,125 → 0,000 | 12.344 → 30 | 0 → 30 | 6 → 0 |
+| V3 | 717 → 26 | 8,275 → 0,000 | 20.576 → 3 | 0 → 3 | 10 → 0 |
 
-**Análisis de la carga.**
+##### Estrés
 
-1. **La integridad declarada en el motor se paga al escribir.** `cotizacion` carga a unas 6.900 filas por segundo y `detalle_cotizacion`, a unas 26.900, cuatro veces más rápido. El plan de ejecución explica la diferencia: cada cotización actualiza 5 estructuras (la clave primaria, los dos `UNIQUE` y los índices por solicitud y por orden), comprueba 3 claves foráneas y dispara `tr_cotizacion_historial`, que escribe otra fila con su propia clave foránea compuesta. Cada línea de detalle solo mantiene 2 estructuras y comprueba 2 claves foráneas. `orden_servicio`, con 4 claves foráneas, 4 estructuras y el trigger de cierre, también queda por debajo de las tablas simples (unas 11.400 filas por segundo).
-2. **Las tablas grandes y simples cargan más rápido.** `inspeccion` y `avance_trabajo`, con 3 claves foráneas y un índice secundario cada una, superan las 19.000 filas por segundo. Insertar por conjuntos permite que el motor compruebe cada clave foránea con un `Merge Join` sobre todo el bloque, en lugar de una búsqueda por fila.
-3. **El tiempo total varía entre ejecuciones en el mismo equipo.** En tres cargas seguidas el total fue de 33,7 s, 19,7 s (con el plan real activado en dos bloques) y 31,5 s. En dos de ellas un solo bloque tardó entre 10 y 14 s más de lo normal: `trabajo` en la primera (17,2 s, frente a 3,1–3,5 s en las otras) y `solicitud` en la de la captura (12,7 s, frente a 2,2 s). El salto cambia de bloque y no se repite, así que no lo causa la tabla. La traza por defecto de SQL Server registra que los archivos de datos y de registro crecen de 64 MB en 64 MB durante la carga, pero esos crecimientos suman entre 0,4 y 1,4 s por ejecución y no explican un salto de 10 a 14 s; la causa no se determinó. Por eso, para comparar V1 entre las dos bases, los tiempos de carga oficiales se toman en un solo equipo (#40). Como referencia, la misma carga tardó 8,5 s en el equipo de Roy.
+| Caso | Páginas SQL Server | Mediana SQL (ms) | Documentos MongoDB | Claves MongoDB | Mediana MongoDB (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| V2 | 1.224 → 152 | 12,330 → 0,000 | 30.002 → 30 | 0 → 30 | 16 → 0 |
+| V3 | 1.740 → 35 | 24,657 → 0,000 | 50.005 → 3 | 0 → 3 | 24 → 0 |
 
-#### Carga (V1) en MongoDB
+#### Carga y espacio por nivel
 
-La carga del inquilino 3 se hizo en lotes de 5.000 documentos con validación `strict/error`. El enlace con SQL Server se mantiene por los campos `*_sql` y la regla `100000 + n`. El número de orden usa el formato del validador documental (`OS-2025-xxxxx`); en SQL Server se muestra como `OS-V-xxxxx`. Ambos conservan el mismo `id_orden_sql`.
-
-| Colección | Documentos del inquilino 3 | Tiempo de inserción (s) |
-| --- | ---: | ---: |
-| `inspecciones_tecnicas` | 30.000 | 2,287 |
-| `bitacoras_campo` | 50.000 | 2,992 |
-| `informes_tecnicos` | 20.000 | 1,382 |
-| **Total** | **100.000** | **6,661** |
-
-#### Resultados de V2 y V3
-
-Las dos bases se midieron en la misma computadora, con procesador AMD Ryzen 7 7435HS y 23,7 GiB de RAM utilizable en Windows. SQL Server 2025 (17.0.5075.4) y MongoDB 8.0.40 corrieron en Docker Desktop. Las demás pruebas del informe se documentaron con MongoDB 9. En SQL Server se ejecutó la misma carga y las mismas consultas en una base aislada llamada `BD_Keel_Volumen40`. Se calentó la caché antes de medir y se tomó la mediana de cinco ejecuciones.
-
-| V2. Historial de la embarcación 100001 | SQL Server sin índice | SQL Server con índice | MongoDB sin índice | MongoDB con índice |
+| Nivel | SQL Server, carga (s) | Datos / índices / reservado en SQL (MiB) | MongoDB, suma de `insertMany` (s) | Datos lógicos / almacenados / índices en MongoDB (MiB) |
 | --- | ---: | ---: | ---: | ---: |
-| Resultados | 30 | 30 | 30 | 30 |
-| Lecturas lógicas (páginas de 8 KiB) | 1.224 | 212 | — | — |
-| Documentos / claves examinados | — | — | 30.002 / 0 | 30 / 30 |
-| Mediana (ms) | 12,381 | 0,000 | 18 | 0 |
-| Operador de acceso | Clustered Index Scan | Index Seek | COLLSCAN | IXSCAN |
+| ×100 | 0,347 | 1,65 / 1,11 / 4,19 | 0,228 | 3,579 / 0,441 / 0,352 |
+| ×1000 | 1,997 | 15,87 / 5,70 / 23,12 | 2,048 | 35,681 / 4,379 / 1,773 |
+| Estrés | 4,381 | 38,52 / 13,50 / 53,44 | 4,430 | 86,711 / 10,285 / 4,059 |
 
-| V3. Avance de la orden 100001 | SQL Server sin índice | SQL Server con índice | MongoDB sin índice | MongoDB con índice |
-| --- | ---: | ---: | ---: | ---: |
-| Trabajos / avances | 3 / 6 | 3 / 6 | 3 / 6 | 3 / 6 |
-| Lecturas lógicas (páginas de 8 KiB) | 1.723 | 35 | — | — |
-| Documentos / claves examinados | — | — | 50.005 / 0 | 3 / 3 |
-| Mediana (ms) | 24,769 | 0,000 | 27 | 0 |
-| Operador de acceso | Clustered Index Scan | Index Seek | COLLSCAN | IXSCAN |
 
-Un tiempo de 0 ms indica que la consulta quedó por debajo de la resolución registrada. Las lecturas de páginas y los documentos examinados son unidades distintas. Ambas permiten comparar el recorrido completo con su variante indexada dentro de cada motor.
+SQL Server inserta por conjuntos y ejecuta una transacción con las claves, los triggers y RLS activos. MongoDB acumula el tiempo de insertar lotes de hasta 5.000 documentos con validación `strict/error`. El espacio se midió con `sp_spaceused` sobre 14 tablas y con `stats()` sobre tres colecciones, en ambos casos incluyendo la carga base. `storageSize` refleja la compresión de los datos MongoDB. Los cronómetros y las estructuras medidas tienen alcances distintos, por lo que sirven para estudiar cómo crece el costo de cada implementación.
 
-#### Espacio
+##### Carga por bloques en SQL Server (estrés)
 
-| Alcance | Registros | Datos (MiB) | Datos almacenados (MiB) | Índices (MiB) |
-| --- | ---: | ---: | ---: | ---: |
-| SQL Server, 14 tablas medidas | 333.073 | 38,34 | — | 11,37 |
-| MongoDB, tres colecciones | 100.008 | 86,567 | 10,297 | 4,266 |
+| Bloque | Filas insertadas | Tiempo (ms) | Filas por segundo |
+| --- | ---: | ---: | ---: |
+| cliente | 300 | 8 | 37.500 |
+| representante | 600 | 9 | 66.667 |
+| embarcacion | 1.000 | 20 | 50.000 |
+| empleado | 100 | 0 | — |
+| equipo | 1.000 | 8 | 125.000 |
+| solicitud | 30.000 | 622 | 48.232 |
+| inspeccion | 30.000 | 255 | 117.647 |
+| cotizacion + historial (trigger) | 20.000 | 768 | 26.042 |
+| detalle_cotizacion | 40.000 | 243 | 164.609 |
+| orden_servicio (trigger de cierre) | 20.000 | 519 | 38.536 |
+| trabajo | 50.000 | 680 | 73.529 |
+| avance_trabajo | 100.000 | 1.035 | 96.618 |
+| informe_tecnico | 20.000 | 210 | 95.238 |
+| **Total de la transacción** | **313.000 directas + 20.000 del trigger** | **4.381** | **71.445 directas/s** |
 
-SQL Server reservó 54,50 MiB para las 14 tablas medidas. Los conteos de espacio incluyen las filas y documentos de la carga base. En MongoDB, `size` representa el tamaño lógico y `storageSize` el espacio de almacenamiento con la compresión de WiredTiger. SQL Server reporta páginas de datos e índices con `sp_spaceused`.
+La carga usa `INSERT … SELECT` con `GENERATE_SERIES` para procesar cada bloque por conjuntos. Las claves foráneas, las restricciones `CHECK`, RLS y los triggers siguen activos. El bloque de cotizaciones insertó 20.000 filas en 768 ms y el de detalle insertó 40.000 en 243 ms. Las cotizaciones actualizan sus índices, validan referencias y la aprobación, y disparan la escritura de 20.000 eventos en el historial. Las tasas describen el costo observado de cada bloque completo. Para aislar cuánto aporta cada restricción o el trigger haría falta una medición específica.
 
-#### Análisis comparativo
+El bloque de empleados quedó por debajo de la resolución del cronómetro, por lo que no se calculó su tasa. Los tiempos de la primera prueba de estrés variaron entre corridas y equipos. Los 4.381 ms de esta tabla corresponden a la corrida archivada con el esquema y la carga vigentes. Los tiempos de las primeras corridas se conservan como antecedentes.
 
-- En este equipo, SQL Server cargó 313.000 filas más las 20.000 del trigger en 5,025 s. MongoDB insertó 100.000 documentos en 6,661 s acumulados de `insertMany`. SQL Server cargó por conjuntos en una transacción con claves foráneas y triggers. MongoDB confirmó 20 lotes con validación de esquema activa. La distinta granularidad de las filas y documentos y el alcance de los cronómetros limitan la comparación directa de tasas.
-- En V2, el índice bajó las lecturas de SQL Server de 1.224 a 212 páginas. MongoDB pasó de examinar 30.002 documentos a 30. El índice de inquilino, embarcación y fecha apoya el filtro y el orden.
-- En V3, el índice redujo las lecturas de SQL Server de 1.723 a 35 páginas. MongoDB leyó 3 bitácoras de las 50.005 y agrupó los 6 avances embebidos en esas bitácoras.
-- Los documentos sumaron 86,567 MiB lógicos y ocuparon 10,297 MiB en almacenamiento. En las 14 tablas de SQL Server, `sp_spaceused` reportó 38,34 MiB de datos y 11,37 MiB de índices. Las tres colecciones de MongoDB ocuparon 4,266 MiB en índices.
-- En Keel, SQL Server conserva las relaciones y la integridad de las operaciones. MongoDB permite consultar inspecciones y bitácoras con sus detalles embebidos. Ambas consultas de volumen se benefician de índices que empiezan por el inquilino y la clave del caso.
+#### Evidencias visuales del nivel de estrés
 
-Consultar las [mediciones de SQL Server](evidencias/mediciones_volumen_sql.txt), [mediciones de MongoDB](evidencias/mediciones_volumen_nosql.txt), [planes V2 sin índice](evidencias/plan_volumen_v2_sin_indice.sqlplan) y [con índice](evidencias/plan_volumen_v2_con_indice.sqlplan), [planes V3 sin índice](evidencias/plan_volumen_v3_sin_indice.sqlplan) y [con índice](evidencias/plan_volumen_v3_con_indice.sqlplan).
+Las imágenes de SQL Server se generaron a partir de los planes reales y los mensajes de `STATISTICS IO`. Los archivos de plan se pueden abrir en SSMS. Las imágenes de MongoDB reproducen la salida de `explain("executionStats")` en `mongosh`.
 
-#### Capturas
+<p align="center"><img src="evidencias/captura_crecimiento_estres_sql_v2_sin_indice.png" alt="SQL Server V2 sin índice en estrés" width="100%"></p>
 
-- [Carga de volumen en SQL Server](evidencias/captura_volumen_sql_carga.png): tiempo por bloque, filas por tabla y total.
-- [Las 16 pruebas de integridad en `OK` con el volumen cargado](evidencias/captura_volumen_sql_pruebas.png): `consultas_bd_keel.sql` en SSMS.
-- **V2 en SQL Server** muestra Clustered Index Scan e Index Seek del historial de inspecciones ([sin índice](evidencias/captura_volumen_sql_v2_sin_indice.png) y [con índice](evidencias/captura_volumen_sql_v2_con_indice.png)).
-- **V2 en MongoDB** muestra COLLSCAN e IXSCAN para la embarcación 100001 ([sin índice](evidencias/captura_volumen_nosql_v2_sin_indice.png) y [con índice](evidencias/captura_volumen_nosql_v2_con_indice.png)).
-- **V3 en SQL Server** muestra recorrido completo e Index Seek de los avances de la orden 100001 ([sin índice](evidencias/captura_volumen_sql_v3_sin_indice.png) y [con índice](evidencias/captura_volumen_sql_v3_con_indice.png)).
+*V2 en SQL Server, sin índice. [Plan real para SSMS](evidencias/plan_crecimiento_estres_v2_sin_indice.sqlplan).*
+
+<p align="center"><img src="evidencias/captura_crecimiento_estres_sql_v2_con_indice.png" alt="SQL Server V2 con índice en estrés" width="100%"></p>
+
+*V2 en SQL Server, con índice. [Plan real para SSMS](evidencias/plan_crecimiento_estres_v2_con_indice.sqlplan).*
+
+<p align="center"><img src="evidencias/captura_crecimiento_estres_nosql_v2.png" alt="MongoDB V2 sin índice y con índice en estrés" width="100%"></p>
+
+*V2 en MongoDB, sin índice y con índice: el recorrido completo examina 30.002 documentos y el índice, 30. [Mediciones](evidencias/mediciones_crecimiento_estres_nosql.txt).*
+
+<p align="center"><img src="evidencias/captura_crecimiento_estres_sql_v3_sin_indice.png" alt="SQL Server V3 sin índice en estrés" width="100%"></p>
+
+*V3 en SQL Server, sin índice. [Plan real para SSMS](evidencias/plan_crecimiento_estres_v3_sin_indice.sqlplan).*
+
+<p align="center"><img src="evidencias/captura_crecimiento_estres_sql_v3_con_indice.png" alt="SQL Server V3 con índice en estrés" width="100%"></p>
+
+*V3 en SQL Server, con índice. [Plan real para SSMS](evidencias/plan_crecimiento_estres_v3_con_indice.sqlplan).*
+
+<p align="center"><img src="evidencias/captura_crecimiento_estres_nosql_v3.png" alt="MongoDB V3 sin índice y con índice en estrés" width="100%"></p>
+
+*V3 en MongoDB, sin índice y con índice: el recorrido completo examina 50.005 documentos y el índice, 3. [Mediciones](evidencias/mediciones_crecimiento_estres_nosql.txt).*
+
+<p align="center"><img src="evidencias/captura_crecimiento_estres_carga.png" alt="Conteos de la carga de estrés por tabla y colección" width="100%"></p>
+
+*Carga de estrés del inquilino 3: 333.000 filas en 14 tablas de SQL Server y 100.000 documentos en 3 colecciones de MongoDB. [Conteos de SQL Server](evidencias/conteos_crecimiento_sql.txt).*
+
+#### Cómo responde Keel al crecimiento
+
+<p align="center"><img src="images/costo-crecimiento-keel.png" alt="Cuatro gráficos comparan páginas y documentos examinados con y sin índice en los tres niveles de crecimiento" width="100%"></p>
+
+*Páginas leídas en SQL Server y documentos examinados en MongoDB para V2 y V3, sin índice y con índice, en los niveles ×100, ×1000 y estrés.*
+
+En V2, recorrer la base completa en SQL Server pasó de 55 a 1.224 páginas. A ×100, las búsquedas indexadas todavía leen más páginas que el recorrido completo (122 frente a 55). A ×1000 y en estrés, el recorrido completo crece más que el costo de buscar las 30 inspecciones. En V3, el recorrido completo pasa de 168 a 1.740 páginas, mientras que el índice requiere entre 26 y 35. MongoDB mantiene 30 documentos examinados para V2 y tres para V3 con índice, aun cuando el recorrido completo llega a 30.002 y 50.005 documentos, respectivamente.
+
+Este resultado respalda el diseño híbrido para consultas selectivas conforme se incorporan más talleres e historial. SQL Server mantiene la integridad de las operaciones y acota el acceso por inquilino y entidad. MongoDB recupera las inspecciones y bitácoras con sus datos de campo agrupados, y los índices por inquilino y embarcación u orden evitan examinar el resto del historial. La prueba mantiene fijo el resultado de cada consulta, por lo que el beneficio observado corresponde a esos filtros y a esta distribución de datos.
+
+| Nivel | Evidencia SQL Server | Evidencia MongoDB |
+| --- | --- | --- |
+| ×100 | [Carga, lecturas, planes y verificación](evidencias/mediciones_crecimiento_100_sql.txt) | [Carga, documentos, claves y espacio](evidencias/mediciones_crecimiento_100_nosql.txt) |
+| ×1000 | [Carga, lecturas, planes y verificación](evidencias/mediciones_crecimiento_1000_sql.txt) | [Carga, documentos, claves y espacio](evidencias/mediciones_crecimiento_1000_nosql.txt) |
+| Estrés | [Carga, lecturas, planes y verificación](evidencias/mediciones_crecimiento_estres_sql.txt) | [Carga, documentos, claves y espacio](evidencias/mediciones_crecimiento_estres_nosql.txt) |
+
+Los scripts usados fueron [carga SQL Server](carga_volumen_bd_keel.sql), [carga MongoDB](carga_volumen_bd_keel_nosql.js), [medición SQL Server](evidencias/medir_volumen_sql.sql) y [medición MongoDB](evidencias/medir_volumen_nosql.js). Los [resultados SQL Server](evidencias/mediciones_volumen_sql.txt) y [MongoDB](evidencias/mediciones_volumen_nosql.txt) de la primera corrida de estrés quedan como antecedentes.
 
 # Conclusiones
 
@@ -4477,7 +4622,7 @@ Consultar las [mediciones de SQL Server](evidencias/mediciones_volumen_sql.txt),
 ### Conclusiones
 
 1. **El modelo relacional sostiene la operación transaccional de Keel.** Las 26 tablas de `BD_Keel` cubren el ciclo completo de una reparación naval, desde la solicitud hasta el cierre con pago, y la carga de dos reparaciones (una cerrada y otra en curso) lo recorre sin atajos. Las 20 consultas de la sección 4.4.1 responden preguntas reales de cada módulo sobre esos datos.
-2. **Las reglas de negocio quedaron en el motor, no solo en la aplicación.** Las FK compuestas impiden mezclar clientes, representantes y naves; el trigger del kardex calcula stock, cantidades recibidas y estado de las compras; y el trigger de cierre impide cerrar una orden sin cobrar. Las 13 pruebas negativas demuestran que los casos señalados en la evaluación parcial ahora se rechazan.
+2. **Las reglas de negocio quedaron en el motor, no solo en la aplicación.** Las FK compuestas impiden mezclar clientes, representantes y naves; el trigger del kardex calcula stock, cantidades recibidas y estado de las compras; y el trigger de cierre impide cerrar una orden sin cobrar. Las pruebas negativas rechazan los casos señalados en la evaluación parcial y las aprobaciones de cotizaciones sin fecha o representante.
 3. **El aislamiento multi-inquilino es verificable.** Con `id_tenant` en cada clave única y en cada FK, más la política RLS, dos empresas pueden registrar el mismo RUC y el mismo número de orden sin verse entre sí (C12 y N13).
 4. **MongoDB complementa a SQL Server en lo que el modelo relacional representa mal.** Las inspecciones con mediciones variables, las bitácoras de campo con fotos y checklists SSOMA distintos por riesgo, y el informe técnico como documento de lectura se guardan como documentos; el `$jsonSchema` en modo `strict`/`error` conserva la calidad de los datos, como lo comprueba N09. Esta conclusión coincide con la literatura: ninguno de los dos modelos reemplaza al otro y cada uno tiene ventajas en escenarios concretos (Khan et al., 2023; Bernal y Molina, 2022).
 5. **Ambas bases cuentan la misma historia.** Los campos `*_sql` de cada documento apuntan a su fila maestra, y los datos de prueba de MongoDB son los mismos del escenario relacional, así que una consulta puede pasar de una base a otra sin búsquedas por texto.
@@ -4488,7 +4633,7 @@ Consultar las [mediciones de SQL Server](evidencias/mediciones_volumen_sql.txt),
 1. **Llevar los procedimientos a la API de Keel.** Las pantallas de registro de solicitudes, avances, salidas de almacén y cierre deberían llamar a los procedimientos almacenados en lugar de escribir directamente en las tablas, para que las validaciones sean las mismas en web y móvil.
 2. **Desplegar MongoDB como réplica.** El servidor de desarrollo es *standalone* y no admite transacciones de varios documentos; en producción conviene un *replica set* para tener transacciones, alta disponibilidad y *change streams* que sincronicen ambas bases.
 3. **Automatizar la sincronización SQL → MongoDB.** Hoy los documentos se cargan por script. En producción, el cierre de un trabajo o la emisión de un informe deberían generar el documento correspondiente desde la aplicación o desde una cola de eventos.
-4. **Repetir la prueba de volumen en un servidor dedicado.** La prueba de la sección 4.4.4 (333.000 filas y 100.000 documentos) se hizo en equipos personales y mostró variaciones entre ejecuciones. Antes del piloto conviene repetirla en un servidor dedicado, con rangos de fechas amplios y selectivos por inquilino, y medir el costo de mantener los índices durante actualizaciones por lotes.
+4. **Repetir la prueba de volumen en un servidor dedicado.** La prueba de la sección 4.4.4 se hizo en un equipo de desarrollo y llegó a 333.000 filas y 100.000 documentos en estrés. Antes del piloto conviene repetirla en un servidor dedicado, con rangos de fechas amplios y selectivos por inquilino, y medir el costo de mantener los índices durante actualizaciones por lotes.
 5. **Respaldo y auditoría.** Definir copias programadas de ambas bases y registrar quién modifica pagos, cierres y movimientos de almacén, que son las operaciones con impacto económico.
 
 ## Video About-the-Team

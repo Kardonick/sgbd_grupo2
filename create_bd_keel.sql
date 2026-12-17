@@ -273,7 +273,9 @@ CREATE TABLE dbo.cotizacion (
     CONSTRAINT chk_cotizacion_igv CHECK (igv >= 0),
     CONSTRAINT chk_cotizacion_total CHECK (total >= 0),
     CONSTRAINT chk_cotizacion_plazo CHECK (plazo_dias > 0),
-    CONSTRAINT chk_cotizacion_estado CHECK (estado IN ('Borrador', 'Enviada', 'Aprobada', 'Rechazada', 'Vencida', 'Archivada'))
+    CONSTRAINT chk_cotizacion_estado CHECK (estado IN ('Borrador', 'Enviada', 'Aprobada', 'Rechazada', 'Vencida', 'Archivada')),
+    CONSTRAINT chk_cotizacion_aprobacion CHECK (
+        estado <> 'Aprobada' OR (fecha_aprobacion IS NOT NULL AND id_representante_aprueba IS NOT NULL))
 );
 GO
 
@@ -699,7 +701,12 @@ CREATE TABLE dbo.prueba (
     CONSTRAINT fk_prueba_empleado FOREIGN KEY (id_empleado)
         REFERENCES dbo.empleado(id_empleado) ON DELETE NO ACTION ON UPDATE CASCADE,
     CONSTRAINT chk_prueba_resultado CHECK (resultado IN ('Conforme', 'No conforme')),
-    CONSTRAINT chk_prueba_intento CHECK (numero_intento >= 1)
+    CONSTRAINT chk_prueba_intento CHECK (numero_intento >= 1),
+    CONSTRAINT chk_prueba_rango CHECK (valor_minimo <= valor_maximo),
+    CONSTRAINT chk_prueba_resultado_rango CHECK (
+        (resultado = 'Conforme' AND valor_medido BETWEEN valor_minimo AND valor_maximo)
+        OR (resultado = 'No conforme' AND (valor_medido < valor_minimo OR valor_medido > valor_maximo))
+    )
 );
 GO
 
@@ -861,6 +868,38 @@ BEGIN
         WHERE i.estado = 'Cerrada' AND p.pagado < t.aprobado)
     BEGIN
         RAISERROR('No se puede cerrar la orden: los pagos verificados no cubren el total aprobado.', 16, 1);
+        ROLLBACK TRANSACTION;
+        RETURN;
+    END
+END;
+GO
+
+-- ----------------------------------------------------------------------------
+-- TRIGGER: tr_orden_servicio_cotizacion_aprobada
+-- Regla de negocio RN14 (HU10): una orden de servicio se abre solo a partir de
+-- una cotización aprobada. fk_orden_cotizacion exige que la cotización exista;
+-- este trigger exige además que sea del mismo inquilino y esté en estado
+-- 'Aprobada' al insertar la orden o al cambiar su cotización.
+-- ----------------------------------------------------------------------------
+CREATE TRIGGER dbo.tr_orden_servicio_cotizacion_aprobada
+ON dbo.orden_servicio
+AFTER INSERT, UPDATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    IF NOT UPDATE(id_cotizacion) RETURN;
+
+    IF EXISTS (
+        SELECT 1
+        FROM inserted i
+        LEFT JOIN deleted d ON d.id_orden = i.id_orden
+        WHERE (d.id_orden IS NULL OR d.id_cotizacion <> i.id_cotizacion)
+          AND NOT EXISTS (SELECT 1 FROM dbo.cotizacion c
+                          WHERE c.id_cotizacion = i.id_cotizacion
+                            AND c.id_tenant = i.id_tenant
+                            AND c.estado = 'Aprobada'))
+    BEGIN
+        RAISERROR('No se puede abrir la orden: su cotizacion no esta aprobada.', 16, 1);
         ROLLBACK TRANSACTION;
         RETURN;
     END

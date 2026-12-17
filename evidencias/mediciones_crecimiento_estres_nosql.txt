@@ -1,0 +1,80 @@
+Nivel de volumen: estres
+V1 | colección | lote | documentos | ms
+V1 | inspecciones_tecnicas | 1 | 5000 | 286
+V1 | inspecciones_tecnicas | 2 | 5000 | 283
+V1 | inspecciones_tecnicas | 3 | 5000 | 227
+V1 | inspecciones_tecnicas | 4 | 5000 | 295
+V1 | inspecciones_tecnicas | 5 | 5000 | 239
+V1 | inspecciones_tecnicas | 6 | 5000 | 243
+Subtotal | inspecciones_tecnicas | 30000 | 1573 ms
+V1 | bitacoras_campo | 1 | 5000 | 219
+V1 | bitacoras_campo | 2 | 5000 | 198
+V1 | bitacoras_campo | 3 | 5000 | 225
+V1 | bitacoras_campo | 4 | 5000 | 205
+V1 | bitacoras_campo | 5 | 5000 | 208
+V1 | bitacoras_campo | 6 | 5000 | 199
+V1 | bitacoras_campo | 7 | 5000 | 206
+V1 | bitacoras_campo | 8 | 5000 | 197
+V1 | bitacoras_campo | 9 | 5000 | 189
+V1 | bitacoras_campo | 10 | 5000 | 187
+Subtotal | bitacoras_campo | 50000 | 2033 ms
+V1 | informes_tecnicos | 1 | 5000 | 204
+V1 | informes_tecnicos | 2 | 5000 | 224
+V1 | informes_tecnicos | 3 | 5000 | 198
+V1 | informes_tecnicos | 4 | 5000 | 198
+Subtotal | informes_tecnicos | 20000 | 824 ms
+TOTAL | 100000 documentos | 4430 ms en insertMany
+
+MongoDB 8.0.40 | inquilino 3 | embarcación y orden 100001
+Caso | variante | etapa | documentos | claves | filas | mediana ms | cinco tiempos ms
+V2 | sin índice | COLLSCAN | 30002 | 0 | 30 | 16 | 17, 16, 15, 16, 16
+V3 | sin índice | COLLSCAN | 50005 | 0 | 3 | 24 | 24, 25, 24, 23, 25
+V2 | con índice | IXSCAN | 30 | 30 | 30 | 0 | 0, 0, 0, 0, 0
+V3 | con índice | IXSCAN | 3 | 3 | 3 | 0 | 0, 0, 0, 0, 0
+
+== Resultados V2
+100030|2026-08-05|100030|Inspeccion del sistema RSW por la solicitud 100030
+100029|2026-07-16|100029|Inspeccion del sistema RSW por la solicitud 100029
+100028|2026-06-26|100028|Inspeccion del sistema RSW por la solicitud 100028
+100027|2026-06-06|100027|Inspeccion del sistema RSW por la solicitud 100027
+100026|2026-05-17|100026|Inspeccion del sistema RSW por la solicitud 100026
+100025|2026-04-27|100025|Inspeccion del sistema RSW por la solicitud 100025
+100024|2026-04-07|100024|Inspeccion del sistema RSW por la solicitud 100024
+100023|2026-03-18|100023|Inspeccion del sistema RSW por la solicitud 100023
+100022|2026-02-26|100022|Inspeccion del sistema RSW por la solicitud 100022
+100021|2026-02-06|100021|Inspeccion del sistema RSW por la solicitud 100021
+100020|2026-01-17|100020|Inspeccion del sistema RSW por la solicitud 100020
+100019|2025-12-28|100019|Inspeccion del sistema RSW por la solicitud 100019
+100018|2025-12-08|100018|Inspeccion del sistema RSW por la solicitud 100018
+100017|2025-11-18|100017|Inspeccion del sistema RSW por la solicitud 100017
+100016|2025-10-29|100016|Inspeccion del sistema RSW por la solicitud 100016
+100015|2025-10-09|100015|Inspeccion del sistema RSW por la solicitud 100015
+100014|2025-09-19|100014|Inspeccion del sistema RSW por la solicitud 100014
+100013|2025-08-30|100013|Inspeccion del sistema RSW por la solicitud 100013
+100012|2025-08-10|100012|Inspeccion del sistema RSW por la solicitud 100012
+100011|2025-07-21|100011|Inspeccion del sistema RSW por la solicitud 100011
+100010|2025-07-01|100010|Inspeccion del sistema RSW por la solicitud 100010
+100009|2025-06-11|100009|Inspeccion del sistema RSW por la solicitud 100009
+100008|2025-05-22|100008|Inspeccion del sistema RSW por la solicitud 100008
+100007|2025-05-02|100007|Inspeccion del sistema RSW por la solicitud 100007
+100006|2025-04-12|100006|Inspeccion del sistema RSW por la solicitud 100006
+100005|2025-03-23|100005|Inspeccion del sistema RSW por la solicitud 100005
+100004|2025-03-03|100004|Inspeccion del sistema RSW por la solicitud 100004
+100003|2025-02-11|100003|Inspeccion del sistema RSW por la solicitud 100003
+100002|2025-01-22|100002|Inspeccion del sistema RSW por la solicitud 100002
+100001|2025-01-02|100001|Inspeccion del sistema RSW por la solicitud 100001
+
+== Resultados V3
+100001|Terminado|2|100.00|2025-01-07 17:00:00
+100002|Terminado|2|100.00|2025-01-07 17:00:00
+100003|Terminado|2|100.00|2025-01-07 17:00:00
+V3: 3 trabajos, 6 avances
+
+Espacio | documentos | size (MiB) | storageSize (MiB) | totalIndexSize (MiB)
+inspecciones_tecnicas | 30002 | 31.456 | 4.398 | 1.234
+bitacoras_campo | 50005 | 36.055 | 3.836 | 1.973
+informes_tecnicos | 20001 | 19.200 | 2.051 | 0.852
+TOTAL | 100008 | 86.711 | 10.285 | 4.059
+
+N01–N12 coinciden con la carga base.
+100000 filas comparadas campo por campo entre los motores. SHA-256 de cada salida ordenada: 86cb8a0b15c3cf45ab7222bd7ab39c4fa248f902089ac9176935af392b66209f.
