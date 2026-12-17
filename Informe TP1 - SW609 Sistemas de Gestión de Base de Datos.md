@@ -76,6 +76,7 @@ Lima, diciembre de 2026
 | 1.29 | 16/12/2026 | Dair David Ramos Jacay | Validación de pruebas técnicas en `sp_cerrar_orden` (RN37, HU25), restricciones de rango en `prueba` (RN31, HU20), prueba N14 y actualización de Q19 y la tabla 2.2.1. |
 | 1.30 | 16/12/2026 | Franz Pool Nuñez Villazana | Regla RN14 (HU10) con el trigger `tr_orden_servicio_cotizacion_aprobada`, pruebas N15 y N16, medición de su costo en la carga de volumen y actualización de la tabla 2.2.1. |
 | 1.31 | 16/12/2026 | Roy Farid Puris Ricaldi | RN20 controlada por la aplicación en la tabla 2.2.1 y leyendas de las evidencias de MongoDB y de la carga de estrés (4.4.4). |
+| 1.32 | 17/12/2026 | Roy Farid Puris Ricaldi | Video About-the-Team (resumen, secuencia, cuadro y enlace) y enlaces de los videos en el Anexo A. |
 
 *Cada fila lleva un solo autor. Agregar una fila por cada versión relevante (secciones nuevas, correcciones por retroalimentación del docente, etc.).*
 
@@ -4638,20 +4639,23 @@ Los scripts usados fueron [carga SQL Server](carga_volumen_bd_keel.sql), [carga 
 
 ## Video About-the-Team
 
-**Resumen.** *[Completar: síntesis de 3 a 5 líneas del video, en el que cada integrante presenta su rol y lo que aportó a Keel en las entregas del curso.]*
+**Resumen.** El video recorre cómo DALERST construyó Keel: el problema que mostró la entrevista con Refrymar Perú, el modelo en SQL Server y su diseño para varios talleres, las reglas que se llevaron a la base tras la evaluación parcial, el trabajo final con MongoDB, GitFlow y las pruebas de volumen, y lo que el equipo aprendió. Después, cada integrante cuenta qué hizo, qué aprendió y hacia dónde quiere crecer. Dura 7 minutos con 59 segundos.
 
 | Inicio (hh:mm:ss) | Secuencia |
 | :---: | :--- |
-| 00:00:00 | *[Presentación del equipo DALERST y del producto Keel]* |
-| *[hh:mm:ss]* | *[Lenin Giomar Castro Aguirre]* |
-| *[hh:mm:ss]* | *[Franz Pool Nuñez Villazana]* |
-| *[hh:mm:ss]* | *[Roy Farid Puris Ricaldi]* |
-| *[hh:mm:ss]* | *[Dair David Ramos Jacay]* |
-| *[hh:mm:ss]* | *[Cierre]* |
+| 00:00:00 | Presentación del equipo DALERST y del producto Keel |
+| 00:00:07 | Retrospectiva del equipo |
+| 00:02:06 | Lenin Giomar Castro Aguirre |
+| 00:03:48 | Franz Pool Nuñez Villazana |
+| 00:05:24 | Roy Farid Puris Ricaldi |
+| 00:06:39 | Dair David Ramos Jacay |
+| 00:07:48 | Cierre |
 
-*[Cuadro representativo del video: insertar una imagen extraída del video.]*
+<p align="center">
+<img src="images/video-about-the-team.png" alt="Cuadro del video About-the-Team" width="600">
+</p>
 
-**URL de YouTube:** *[completar]*
+**URL de YouTube:** https://youtu.be/LCblSRK4BhQ
 
 # Bibliografía
 
@@ -4679,8 +4683,8 @@ Robbi, S. D., Kristiyono, A. E., Prawoto, A., Evrianto, H. A., Cahyaningtyas, C.
 
 | Entrega | Video | URL |
 | :--- | :--- | :--- |
-| Trabajo final (TF1) | Exposición del trabajo final | *[completar]* |
-| Trabajo final (TF1) | Video About-the-Team | *[completar]* |
+| Trabajo final (TF1) | Exposición del trabajo final | https://youtu.be/xKlLMDV8hrA |
+| Trabajo final (TF1) | Video About-the-Team | https://youtu.be/LCblSRK4BhQ |
 
 <div style="page-break-before: always;"></div>
 
