@@ -74,6 +74,7 @@ Lima, diciembre de 2026
 | 1.27 | 16/12/2026 | Lenin Giomar Castro Aguirre | Validación de la aprobación de cotizaciones (RN13) y prueba de crecimiento ×100, ×1000 y estrés en SQL Server y MongoDB (4.4.4). |
 | 1.28 | 16/12/2026 | Lenin Giomar Castro Aguirre | Evidencias visuales y planes reales del escenario de estrés, análisis por bloque de carga y nueva ejecución de consultas sobre BD_Keel. |
 | 1.29 | 16/12/2026 | Dair David Ramos Jacay | Validación de pruebas técnicas en `sp_cerrar_orden` (RN37, HU25), restricciones de rango en `prueba` (RN31, HU20), prueba N14 y actualización de Q19 y la tabla 2.2.1. |
+| 1.30 | 16/12/2026 | Franz Pool Nuñez Villazana | Regla RN14 (HU10) con el trigger `tr_orden_servicio_cotizacion_aprobada`, pruebas N15 y N16, medición de su costo en la carga de volumen y actualización de la tabla 2.2.1. |
 
 *Cada fila lleva un solo autor. Agregar una fila por cada versión relevante (secciones nuevas, correcciones por retroalimentación del docente, etc.).*
 
@@ -480,7 +481,7 @@ Además, el entrevistado pidió que registrar la información sea rápido y no g
 
 Las historias de usuario contienen reglas que los datos deben cumplir siempre. La tabla siguiente las enumera y muestra, para cada una, qué mecanismo de la base de datos la hace cumplir y qué prueba lo demuestra. El objetivo es que ninguna regla dependa solo de que la aplicación la respete: si un programa o una persona intenta saltársela con una sentencia directa, la base la rechaza.
 
-Los mecanismos son de siete tipos: clave foránea (simple o compuesta), restricción `CHECK`, restricción `UNIQUE`, trigger, procedimiento almacenado con `THROW`, la política de seguridad a nivel de fila (RLS) y, en MongoDB, el validador `$jsonSchema` y los índices únicos. Las pruebas se identifican así: **N1–N14**, **N17–N19** y **P1–P3** son las 20 pruebas de integridad de [`consultas_bd_keel.sql`](consultas_bd_keel.sql) (sección [Pruebas negativas de integridad](#pruebas-negativas-de-integridad)); **C5–C12** son las verificaciones del mismo script; **Q04, Q09, Q14 y Q19** son las demostraciones de los procedimientos en [`consultas_integrantes_bd_keel.sql`](consultas_integrantes_bd_keel.sql), y **N06 y N09 de MongoDB** están en [`consultas_bd_keel_nosql.js`](consultas_bd_keel_nosql.js).
+Los mecanismos son de siete tipos: clave foránea (simple o compuesta), restricción `CHECK`, restricción `UNIQUE`, trigger, procedimiento almacenado con `THROW`, la política de seguridad a nivel de fila (RLS) y, en MongoDB, el validador `$jsonSchema` y los índices únicos. Las pruebas se identifican así: **N1–N19** y **P1–P3** son las 22 pruebas de integridad de [`consultas_bd_keel.sql`](consultas_bd_keel.sql) (sección [Pruebas negativas de integridad](#pruebas-negativas-de-integridad)); **C5–C12** son las verificaciones del mismo script; **Q04, Q09, Q14 y Q19** son las demostraciones de los procedimientos en [`consultas_integrantes_bd_keel.sql`](consultas_integrantes_bd_keel.sql), y **N06 y N09 de MongoDB** están en [`consultas_bd_keel_nosql.js`](consultas_bd_keel_nosql.js).
 
 | Código | Regla de negocio | HU | Mecanismo en la base | Prueba |
 | :--- | :--- | :--- | :--- | :--- |
@@ -497,7 +498,7 @@ Los mecanismos son de siete tipos: clave foránea (simple o compuesta), restricc
 | RN11 | Cada cotización tiene un número y una versión, y la combinación no se repite. | HU07 | `UNIQUE` `uq_cotizacion_tenant_num_ver`; `CHECK` `chk_cotizacion_version` | — |
 | RN12 | Cada cambio de estado de una cotización queda registrado en su historial. | HU07 | Trigger `tr_cotizacion_historial` | P3 |
 | RN13 | Una cotización aprobada registra la fecha, el representante que aprueba y la evidencia. | HU08 | `chk_cotizacion_aprobacion` obliga a registrar la fecha y el representante al aprobar. El campo `evidencia_aprobacion` sigue siendo opcional. | N17–N19 |
-| RN14 | Una orden de servicio se abre solo a partir de una cotización aprobada. | HU10 | **No implementada.** `fk_orden_cotizacion` exige que la cotización exista, no que esté aprobada. | — |
+| RN14 | Una orden de servicio se abre solo a partir de una cotización aprobada. | HU10 | Trigger `tr_orden_servicio_cotizacion_aprobada`: al insertar la orden o cambiar su cotización exige que esta sea del mismo inquilino y esté `Aprobada` (`fk_orden_cotizacion` solo exige que exista) | N15, N16 |
 | RN15 | Las fechas de un trabajo son coherentes, y cada participante es responsable o apoyo, con horas no negativas. | HU11 | `CHECK` `chk_trabajo_fechas_previstas`, `chk_trabajo_fechas_reales`, `chk_part_trab_funcion`, `chk_part_trab_horas` | — |
 | RN16 | Un trabajo solo toma los estados pendiente, en ejecución, en espera, en pruebas o terminado. | HU12 | `CHECK` `chk_trabajo_estado`; `enum` de `estado_actual` en `$jsonSchema` | N09 de MongoDB |
 | RN17 | El porcentaje de avance va de 0 a 100. | HU12 | `CHECK` `chk_avance_porcentaje`; `minimum` y `maximum` en `$jsonSchema` | N06 de MongoDB |
@@ -524,7 +525,7 @@ Los mecanismos son de siete tipos: clave foránea (simple o compuesta), restricc
 | RN38 | Cada documento de MongoDB pertenece a una empresa y se enlaza con una sola fila de SQL Server. | HU03, HU26 | `required` de `id_tenant` y de los campos `*_sql` en `$jsonSchema`; índices únicos `uq_insp_tenant_sql`, `uq_bitacora_tenant_orden_trabajo` y `uq_informe_tenant_sql` | N09 de MongoDB |
 | RN39 | Un documento no admite campos no definidos, y una inspección registra al menos un equipo. | HU05 | `additionalProperties: false` y `minItems: 1` en `$jsonSchema`, con `validationLevel: "strict"` | N09 de MongoDB |
 
-**Cobertura.** De las 39 reglas, 36 tienen cobertura completa en la base (92 %) y la RN13 tiene cobertura parcial, con 37 reglas que cuentan con un mecanismo. Hay 29 reglas con una prueba, verificación o demostración. Las RN14 y RN20 quedan pendientes. Ninguna de las reglas implementadas depende de la aplicación: todas actúan aunque los datos se escriban directamente con SQL o con `mongosh`.
+**Cobertura.** De las 39 reglas, 37 tienen cobertura completa en la base (95 %) y la RN13 tiene cobertura parcial, con 38 reglas que cuentan con un mecanismo. Hay 30 reglas con una prueba, verificación o demostración. La RN20 queda pendiente. Ninguna de las reglas implementadas depende de la aplicación: todas actúan aunque los datos se escriban directamente con SQL o con `mongosh`.
 
 # Capítulo III: Diseño de base de datos
 
@@ -1912,7 +1913,7 @@ SELECT (SELECT COUNT(*) FROM sys.tables WHERE is_ms_shipped = 0)    AS tablas,
 
 *Figura: salida de consola de la ejecución en el equipo `Len` (`hostname`, `whoami`, creación, carga e identificación de la instancia). La imagen se generó a partir de la salida real de `sqlcmd`; el texto completo está en `evidencias/salida_*.txt`.*
 
-Los resultados confirman las **26 tablas físicas** (`tenant` más las 25 tablas operativas), las **72 restricciones de clave foránea** (47 relaciones del dominio naval y 25 vínculos hacia `tenant`), los **4 triggers** de consistencia y auditoría, y la política **`seguridad.politica_aislamiento_tenant`** de seguridad a nivel de filas.
+Los resultados confirman las **26 tablas físicas** (`tenant` más las 25 tablas operativas), las **72 restricciones de clave foránea** (47 relaciones del dominio naval y 25 vínculos hacia `tenant`), los **5 triggers** de consistencia y auditoría, y la política **`seguridad.politica_aislamiento_tenant`** de seguridad a nivel de filas.
 
 ### 4.1.2. Evaluación y elección del sistema de gestión de base de datos no relacional
 
@@ -2505,7 +2506,7 @@ Para solventar esta restricción arquitectónica y asegurar una estabilidad tran
 2. **Acción restrictiva (`ON DELETE NO ACTION`) en el núcleo multi-tenant y en entidades maestras/transaccionales:** Las **24 claves foráneas `fk_*_tenant`** que conectan cada tabla operativa con `tenant` se configuraron estrictamente con `ON DELETE NO ACTION ON UPDATE NO ACTION`, bloqueando la creación de rutas de cascada paralelas en SQL Server (error 1785) e impidiendo que la eliminación accidental de un inquilino destruya su historial operativo y tributario. De igual manera, las relaciones maestras (`cliente`, `embarcacion`, `solicitud`, `orden_servicio`, `empleado`, `articulo`, `proveedor` y `pago`) mantienen `ON DELETE NO ACTION`.
 3. **Resolución de la referencia circular entre `cotizacion` y `orden_servicio`:** Una cotización aprobada origina una orden de servicio (`fk_orden_cotizacion`), pero a su vez, los trabajos adicionales no contemplados inicialmente y surgidos durante la reparación generan nuevas cotizaciones vinculadas a dicha orden (`fk_cotizacion_orden`). Esta relación bidireccional fue resuelta en SQL Server mediante un desacoplamiento temporal durante la creación del esquema: la tabla `cotizacion` se crea con la columna `id_orden` como foránea diferida, y una vez compilada la tabla `orden_servicio`, se aplica la restricción mediante una sentencia `ALTER TABLE` configurada con `ON DELETE NO ACTION ON UPDATE NO ACTION`, impidiendo la creación de ciclos de cascada en tiempo de ejecución.
 4. **Foráneas compuestas sin cascada:** Las foráneas compuestas de la directriz 6 de los criterios de diseño (`solicitud`, `representante`, `embarcacion` y `movimiento_almacen`) se definieron con `ON DELETE NO ACTION ON UPDATE NO ACTION`: sus claves son `IDENTITY` y no cambian, y una cascada abriría caminos múltiples hacia `solicitud`.
-5. **Reglas que una restricción declarativa no puede expresar:** Tres triggers completan la integridad: `tr_movimiento_almacen_aplicar` (recepciones, estado de la compra y stock derivados del kardex), `tr_detalle_compra_recibida` (bloquea la edición manual de lo recibido) y `tr_orden_servicio_cierre` (no se cierra una orden sin pagos verificados que cubran lo aprobado).
+5. **Reglas que una restricción declarativa no puede expresar:** Cuatro triggers completan la integridad: `tr_movimiento_almacen_aplicar` (recepciones, estado de la compra y stock derivados del kardex), `tr_detalle_compra_recibida` (bloquea la edición manual de lo recibido), `tr_orden_servicio_cierre` (no se cierra una orden sin pagos verificados que cubran lo aprobado) y `tr_orden_servicio_cotizacion_aprobada` (una orden se abre solo desde una cotización aprobada).
 
 #### Estrategia de indexación física para optimización de consultas
 
@@ -2625,7 +2626,7 @@ Los scripts de ambas bases están en la raíz del repositorio y se ejecutan en e
 
 | Orden | Script | Contenido |
 | :---: | :--- | :--- |
-| 1 | `create_bd_keel.sql` | DDL: base `BD_Keel`, 26 tablas, 72 claves foráneas, 66 restricciones `CHECK`, 14 `UNIQUE`, 28 índices no agrupados `ix_*`, 4 triggers y la política RLS. Recrea la base desde cero. |
+| 1 | `create_bd_keel.sql` | DDL: base `BD_Keel`, 26 tablas, 72 claves foráneas, 66 restricciones `CHECK`, 14 `UNIQUE`, 28 índices no agrupados `ix_*`, 5 triggers y la política RLS. Recrea la base desde cero. |
 | 2 | `carga_datos_bd_keel.sql` | DML: dos reparaciones del inquilino 1 (una cerrada y otra en curso) y una orden abierta del inquilino 2. Se ejecuta en una sola transacción; si algo falla no queda nada a medias. |
 | 3 | `consultas_bd_keel.sql` | Consultas de verificación del escenario (C0–C12) y pruebas negativas de integridad. No modifica datos. |
 | 4 | `consultas_integrantes_bd_keel.sql` | Las 20 consultas de la sección 4.4.1: 10 consultas, 6 procedimientos almacenados y 4 funciones, cinco elementos por integrante. Las demostraciones que modifican datos se revierten. |
@@ -2641,7 +2642,7 @@ sqlcmd -S .\SQLEXPRESS -E -W -s "|" -i consultas_integrantes_bd_keel.sql
 
 `tr_cotizacion_historial` registra el estado inicial y cada transición posterior. El historial guarda el usuario de SQL Server y la fecha del cambio. La clave foránea compuesta (`id_tenant`, `id_cotizacion`) vincula cada evento con una cotización de su propio inquilino. La misma política RLS filtra lecturas y bloquea escrituras de otros inquilinos.
 
-La carga produce ocho eventos en Frio Marino y uno en Costa Norte. La prueba P3 verifica las transiciones del escenario, modifica dos cotizaciones en una sola sentencia y comprueba que editar solo las condiciones no agrega eventos. Las 20 pruebas de integridad devuelven `OK` en la [salida de verificación](evidencias/salida_consultas_bd_keel.txt).
+La carga produce ocho eventos en Frio Marino y uno en Costa Norte. La prueba P3 verifica las transiciones del escenario, modifica dos cotizaciones en una sola sentencia y comprueba que editar solo las condiciones no agrega eventos. Las 22 pruebas de integridad devuelven `OK` en la [salida de verificación](evidencias/salida_consultas_bd_keel.txt).
 
 Se comparó el mismo `UPDATE` de una cotización con el trigger desactivado y activado antes de agregar el índice del historial. Cada actualización se revirtió. Para medir la consulta, se agregaron temporalmente 3.000 cotizaciones al escenario y se produjeron tres eventos por cada una. Sobre esos 9.009 eventos se buscó el historial de una cotización y se ordenó por fecha e identificador.
 
@@ -3985,7 +3986,7 @@ Compara `detalle_compra.cantidad_recibida` con la suma de los movimientos `Ingre
 
 #### Pruebas negativas de integridad
 
-Cada caso se ejecuta dentro de una transacción que siempre se revierte, de modo que el script no altera los datos. N1 y N3 son los dos casos que la evaluación parcial mostró como aceptados; ahora el motor los rechaza. P1–P3 son controles positivos para comprobar que las reglas no bloquean operaciones válidas. La numeración deja N15–N16 disponibles para la prueba de cotización aprobada antes de abrir una orden (#70).
+Cada caso se ejecuta dentro de una transacción que siempre se revierte, de modo que el script no altera los datos. N1 y N3 son los dos casos que la evaluación parcial mostró como aceptados; ahora el motor los rechaza. P1–P3 son controles positivos para comprobar que las reglas no bloquean operaciones válidas. N15 y N16 comprueban que una orden de servicio se abre solo desde una cotización aprobada (RN14).
 
 | `codigo` | `caso` | `esperado` | `obtenido` | `verificacion` | `error` | `regla que actuó` |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -4006,13 +4007,15 @@ Cada caso se ejecuta dentro de una transacción que siempre se revierte, de modo
 | N12 | Solicitud del inquilino 2 con cliente, representante y nave del inquilino 1 | RECHAZADA | RECHAZADA | OK | 547 | fk_solicitud_cliente |
 | N13 | Sesión del inquilino 2 insertando un empleado del inquilino 1 | RECHAZADA | RECHAZADA | OK | 33504 | RLS: predicado BLOCK |
 | N14 | Prueba con valor fuera de rango marcada como Conforme | RECHAZADA | RECHAZADA | OK | 547 | chk_prueba_resultado_rango |
+| N15 | Abrir una orden desde una cotización rechazada | RECHAZADA | RECHAZADA | OK | 50000 | trigger (RAISERROR) |
+| N16 | Cambiar la cotización de una orden por una rechazada | RECHAZADA | RECHAZADA | OK | 50000 | trigger (RAISERROR) |
 | N17 | Aprobar cotización sin fecha ni representante | RECHAZADA | RECHAZADA | OK | 547 | chk_cotizacion_aprobacion |
 | N18 | Eliminar la fecha de una cotización aprobada | RECHAZADA | RECHAZADA | OK | 547 | chk_cotizacion_aprobacion |
 | N19 | Eliminar el representante de una cotización aprobada | RECHAZADA | RECHAZADA | OK | 547 | chk_cotizacion_aprobacion |
 
 <p align="center"><img src="evidencias/captura_02_pruebas_integridad.png" alt="Resumen de pruebas de integridad" width="100%"></p>
 
-*Figura: salida real de consola en `LAPTOP-G9UDP0V2` con las 20 pruebas de integridad (`P1–P3`, `N1–N14` y `N17–N19`) en `OK`; el detalle completo está en la [salida actualizada](evidencias/salida_consultas_bd_keel.txt).*
+*Figura: salida real de consola en `Franz_lenovo` con las 22 pruebas de integridad (`P1–P3` y `N1–N19`) en `OK`; el detalle completo está en la [salida actualizada](evidencias/salida_consultas_bd_keel.txt).*
 
 #### Inventario en tabla dinámica
 

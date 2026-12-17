@@ -874,6 +874,38 @@ BEGIN
 END;
 GO
 
+-- ----------------------------------------------------------------------------
+-- TRIGGER: tr_orden_servicio_cotizacion_aprobada
+-- Regla de negocio RN14 (HU10): una orden de servicio se abre solo a partir de
+-- una cotización aprobada. fk_orden_cotizacion exige que la cotización exista;
+-- este trigger exige además que sea del mismo inquilino y esté en estado
+-- 'Aprobada' al insertar la orden o al cambiar su cotización.
+-- ----------------------------------------------------------------------------
+CREATE TRIGGER dbo.tr_orden_servicio_cotizacion_aprobada
+ON dbo.orden_servicio
+AFTER INSERT, UPDATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    IF NOT UPDATE(id_cotizacion) RETURN;
+
+    IF EXISTS (
+        SELECT 1
+        FROM inserted i
+        LEFT JOIN deleted d ON d.id_orden = i.id_orden
+        WHERE (d.id_orden IS NULL OR d.id_cotizacion <> i.id_cotizacion)
+          AND NOT EXISTS (SELECT 1 FROM dbo.cotizacion c
+                          WHERE c.id_cotizacion = i.id_cotizacion
+                            AND c.id_tenant = i.id_tenant
+                            AND c.estado = 'Aprobada'))
+    BEGIN
+        RAISERROR('No se puede abrir la orden: su cotizacion no esta aprobada.', 16, 1);
+        ROLLBACK TRANSACTION;
+        RETURN;
+    END
+END;
+GO
+
 -- ============================================================================
 -- CREACIÓN DE ÍNDICES NO AGRUPADOS (NON-CLUSTERED) MULTI-TENANT
 -- Todos los índices anteponen id_tenant para optimizar el filtrado RLS y JOINs
