@@ -4497,7 +4497,7 @@ La prueba parte de 137 filas de los inquilinos 1 y 2 en SQL Server. En una copia
 | **Total MongoDB** | 4.114 | 41.141 | 100.000 |
 
 
-Las cargas usan los mismos identificadores `100000 + n` para enlazar los documentos con SQL Server. Comparamos campo por campo, en cada nivel, la identidad y las relaciones principales de las inspecciones, bitácoras e informes. Las evidencias incluyen el hash de las dos salidas ordenadas, que coincidió para cada nivel. También comprobamos que **Q01–Q20, N01–N12 y las 19 pruebas de integridad** mantuvieron el mismo resultado funcional tras agregar el volumen.
+Las cargas usan los mismos identificadores `100000 + n` para enlazar los documentos con SQL Server. Comparamos campo por campo, en cada nivel, la identidad y las relaciones principales de las inspecciones, bitácoras e informes. Las evidencias incluyen el hash de las dos salidas ordenadas, que coincidió para cada nivel. También comprobamos que **Q01–Q20, N01–N12 y las 22 pruebas de integridad** mantuvieron el mismo resultado funcional tras agregar el volumen.
 
 #### Casos e instrumentos
 
