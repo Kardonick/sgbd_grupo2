@@ -75,6 +75,7 @@ Lima, diciembre de 2026
 | 1.28 | 16/12/2026 | Lenin Giomar Castro Aguirre | Evidencias visuales y planes reales del escenario de estrés, análisis por bloque de carga y nueva ejecución de consultas sobre BD_Keel. |
 | 1.29 | 16/12/2026 | Dair David Ramos Jacay | Validación de pruebas técnicas en `sp_cerrar_orden` (RN37, HU25), restricciones de rango en `prueba` (RN31, HU20), prueba N14 y actualización de Q19 y la tabla 2.2.1. |
 | 1.30 | 16/12/2026 | Franz Pool Nuñez Villazana | Regla RN14 (HU10) con el trigger `tr_orden_servicio_cotizacion_aprobada`, pruebas N15 y N16, medición de su costo en la carga de volumen y actualización de la tabla 2.2.1. |
+| 1.31 | 16/12/2026 | Roy Farid Puris Ricaldi | RN20 controlada por la aplicación en la tabla 2.2.1 y leyendas de las evidencias de MongoDB y de la carga de estrés (4.4.4). |
 
 *Cada fila lleva un solo autor. Agregar una fila por cada versión relevante (secciones nuevas, correcciones por retroalimentación del docente, etc.).*
 
@@ -504,7 +505,7 @@ Los mecanismos son de siete tipos: clave foránea (simple o compuesta), restricc
 | RN17 | El porcentaje de avance va de 0 a 100. | HU12 | `CHECK` `chk_avance_porcentaje`; `minimum` y `maximum` en `$jsonSchema` | N06 de MongoDB |
 | RN18 | Solo un técnico asignado al trabajo registra avances, el avance no retrocede, un trabajo terminado no admite más avances y al llegar a 100 % queda terminado; el avance y el estado se guardan juntos. | HU12 | `sp_registrar_avance` (`THROW 50202`–`50204`) con transacción explícita | Q09 |
 | RN19 | Cada trabajo tiene una sola bitácora de campo. | HU12 | Índice único `uq_bitacora_tenant_orden_trabajo` en MongoDB | N09 de MongoDB |
-| RN20 | Un adicional se aprueba antes de ejecutarse. | HU14 | **No implementada.** La cotización adicional existe (`tipo = 'Adicional'`), pero la base no impide ejecutar el trabajo antes de su aprobación. | — |
+| RN20 | Un adicional se aprueba antes de ejecutarse. | HU14 | **En la aplicación.** La base registra la cotización adicional (`tipo = 'Adicional'`) y su aprobación (RN13); la aplicación no deja iniciar el trabajo adicional hasta que esa cotización esté `Aprobada`. | — |
 | RN21 | El stock, el stock mínimo y el precio de un artículo nunca son negativos. | HU15 | `CHECK` `chk_articulo_stock_actual`, `chk_articulo_stock_minimo`, `chk_articulo_precio` | N9 |
 | RN22 | Toda salida indica el trabajo que consume el material, y quien entrega y quien recibe son personas distintas. | HU16 | `CHECK` `chk_mov_salida_trabajo` y `chk_mov_entrega_recibe` | N4, N5, C6 |
 | RN23 | Una salida va solo a un trabajo abierto, la entrega personal de almacén activo, la recibe alguien que participa en el trabajo y no supera el stock. | HU16 | `sp_registrar_salida` (`THROW 50302`–`50305`) | Q14 |
@@ -525,7 +526,7 @@ Los mecanismos son de siete tipos: clave foránea (simple o compuesta), restricc
 | RN38 | Cada documento de MongoDB pertenece a una empresa y se enlaza con una sola fila de SQL Server. | HU03, HU26 | `required` de `id_tenant` y de los campos `*_sql` en `$jsonSchema`; índices únicos `uq_insp_tenant_sql`, `uq_bitacora_tenant_orden_trabajo` y `uq_informe_tenant_sql` | N09 de MongoDB |
 | RN39 | Un documento no admite campos no definidos, y una inspección registra al menos un equipo. | HU05 | `additionalProperties: false` y `minItems: 1` en `$jsonSchema`, con `validationLevel: "strict"` | N09 de MongoDB |
 
-**Cobertura.** De las 39 reglas, 37 tienen cobertura completa en la base (95 %) y la RN13 tiene cobertura parcial, con 38 reglas que cuentan con un mecanismo. Hay 30 reglas con una prueba, verificación o demostración. La RN20 queda pendiente. Ninguna de las reglas implementadas depende de la aplicación: todas actúan aunque los datos se escriban directamente con SQL o con `mongosh`.
+**Cobertura.** De las 39 reglas, 37 tienen cobertura completa en la base (95 %) y la RN13 tiene cobertura parcial, con 38 reglas que cuentan con un mecanismo. Hay 30 reglas con una prueba, verificación o demostración. La RN20 la controla la aplicación: la base no vincula cada trabajo con la cotización adicional que lo origina, por lo que no puede saber si un trabajo es adicional. Las otras 38 reglas no dependen de la aplicación: actúan aunque los datos se escriban directamente con SQL o con `mongosh`.
 
 # Capítulo III: Diseño de base de datos
 
@@ -4496,7 +4497,7 @@ La prueba parte de 137 filas de los inquilinos 1 y 2 en SQL Server. En una copia
 | **Total MongoDB** | 4.114 | 41.141 | 100.000 |
 
 
-Las cargas usan los mismos identificadores `100000 + n` para enlazar los documentos con SQL Server. Comparamos campo por campo, en cada nivel, la identidad y las relaciones principales de las inspecciones, bitácoras e informes. Las evidencias incluyen el hash de las dos salidas ordenadas, que coincidió para cada nivel. También comprobamos que **Q01–Q20, N01–N12 y las 19 pruebas de integridad** mantuvieron el mismo resultado funcional tras agregar el volumen.
+Las cargas usan los mismos identificadores `100000 + n` para enlazar los documentos con SQL Server. Comparamos campo por campo, en cada nivel, la identidad y las relaciones principales de las inspecciones, bitácoras e informes. Las evidencias incluyen el hash de las dos salidas ordenadas, que coincidió para cada nivel. También comprobamos que **Q01–Q20, N01–N12 y las 22 pruebas de integridad** mantuvieron el mismo resultado funcional tras agregar el volumen.
 
 #### Casos e instrumentos
 
@@ -4578,6 +4579,8 @@ Las imágenes de SQL Server se generaron a partir de los planes reales y los men
 
 <p align="center"><img src="evidencias/captura_crecimiento_estres_nosql_v2.png" alt="MongoDB V2 sin índice y con índice en estrés" width="100%"></p>
 
+*V2 en MongoDB, sin índice y con índice: el recorrido completo examina 30.002 documentos y el índice, 30. [Mediciones](evidencias/mediciones_crecimiento_estres_nosql.txt).*
+
 <p align="center"><img src="evidencias/captura_crecimiento_estres_sql_v3_sin_indice.png" alt="SQL Server V3 sin índice en estrés" width="100%"></p>
 
 *V3 en SQL Server, sin índice. [Plan real para SSMS](evidencias/plan_crecimiento_estres_v3_sin_indice.sqlplan).*
@@ -4588,11 +4591,17 @@ Las imágenes de SQL Server se generaron a partir de los planes reales y los men
 
 <p align="center"><img src="evidencias/captura_crecimiento_estres_nosql_v3.png" alt="MongoDB V3 sin índice y con índice en estrés" width="100%"></p>
 
+*V3 en MongoDB, sin índice y con índice: el recorrido completo examina 50.005 documentos y el índice, 3. [Mediciones](evidencias/mediciones_crecimiento_estres_nosql.txt).*
+
 <p align="center"><img src="evidencias/captura_crecimiento_estres_carga.png" alt="Conteos de la carga de estrés por tabla y colección" width="100%"></p>
+
+*Carga de estrés del inquilino 3: 333.000 filas en 14 tablas de SQL Server y 100.000 documentos en 3 colecciones de MongoDB. [Conteos de SQL Server](evidencias/conteos_crecimiento_sql.txt).*
 
 #### Cómo responde Keel al crecimiento
 
 <p align="center"><img src="images/costo-crecimiento-keel.png" alt="Cuatro gráficos comparan páginas y documentos examinados con y sin índice en los tres niveles de crecimiento" width="100%"></p>
+
+*Páginas leídas en SQL Server y documentos examinados en MongoDB para V2 y V3, sin índice y con índice, en los niveles ×100, ×1000 y estrés.*
 
 En V2, recorrer la base completa en SQL Server pasó de 55 a 1.224 páginas. A ×100, las búsquedas indexadas todavía leen más páginas que el recorrido completo (122 frente a 55). A ×1000 y en estrés, el recorrido completo crece más que el costo de buscar las 30 inspecciones. En V3, el recorrido completo pasa de 168 a 1.740 páginas, mientras que el índice requiere entre 26 y 35. MongoDB mantiene 30 documentos examinados para V2 y tres para V3 con índice, aun cuando el recorrido completo llega a 30.002 y 50.005 documentos, respectivamente.
 
